@@ -1,0 +1,3935 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I2PII 題解簡報 — 6 題演算法與 C++ 實作</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   =========================================== */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #080A0E);
+}
+
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #080A0E);
+}
+
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #0F1218);
+}
+
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #0F1218);
+    transition: opacity 0.34s var(--ease), transform 0.38s var(--ease), visibility 0s linear 0.38s;
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+    transform: translate(0, 0) !important;
+    transition: opacity 0.34s var(--ease), transform 0.38s var(--ease), visibility 0s linear 0s;
+}
+
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .fragment {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .deck-controls,
+    .nav-compass,
+    .deck-top-dots,
+    .deck-coord-pill,
+    .overview-overlay {
+        display: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   OBSIDIAN + MINT DARK THEME
+   =========================================== */
+:root {
+    --stage-bg: #080A0E;
+    --slide-bg: #0F1218;
+    --surface: #161B22;
+    --surface-2: #1C222B;
+    --border: #262D38;
+    --border-strong: #374151;
+    --mint: #2EE58B;
+    --mint-soft: rgba(46, 229, 139, 0.12);
+    --cyan: #58C4FF;
+    --cyan-soft: rgba(88, 196, 255, 0.13);
+    --amber: #F6C158;
+    --amber-soft: rgba(246, 193, 88, 0.13);
+    --red: #F87171;
+    --red-soft: rgba(248, 113, 113, 0.14);
+    --purple: #C084FC;
+    --text: #F3F5F7;
+    --muted: #8E98A8;
+    --dim: #525B69;
+    --font-display: 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif;
+    --font-sans: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-sans);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+}
+
+.slide.enter-right { transform: translateX(64px); }
+.slide.enter-left { transform: translateX(-64px); }
+.slide.enter-down { transform: translateY(50px); }
+.slide.enter-up { transform: translateY(-50px); }
+
+.slide::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 86% 12%, rgba(46, 229, 139, 0.045) 0%, transparent 45%);
+    pointer-events: none;
+}
+
+/* Fragments */
+.fragment {
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+    transition: opacity 0.28s var(--ease), transform 0.28s var(--ease);
+}
+
+.fragment.shown {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+/* ===========================================
+   SLIDE SHELL & TYPOGRAPHY
+   =========================================== */
+.slide-inner {
+    width: 100%;
+    height: 100%;
+    padding: 64px 96px 84px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.slide-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+}
+
+.kicker {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--mint);
+    text-transform: uppercase;
+}
+
+.coord-tag {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    color: var(--dim);
+    letter-spacing: 0.1em;
+}
+
+.mint-rule {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(46, 229, 139, 0.58) 0%, rgba(38, 45, 56, 0.5) 48%, transparent 100%);
+    margin-bottom: 26px;
+    flex-shrink: 0;
+}
+
+.slide-title {
+    font-family: var(--font-display);
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 24px;
+    flex-shrink: 0;
+}
+
+.slide-foot {
+    margin-top: auto;
+    margin-left: 340px;
+    margin-right: 170px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(38, 45, 56, 0.7);
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--dim);
+    flex-shrink: 0;
+}
+
+/* Covers */
+.deck-cover {
+    justify-content: space-between;
+    padding-top: 96px;
+    padding-bottom: 58px;
+}
+
+.cover-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--mint);
+}
+
+.cover-h1 {
+    font-family: var(--font-display);
+    font-size: 118px;
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    margin: 22px 0 24px;
+}
+
+.cover-sub {
+    font-size: 32px;
+    color: var(--muted);
+    line-height: 1.55;
+    max-width: 1100px;
+}
+
+.cover-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 40px;
+}
+
+.chip {
+    font-family: var(--font-mono);
+    font-size: 17px;
+    padding: 10px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+.chip-mint {
+    border-color: rgba(46, 229, 139, 0.45);
+    color: var(--mint);
+    background: var(--mint-soft);
+}
+
+.cover-foot {
+    margin-left: 340px;
+    margin-right: 140px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    color: var(--muted);
+}
+
+.sec-cover {
+    justify-content: center;
+}
+
+.sec-kicker {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--mint);
+    margin-bottom: 22px;
+}
+
+.sec-title {
+    font-family: var(--font-display);
+    font-size: 92px;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    margin-bottom: 26px;
+}
+
+.sec-quote {
+    font-size: 32px;
+    color: var(--muted);
+    line-height: 1.55;
+    max-width: 1200px;
+    font-style: italic;
+}
+
+.sec-bar {
+    width: 96px;
+    height: 4px;
+    background: var(--mint);
+    margin-top: 38px;
+}
+
+/* Index grid */
+.index-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 24px;
+    flex: 1;
+    min-height: 0;
+}
+
+.index-tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 30px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: border-color 0.18s, transform 0.18s, background 0.18s;
+}
+
+.index-tile:hover {
+    border-color: var(--mint);
+    background: var(--surface-2);
+    transform: translateY(-3px);
+}
+
+.index-id { font-family: var(--font-mono); font-size: 18px; font-weight: 700; color: var(--mint); margin-bottom: 10px; }
+.index-title { font-family: var(--font-display); font-size: 30px; font-weight: 800; color: var(--text); margin-bottom: 12px; }
+.index-topic { font-size: 22px; color: var(--muted); line-height: 1.5; }
+.index-foot { font-family: var(--font-mono); font-size: 15px; color: var(--cyan); padding-top: 14px; border-top: 1px solid var(--border); }
+
+/* Clean bullets & callouts */
+.points {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.points.compact { gap: 16px; }
+
+.points li {
+    position: relative;
+    padding-left: 34px;
+    font-size: 29px;
+    line-height: 1.56;
+    color: var(--text);
+}
+
+.points.compact li {
+    font-size: 25px;
+    line-height: 1.5;
+}
+
+.points li::before {
+    content: "▸";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--mint);
+    font-weight: 700;
+}
+
+.callout {
+    padding: 18px 24px;
+    background: var(--surface);
+    border-left: 4px solid var(--mint);
+    font-size: 23px;
+    line-height: 1.55;
+    color: var(--text);
+}
+
+.callout.cyan { border-left-color: var(--cyan); }
+.callout.amber { border-left-color: var(--amber); }
+.callout.red { border-left-color: var(--red); }
+
+code {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    background: #1C232D;
+    color: #93E6C3;
+    padding: 2px 9px;
+    border: 1px solid #2A3441;
+}
+
+/* Grids */
+.split-50 { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; flex: 1; min-height: 0; }
+.split-44 { display: grid; grid-template-columns: 44% 1fr; gap: 36px; flex: 1; min-height: 0; }
+.split-58 { display: grid; grid-template-columns: 58% 1fr; gap: 34px; flex: 1; min-height: 0; }
+.split-62 { display: grid; grid-template-columns: 62% 1fr; gap: 34px; flex: 1; min-height: 0; }
+
+.io-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    margin-top: 24px;
+}
+
+.io-pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 18px 22px;
+    font-family: var(--font-mono);
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--text);
+    white-space: pre;
+}
+
+/* ===========================================
+   LARGE SCROLLABLE CODE WINDOWS + COPY BUTTON
+   =========================================== */
+.code-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+.code-box.auto-h {
+    height: auto;
+    max-height: 100%;
+}
+
+.code-head {
+    padding: 11px 18px;
+    border-bottom: 1px solid var(--border);
+    background: #12161D;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    color: var(--muted);
+    flex-shrink: 0;
+}
+
+.code-pre {
+    padding: 16px 0;
+    font-family: var(--font-mono);
+    font-size: 22px;
+    line-height: 1.54;
+    color: #E6EDF3;
+    overflow-y: auto;
+    overflow-x: auto;
+    flex: 1;
+    min-height: 0;
+}
+
+.code-pre.lg {
+    font-size: 23px;
+    line-height: 1.55;
+}
+
+.code-pre::-webkit-scrollbar { width: 8px; height: 8px; }
+.code-pre::-webkit-scrollbar-track { background: #12161D; }
+.code-pre::-webkit-scrollbar-thumb { background: #2D3644; border-radius: 4px; }
+.code-pre::-webkit-scrollbar-thumb:hover { background: var(--mint); }
+
+.cl {
+    display: flex;
+    align-items: baseline;
+    padding: 0 24px 0 14px;
+    border-left: 4px solid transparent;
+    white-space: pre;
+    min-width: max-content;
+}
+
+.cl.hl {
+    background: rgba(46, 229, 139, 0.12);
+    border-left-color: var(--mint);
+}
+
+.cl.err {
+    background: rgba(248, 113, 113, 0.16);
+    border-left-color: var(--red);
+}
+
+.cl.dim {
+    opacity: 0.48;
+}
+
+.cl.soft-dim {
+    opacity: 0.72;
+}
+
+.ln {
+    display: inline-block;
+    width: 38px;
+    margin-right: 18px;
+    text-align: right;
+    color: var(--dim);
+    user-select: none;
+    flex-shrink: 0;
+    font-size: 0.85em;
+}
+
+.cl.hl .ln { color: var(--mint); }
+.cl.err .ln { color: var(--red); }
+.lc { flex: 1; }
+
+.tok-kw { color: #FF7B72; font-weight: 500; }
+.tok-type { color: #79C0FF; }
+.tok-str { color: #A5D6FF; }
+.tok-num { color: #D2A8FF; }
+.tok-prep { color: #2EE58B; }
+.tok-cm { color: #8B949E; font-style: italic; }
+
+.btn-copy {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 5px 14px;
+    background: transparent;
+    border: 1px solid var(--mint);
+    color: var(--mint);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.btn-copy:hover,
+.btn-copy.copied {
+    background: var(--mint);
+    color: #080A0E;
+}
+
+.clean-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 23px;
+}
+
+.clean-table th {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    color: var(--mint);
+    padding: 13px 16px;
+    border-bottom: 2px solid var(--border-strong);
+    letter-spacing: 0.08em;
+}
+
+.clean-table td {
+    padding: 15px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+}
+
+/* Interactive controls & canvases */
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+.btn {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 700;
+    padding: 9px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.16s, background 0.16s, color 0.16s;
+}
+
+.btn:hover { border-color: var(--mint); color: var(--mint); }
+
+.btn.active,
+.btn-mint {
+    background: var(--mint);
+    border-color: var(--mint);
+    color: #080A0E;
+}
+
+.btn-mint:hover { background: #52F0A2; border-color: #52F0A2; color: #080A0E; }
+
+.canvas-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.strip { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.cell {
+    min-width: 72px;
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    text-align: center;
+    font-family: var(--font-mono);
+    transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+
+.cell.hi-mint { border-color: var(--mint); background: var(--mint-soft); transform: translateY(-2px); }
+.cell.hi-cyan { border-color: var(--cyan); background: var(--cyan-soft); }
+.cell.hi-amber { border-color: var(--amber); background: var(--amber-soft); }
+.cell.hi-red { border-color: var(--red); background: var(--red-soft); }
+.cell-k { font-size: 13px; color: var(--muted); }
+.cell-v { font-size: 22px; font-weight: 700; color: var(--text); margin-top: 3px; }
+
+.mat-grid { display: grid; gap: 6px; font-family: var(--font-mono); font-size: 19px; }
+.m-cell { height: 52px; display: flex; align-items: center; justify-content: center; background: var(--surface); border: 1px solid var(--border); color: var(--dim); transition: all 0.22s; }
+.m-cell.hd { background: transparent; border-color: transparent; color: var(--muted); font-weight: 700; }
+.m-cell.on { background: var(--mint-soft); border-color: var(--mint); color: var(--mint); font-weight: 700; }
+
+/* ===========================================
+   SLIDES.COM 2D CONTROLS & INSIDE-STAGE OVERVIEW
+   =========================================== */
+.deck-top-dots {
+    position: fixed;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 900;
+    display: flex;
+    gap: 6px;
+    background: rgba(15, 18, 24, 0.88);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    backdrop-filter: blur(8px);
+}
+
+.col-dot {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+}
+
+.col-dot.active { color: #080A0E; background: var(--mint); border-color: var(--mint); }
+
+.deck-coord-pill {
+    position: fixed;
+    left: 14px;
+    bottom: 10px;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 18, 24, 0.9);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text);
+}
+
+.nav-compass {
+    position: fixed;
+    right: 12px;
+    bottom: 8px;
+    z-index: 900;
+    display: grid;
+    grid-template-columns: 24px 24px 24px;
+    grid-template-rows: 24px 24px 24px;
+    gap: 2px;
+}
+
+.compass-btn {
+    width: 24px;
+    height: 24px;
+    background: rgba(22, 27, 34, 0.92);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: opacity 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.compass-btn:hover:not(:disabled) { border-color: var(--mint); background: var(--mint); color: #080A0E; }
+.compass-btn:disabled { opacity: 0.18; cursor: default; }
+
+body.ov-open .deck-top-dots,
+body.ov-open .deck-coord-pill,
+body.ov-open .nav-compass { display: none; }
+
+.overview-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 200;
+    background: rgba(8, 10, 14, 0.97);
+    padding: 26px 46px;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.overview-overlay.open { display: flex; }
+
+.overview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+}
+
+.overview-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 14px;
+    align-items: start;
+}
+
+.ov-col { display: flex; flex-direction: column; gap: 5px; }
+.ov-col-head { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--mint); padding-bottom: 6px; border-bottom: 2px solid var(--mint); }
+
+.ov-tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    transition: border-color 0.15s, transform 0.15s;
+}
+
+.ov-tile:hover { border-color: var(--text); transform: translateY(-1px); }
+.ov-tile.current { border-color: var(--mint); background: var(--mint-soft); }
+.ov-coord { font-family: var(--font-mono); font-size: 12px; color: var(--mint); flex-shrink: 0; }
+.ov-name { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style>
+</head>
+<body>
+
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- =========================================================
+     COL 0 : 封面與總覽 (2 SLIDES)
+     ========================================================= -->
+<section class="slide active visible" data-col="0" data-row="0" data-title="封面">
+  <div class="slide-inner deck-cover">
+    <div>
+      <div class="cover-eyebrow">I2PII PROBLEM SOLVING // C++ COMPETITIVE EDITION</div>
+      <h1 class="cover-h1">I2PII 題解簡報</h1>
+      <p class="cover-sub">聽說這裡要有一個副標題</p>
+      <div class="cover-chips">
+        <span class="chip chip-mint">Final - pA｜Energy Tree Expedition</span>
+        <span class="chip">Final - pB｜Hextech Crystal</span>
+        <span class="chip">Final - pC｜Body Crossing</span>
+        <span class="chip">Final - pD｜Together strong</span>
+        <span class="chip">HW.11 - pA｜Store a graph</span>
+        <span class="chip">HW.12 - pB｜knuckle's name</span>
+      </div>
+    </div>
+    <div class="cover-foot">
+      <span>← → 切換題目 ｜ ↑ ↓ 推進步驟與動畫 ｜ SPACE 順播 ｜ O 檢視總覽</span>
+      <span>6 PROBLEMS · 70 SLIDES</span>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-col="0" data-row="1" data-title="六題地圖">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">00 // PROBLEM MAP</span><span class="coord-tag">0 · 1</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">今日講解六題</h2>
+    <div class="index-grid">
+      <div class="index-tile" onclick="deck.goTo(1,0)">
+        <div><div class="index-id">FINAL - pA</div><div class="index-title">Energy Tree Expedition</div><div class="index-topic">二元樹重建、BFS 與二分搜 6 Bug 除錯</div></div>
+        <div class="index-foot">Debug × 6</div>
+      </div>
+      <div class="index-tile" onclick="deck.goTo(2,0)">
+        <div><div class="index-id">FINAL - pB</div><div class="index-title">Hextech Crystal - ver2</div><div class="index-topic">運算式樹四種衍生類別、求值與符號微分</div></div>
+        <div class="index-foot">OOP / Expression Tree</div>
+      </div>
+      <div class="index-tile" onclick="deck.goTo(3,0)">
+        <div><div class="index-id">FINAL - pC</div><div class="index-title">Body Crossing</div><div class="index-topic">樹上兩條路徑交集判斷、DFS 回溯計數</div></div>
+        <div class="index-foot">Tree DFS</div>
+      </div>
+      <div class="index-tile" onclick="deck.goTo(4,0)">
+        <div><div class="index-id">FINAL - pD</div><div class="index-title">Together strong</div><div class="index-topic">值域 ±10⁹ Two-Sum 計數與 std::map 教學</div></div>
+        <div class="index-foot">STL std::map</div>
+      </div>
+      <div class="index-tile" onclick="deck.goTo(5,0)">
+        <div><div class="index-id">HW.11 - pA</div><div class="index-title">How to store a graph</div><div class="index-topic">十萬點有向圖鄰接串列儲存與時間戳記 BFS</div></div>
+        <div class="index-foot">Adjacency List / BFS</div>
+      </div>
+      <div class="index-tile" onclick="deck.goTo(6,0)">
+        <div><div class="index-id">HW.12 - pB</div><div class="index-title">knuckle's name</div><div class="index-topic">字串共享字元傳遞分組與一般 DFS</div></div>
+        <div class="index-foot">Standard DFS</div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>I2PII LECTURE DECK</span><span>按 → 或 ↓ 開始第一題</span></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     COL 1 : FINAL - pA - Energy Tree Expedition (17 SLIDES)
+     ========================================================= -->
+<section class="slide" data-col="1" data-row="0" data-title="pA 封面">
+  <div class="slide-inner sec-cover">
+    <div class="sec-kicker">01 // FINAL - pA</div>
+    <h1 class="sec-title">Energy Tree Expedition</h1>
+    <p class="sec-quote">"I have something I like to say -- Lizard. Lizard. Lizard." — Lizard Tom</p>
+    <div class="sec-bar"></div>
+    <div class="slide-foot"><span>FINAL - pA</span><span>按 ↓ 進入題敘</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="1" data-row="1" data-title="pA 題敘 1/2">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pA // 題敘 1/2</span><span class="coord-tag">1 · 1</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">這題到底在問什麼</h2>
+    <ul class="points">
+      <li>給你一棵 <code>N</code> 個點的二元樹，編號 <code>1 ~ N</code>，給出<strong>前序</strong>與<strong>中序</strong>序列，以及每個點的危險值 <code>w[1..N]</code>，根節點深度為 <code>0</code>。</li>
+      <li class="fragment" data-frag="1"><strong>任務 1 · Postorder</strong>：重建出這棵樹，並輸出後序序列。</li>
+      <li class="fragment" data-frag="2"><strong>任務 2 · Level queries</strong>：給 <code>Q</code> 筆詢問 <code>d x</code>，算出深度剛好為 <code>d</code> 的點裡，有幾個點危險值 <code>&lt;= x</code>。</li>
+      <li class="fragment" data-frag="3"><strong>任務 3 · Expedition</strong>：規定危險值超過門檻 <code>T</code> 的點不能走進去。從根出發，至少要能走到 <code>K</code> 個點時，求最小的整數門檻 <code>T</code>，以及這時所有可到達點的危險值總和 <code>S</code>。</li>
+    </ul>
+    <div class="slide-foot"><span>FINAL - pA // PROBLEM 1/2</span><span>按 ↓ 看 Debug 規則</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="1" data-row="2" data-title="pA 題敘 2/2">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pA // 題敘 2/2</span><span class="coord-tag">1 · 2</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Debug 題規格與 Sample 1</h2>
+    <ul class="points compact" style="margin-bottom:20px;">
+      <li>題目已經寫好整個 <code>EnergyTree</code> 類別與輸入輸出，但程式有問題。</li>
+      <li class="fragment" data-frag="1">你只能修改 <code>debug section</code> 裡的五個函式：<code>buildRec</code>、<code>countLE</code>、<code>queryLevel</code>、<code>explore</code>、<code>minThreshold</code>，不可更改任何函式簽名。</li>
+      <li class="fragment" data-frag="2" style="color:var(--mint);"><strong>總共有 6 個 Bug：其中 <code>queryLevel</code> 藏了 2 個，其餘 4 個函式各藏 1 個。</strong></li>
+    </ul>
+    <div class="io-row fragment" data-frag="3" style="margin-top:8px;">
+      <div class="io-pre">8 5 2
+7 8 4 5 2 3 1 6
+8 5 2 3 4 1 6 7
+4 16 -2 3 -4 -17 7 -25
+0 19 / 3 -9 / 1 -17 / 2 -5 / 8 0</div>
+      <div class="io-pre">3 2 5 6 1 4 8 7
+1
+0
+1
+0
+0
+7 -32</div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pA // PROBLEM 2/2</span><span>按 ↓ 先建立整題做法地圖</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="1" data-row="3" data-title="pA 做法地圖 1/3">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pA // 做法地圖 1/3 · 任務 1 觀念</span><span class="coord-tag">1 · 3</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">先看懂整題怎麼解：前序＋中序還原二元樹</h2>
+    <div class="split-50">
+      <div style="display:flex;flex-direction:column;gap:22px;min-height:0;">
+        <div class="canvas-box" style="gap:14px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-family:var(--font-mono);font-size:18px;color:var(--muted);width:54px;">pre:</span>
+            <div class="cell hi-mint" style="flex:1;"><div class="cell-k">preL</div><div class="cell-v">根 r</div></div>
+            <div class="cell hi-cyan" style="flex:2;"><div class="cell-k">preL+1 .. preL+leftSize</div><div class="cell-v">左子樹</div></div>
+            <div class="cell hi-amber" style="flex:2;"><div class="cell-k">preL+leftSize+1 .. preR</div><div class="cell-v">右子樹</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-family:var(--font-mono);font-size:18px;color:var(--muted);width:54px;">in :</span>
+            <div class="cell hi-cyan" style="flex:2;"><div class="cell-k">inL .. k-1</div><div class="cell-v">左 leftSize 個</div></div>
+            <div class="cell hi-mint" style="flex:1;"><div class="cell-k">k = pos[r]</div><div class="cell-v">根 r</div></div>
+            <div class="cell hi-amber" style="flex:2;"><div class="cell-k">k+1 .. inR</div><div class="cell-v">右子樹</div></div>
+          </div>
+        </div>
+        <ul class="points compact">
+          <li class="fragment" data-frag="1">前序第一格 <code>pre[preL]</code> 一定是目前這棵子樹的<strong>根 <code>r</code></strong>。</li>
+          <li class="fragment" data-frag="2">在中序找到 <code>r</code> 的位置 <code>k</code>：左邊 <code>leftSize = k - inL</code> 個點全屬於左子樹，右邊全屬於右子樹。</li>
+          <li class="fragment" data-frag="3">切開兩段區間遞迴接出 <code>lc_[r]</code> 與 <code>rc_[r]</code>，最後照「左 → 右 → 根」走過就能印出後序。</li>
+        </ul>
+      </div>
+      <div class="code-box">
+        <div class="code-head"><span>Template build() &amp; postRec()</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre cpp-code">// 先記好每個點在 in[] 的索引，查位置只要 O(1)
+void build(const vector&lt;int&gt;&amp; pre,
+           const vector&lt;int&gt;&amp; in) {
+    vector&lt;int&gt; pos(n_ + 1);
+    for (int i = 0; i &lt; n_; i++) pos[in[i]] = i;
+    root_ = buildRec(pre, in, pos, 0, n_ - 1, 0, n_ - 1);
+}
+
+// 樹建好後，後序就是標準的 左 -&gt; 右 -&gt; 根
+void postRec(int u, vector&lt;int&gt;&amp; out) const {
+    if (u == 0) return;
+    postRec(lc_[u], out);
+    postRec(rc_[u], out);
+    out.push_back(u);
+}</div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pA // CONCEPT MAP 1/3</span><span>按 ↓ 看任務 2 做法</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="1" data-row="4" data-title="pA 做法地圖 2/3">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pA // 做法地圖 2/3 · 任務 2 觀念</span><span class="coord-tag">1 · 4</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">任務 2 怎麼快速回答 <code>Q</code> 筆深度查詢？</h2>
+    <div class="split-44">
+      <ul class="points compact">
+        <li>詢問最多有 <code>Q</code> 筆，每次都重掃整棵樹數「深度 <code>d</code> 有幾個點 <code>&lt;= x</code>」一定超時。</li>
+        <li class="fragment" data-frag="1">所以建完樹先跑一次 BFS <code>computeLevels()</code>：依深度 <code>d</code> 把危險值丟進 <code>levels_[d]</code>。</li>
+        <li class="fragment" data-frag="2">接著把每一層 <code>levels_[d]</code> 由小到大排序。</li>
+        <li class="fragment" data-frag="3">詢問來時，<code>queryLevel(d, x)</code> 直接在排好序的 <code>levels_[d]</code> 跑二分搜 <code>countLE</code>，單次只要 <code>O(log N)</code>。</li>
+      </ul>
+      <div class="code-box">
+        <div class="code-head"><span>Template computeLevels()</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre cpp-code">// 跑一次 BFS，把同一深度的危險值收進 levels_[d] 並排序
+void computeLevels() {
+    levels_.clear();
+    queue&lt;int&gt; q;
+    depth_[root_] = 0;
+    q.push(root_);
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        int d = depth_[u];
+        if (d &gt;= (int)levels_.size()) levels_.push_back(vector&lt;long long&gt;());
+        levels_[d].push_back(w_[u]);  // 依深度收進對應那一層
+
+        int child[2] = {lc_[u], rc_[u]};
+        for (int c = 0; c &lt; 2; c++) {
+            int v = child[c];
+            if (v == 0) continue;
+            depth_[v] = d + 1;
+            q.push(v);
+        }
+    }
+    // 每層各自排好序，後面 queryLevel 就能直接二分搜
+    for (size_t d = 0; d &lt; levels_.size(); d++)
+        sort(levels_[d].begin(), levels_[d].end());
+}</div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pA // CONCEPT MAP 2/3</span><span>按 ↓ 看任務 3 門檻二分搜</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="1" data-row="5" data-title="pA 做法地圖 3/3">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pA // 做法地圖 3/3 · 任務 3 觀念</span><span class="coord-tag">1 · 5</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">任務 3：<code>explore(T)</code> 探險與門檻二分搜</h2>
+    <div class="split-58">
+      <div class="canvas-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div class="btn-row">
+            <button class="btn" onclick="paSetT(-10,this)">T = -10</button>
+            <button class="btn" onclick="paSetT(3,this)">T = 3</button>
+            <button class="btn active" onclick="paSetT(7,this)">T = 7 · AC 答案</button>
+            <button class="btn" onclick="paSetT(16,this)">T = 16</button>
+          </div>
+          <span style="font-family:var(--font-mono);font-size:17px;color:var(--muted);">Sample 1 · K = 2</span>
+        </div>
+        <svg id="pa-svg" viewBox="0 0 760 520" style="width:100%;flex:1;">
+          <line id="pa-e-7-8" x1="420" y1="52" x2="290" y2="138" stroke="#262D38" stroke-width="4"/>
+          <line id="pa-e-8-4" x1="290" y1="138" x2="410" y2="224" stroke="#262D38" stroke-width="4"/>
+          <line id="pa-e-4-5" x1="410" y1="224" x2="240" y2="310" stroke="#262D38" stroke-width="4"/>
+          <line id="pa-e-4-1" x1="410" y1="224" x2="570" y2="310" stroke="#262D38" stroke-width="4"/>
+          <line id="pa-e-5-2" x1="240" y1="310" x2="320" y2="396" stroke="#262D38" stroke-width="4"/>
+          <line id="pa-e-1-6" x1="570" y1="310" x2="650" y2="396" stroke="#262D38" stroke-width="4"/>
+          <line id="pa-e-2-3" x1="320" y1="396" x2="400" y2="482" stroke="#262D38" stroke-width="4"/>
+          <g id="pa-n-7" transform="translate(420,52)"><circle r="30" fill="#0F1218"/><circle class="pa-ring" r="30" fill="#161B22" stroke="#525B69" stroke-width="3"/><text y="-3" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="20" font-weight="700">7</text><text y="18" text-anchor="middle" fill="#8E98A8" font-family="JetBrains Mono" font-size="14">w=7</text></g>
+          <g id="pa-n-8" transform="translate(290,138)"><circle r="30" fill="#0F1218"/><circle class="pa-ring" r="30" fill="#161B22" stroke="#525B69" stroke-width="3"/><text y="-3" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="20" font-weight="700">8</text><text y="18" text-anchor="middle" fill="#8E98A8" font-family="JetBrains Mono" font-size="14">w=-25</text></g>
+          <g id="pa-n-4" transform="translate(410,224)"><circle r="30" fill="#0F1218"/><circle class="pa-ring" r="30" fill="#161B22" stroke="#525B69" stroke-width="3"/><text y="-3" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="20" font-weight="700">4</text><text y="18" text-anchor="middle" fill="#8E98A8" font-family="JetBrains Mono" font-size="14">w=3</text></g>
+          <g id="pa-n-5" transform="translate(240,310)"><circle r="30" fill="#0F1218"/><circle class="pa-ring" r="30" fill="#161B22" stroke="#525B69" stroke-width="3"/><text y="-3" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="20" font-weight="700">5</text><text y="18" text-anchor="middle" fill="#8E98A8" font-family="JetBrains Mono" font-size="14">w=-4</text></g>
+          <g id="pa-n-1" transform="translate(570,310)"><circle r="30" fill="#0F1218"/><circle class="pa-ring" r="30" fill="#161B22" stroke="#525B69" stroke-width="3"/><text y="-3" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="20" font-weight="700">1</text><text y="18" text-anchor="middle" fill="#8E98A8" font-family="JetBrains Mono" font-size="14">w=4</text></g>
+          <g id="pa-n-2" transform="translate(320,396)"><circle r="30" fill="#0F1218"/><circle class="pa-ring" r="30" fill="#161B22" stroke="#525B69" stroke-width="3"/><text y="-3" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="20" font-weight="700">2</text><text y="18" text-anchor="middle" fill="#8E98A8" font-family="JetBrains Mono" font-size="14">w=16</text></g>
+          <g id="pa-n-6" transform="translate(650,396)"><circle r="30" fill="#0F1218"/><circle class="pa-ring" r="30" fill="#161B22" stroke="#525B69" stroke-width="3"/><text y="-3" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="20" font-weight="700">6</text><text y="18" text-anchor="middle" fill="#8E98A8" font-family="JetBrains Mono" font-size="14">w=-17</text></g>
+          <g id="pa-n-3" transform="translate(400,482)"><circle r="30" fill="#0F1218"/><circle class="pa-ring" r="30" fill="#161B22" stroke="#525B69" stroke-width="3"/><text y="-3" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="20" font-weight="700">3</text><text y="18" text-anchor="middle" fill="#8E98A8" font-family="JetBrains Mono" font-size="14">w=-2</text></g>
+        </svg>
+      </div>
+      <div style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div style="display:flex;gap:18px;margin-bottom:24px;">
+            <div class="cell hi-mint" style="flex:1;padding:16px;"><div class="cell-k">cnt 可到達節點數</div><div class="cell-v" id="pa-cnt" style="font-size:44px;color:var(--mint);">6</div></div>
+            <div class="cell" style="flex:1;padding:16px;"><div class="cell-k">sum 危險值總和</div><div class="cell-v" id="pa-sum" style="font-size:44px;">-32</div></div>
+          </div>
+          <ul class="points compact">
+            <li id="pa-explain">T = 7 時根節點放行，可走進 7, 8, 4, 5, 1, 6 共 6 點，點 2 的 16 擋住後方的 3。</li>
+            <li><strong><code>explore(T)</code></strong>：從根跑 BFS，只走進危險值 <code>&lt;= T</code> 的點，回傳走得到的點數與危險值總和。</li>
+            <li><strong><code>minThreshold(K)</code></strong>：門檻 <code>T</code> 越高，能走到的點只會變多不會變少，對 <code>T</code> 二分搜即可找出剛好夠 <code>K</code> 個點的最小門檻。</li>
+          </ul>
+        </div>
+        <div class="callout cyan" style="font-size:21px;">整題做法地圖建立完畢！下面逐一進 <code>debug section</code> 抓出 6 個 Bug。</div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pA // CONCEPT MAP 3/3</span><span>按 ↓ 看 Bug #1 原始碼</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="1" data-row="6" data-title="pA Bug #1 原碼">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pA // BUG #1 · 先看原始 CODE</span><span class="coord-tag">1 · 6</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">1. 先看看 <code>build()</code> 與原始的 <code>buildRec()</code> 寫了什麼</h2>
+    <div class="code-box">
+      <div class="code-head"><span>Original build() &amp; buildRec()</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+      <div class="code-pre lg cpp-code">// 外層 build() 已經幫我們算好 pos[]
+void build(const vector&lt;int&gt;&amp; pre, const vector&lt;int&gt;&amp; in) {
+    vector&lt;int&gt; pos(n_ + 1);
+    for (int i = 0; i &lt; n_; i++) pos[in[i]] = i;  // pos[id] = 節點 id 在 in 裡的位置
+    root_ = buildRec(pre, in, pos, 0, n_ - 1, 0, n_ - 1);
+}
+
+// -------------------- debug section --------------------
+int EnergyTree::buildRec(const vector&lt;int&gt;&amp; pre, const vector&lt;int&gt;&amp; in, const vector&lt;int&gt;&amp; pos,
+                         int preL, int preR, int inL, int inR) {
+    if (preL &gt; preR) return 0;
+    int r = pre[preL];
+    int k = inL;
+    while (in[k] != r) k++;
+    int leftSize = k - inL;
+    lc_[r] = buildRec(pre, in, pos, preL + 1, preL + leftSize, inL, k - 1);
+    rc_[r] = buildRec(pre, in, pos, preL + leftSize + 1, preR, k + 1, inR);
+    return r;
+}</div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pA // BUG #1 RAW</span><span>按 ↓ 抓出問題與修正</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="1" data-row="7" data-title="pA Bug #1 診斷與修正">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pA // BUG #1 · 診斷與修正</span><span class="coord-tag">1 · 7</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Bug #1：放著算好的 <code>pos[]</code> 不用，自己重掃一輪</h2>
+    <div class="split-58">
+      <div class="code-box">
+        <div class="code-head"><span>buildRec — 紅色為問題行</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre cpp-code" data-err="5-6">int EnergyTree::buildRec(const vector&lt;int&gt;&amp; pre, const vector&lt;int&gt;&amp; in, const vector&lt;int&gt;&amp; pos,
+                         int preL, int preR, int inL, int inR) {
+    if (preL &gt; preR) return 0;
+    int r = pre[preL];
+    int k = inL;
+    while (in[k] != r) k++;
+    int leftSize = k - inL;
+    lc_[r] = buildRec(pre, in, pos, preL + 1, preL + leftSize, inL, k - 1);
+    rc_[r] = buildRec(pre, in, pos, preL + leftSize + 1, preR, k + 1, inR);
+    return r;
+}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:22px;min-height:0;">
+        <div class="callout red fragment" data-frag="1" style="font-size:23px;">
+          碰到單邊斜到底的樹時，每次遞迴都從頭找 <code>r</code> 會跑 <code>N(N+1)/2</code> 次，退化成 <code>O(N²)</code> 直接 <strong>TLE</strong>。
+        </div>
+        <div class="code-box auto-h fragment" data-frag="2" style="flex:1;">
+          <div class="code-head"><span style="color:var(--mint);">修正寫法</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+          <div class="code-pre cpp-code" data-hl="3">int r = pre[preL];
+// 外層已經記好 pos[r]，直接 O(1) 查表不要用 while 掃
+int k = pos[r];
+int leftSize = k - inL;</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pA // BUG #1 FIXED</span><span>按 ↓ 看 Bug #2 原始碼</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="1" data-row="8" data-title="pA Bug #2 原碼">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pA // BUG #2 · 先看原始 CODE</span><span class="coord-tag">1 · 8</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">2. 看看原始的 <code>countLE()</code> 哪裡怪怪的</h2>
+    <div class="code-box" style="margin-bottom:22px;">
+      <div class="code-head"><span>Original countLE() — 回傳已排序的 v 中有幾個元素 &lt;= x</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+      <div class="code-pre lg cpp-code">int EnergyTree::countLE(const vector&lt;long long&gt;&amp; v, long long x) {
+    int lo = 0, hi = (int)v.size() - 1;
+    while (lo &lt;= hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (v[mid] == x) return mid + 1;
+        else if (v[mid] &lt; x) lo = mid + 1;
+        else hi = mid - 1;
+    }
+    return lo;
+}</div>
+    </div>
+    <div class="callout amber fragment" data-frag="1">
+      想一下：如果這一層剛好出現兩個一樣的數字 <code>[-800000000, -800000000]</code>，問有幾個 <code>&lt;= -800000000</code> 會發生什麼事？
+    </div>
+    <div class="slide-foot"><span>FINAL - pA // BUG #2 RAW</span><span>按 ↓ 抓出問題與模擬</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="1" data-row="9" data-title="pA Bug #2 診斷與修正">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pA // BUG #2 · 診斷與修正</span><span class="coord-tag">1 · 9</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Bug #2：一撞到等於 <code>x</code> 就提早 <code>return</code>，漏算後面重複值</h2>
+    <div class="split-50">
+      <div class="code-box">
+        <div class="code-head"><span>countLE — 紅色為問題行</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre cpp-code" data-err="5">int EnergyTree::countLE(const vector&lt;long long&gt;&amp; v, long long x) {
+    int lo = 0, hi = (int)v.size() - 1;
+    while (lo &lt;= hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (v[mid] == x) return mid + 1;
+        else if (v[mid] &lt; x) lo = mid + 1;
+        else hi = mid - 1;
+    }
+    return lo;
+}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:18px;min-height:0;">
+        <div class="canvas-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span style="font-family:var(--font-mono);font-size:15px;color:var(--mint);">Sample 2 · Depth 1 · 找 &lt;= -800000000</span>
+            <div class="btn-row">
+              <button class="btn btn-mint" onclick="paBug2Step()">推演下一步</button>
+              <button class="btn" onclick="paBug2Reset()">重置</button>
+            </div>
+          </div>
+          <div class="strip" id="bug2-arr" style="margin-bottom:12px;"></div>
+          <div id="bug2-msg" style="font-size:20px;line-height:1.5;color:var(--text);"></div>
+        </div>
+        <div class="code-box auto-h fragment" data-frag="1" style="flex:1;">
+          <div class="code-head"><span style="color:var(--mint);">修正寫法</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+          <div class="code-pre cpp-code" data-hl="3-4">while (lo &lt;= hi) {
+    int mid = lo + (hi - lo) / 2;
+    // 等於 x 也要繼續往右推，直到跳出迴圈回傳 lo
+    if (v[mid] &lt;= x) lo = mid + 1;
+    else hi = mid - 1;
+}</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pA // BUG #2 FIXED</span><span>按 ↓ 看 Bug #3 &amp; #4 原始碼</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="1" data-row="10" data-title="pA Bug #3 &amp; #4 原碼">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pA // BUG #3 &amp; #4 · 先看原始 CODE</span><span class="coord-tag">1 · 10</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">3. 短短幾行的 <code>queryLevel()</code> 裡面藏了兩個 Bug</h2>
+    <div class="code-box" style="margin-bottom:24px;">
+      <div class="code-head"><span>Original queryLevel()</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+      <div class="code-pre lg cpp-code">// levels_[d] 裡面已經排好所有深度為 d 的節點危險值
+int EnergyTree::queryLevel(int d, long long x) const {
+    if (d &gt; (int)levels_.size()) return 0;
+    vector&lt;long long&gt; level = levels_.at(d);
+    return countLE(level, x);
+}</div>
+    </div>
+    <div class="callout amber fragment" data-frag="1">
+      仔細看這三行：第 3 行的邊界檢查、還有第 4 行把整條陣列塞給區域變數的動作，分別出了什麼問題？
+    </div>
+    <div class="slide-foot"><span>FINAL - pA // BUG #3 &amp; #4 RAW</span><span>按 ↓ 抓出兩個問題與修正</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="1" data-row="11" data-title="pA Bug #3 &amp; #4 診斷與修正">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pA // BUG #3 &amp; #4 · 診斷與修正</span><span class="coord-tag">1 · 11</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Bug #3 &amp; #4：越界崩潰與每次詢問整條複製</h2>
+    <div class="split-50">
+      <div class="code-box">
+        <div class="code-head"><span>queryLevel — 兩行紅色全錯</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre cpp-code" data-err="2-3">int EnergyTree::queryLevel(int d, long long x) const {
+    if (d &gt; (int)levels_.size()) return 0;
+    vector&lt;long long&gt; level = levels_.at(d);
+    return countLE(level, x);
+}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:18px;min-height:0;">
+        <div class="callout red fragment" data-frag="1" style="font-size:22px;">
+          <strong>Bug #3 · RE：</strong>合法深度只有 <code>0 ~ size() - 1</code>，寫成 <code>&gt;</code> 會在 <code>d == size()</code> 放行，下一行 <code>.at(d)</code> 越界當場崩潰。
+        </div>
+        <div class="callout red fragment" data-frag="2" style="font-size:22px;">
+          <strong>Bug #4 · TLE：</strong>把 <code>levels_[d]</code> 複製一份給區域變數 <code>level</code>，讓單次查詢從 <code>O(log N)</code> 退化成 <code>O(N)</code>。
+        </div>
+        <div class="code-box auto-h fragment" data-frag="3" style="flex:1;">
+          <div class="code-head"><span style="color:var(--mint);">修正寫法</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+          <div class="code-pre cpp-code" data-hl="2,4">// d 必須小於 levels_.size()
+if (d &lt; 0 || d &gt;= (int)levels_.size()) return 0;
+// countLE 已經吃 const reference，直接傳進去不要複製
+return countLE(levels_[d], x);</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pA // BUG #3 &amp; #4 FIXED</span><span>按 ↓ 看 Bug #5 原始碼</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="1" data-row="12" data-title="pA Bug #5 原碼">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pA // BUG #5 · 先看原始 CODE</span><span class="coord-tag">1 · 12</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">4. 對照 <code>ExploreResult</code> 跟原始的 <code>explore()</code></h2>
+    <div class="code-box">
+      <div class="code-head"><span>Original ExploreResult &amp; explore()</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+      <div class="code-pre lg cpp-code">struct ExploreResult {
+    int       count;
+    long long sum;
+};
+
+ExploreResult EnergyTree::explore(long long T) const {
+    ExploreResult res;
+    res.count = 0;
+    res.sum   = 0;
+    if (w_[root_] &gt; T) return res;
+
+    int cnt = 0;
+    int sum = 0;
+    queue&lt;int&gt; q;
+    q.push(root_);
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        cnt++;
+        sum += w_[u];
+        int child[2] = {lc_[u], rc_[u]};
+        for (int c = 0; c &lt; 2; c++) {
+            int v = child[c];
+            if (v != 0 &amp;&amp; w_[v] &lt;= T) q.push(v);
+        }
+    }
+    res.count = cnt;
+    res.sum   = sum;
+    return res;
+}</div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pA // BUG #5 RAW</span><span>按 ↓ 抓出問題與修正</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="1" data-row="13" data-title="pA Bug #5 診斷與修正">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pA // BUG #5 · 診斷與修正</span><span class="coord-tag">1 · 13</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Bug #5：<code>sum</code> 錯用 <code>int</code> 導致總和溢位</h2>
+    <div class="split-58">
+      <div class="code-box">
+        <div class="code-head"><span>explore — 紅色為問題行</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre cpp-code" data-err="8">ExploreResult EnergyTree::explore(long long T) const {
+    ExploreResult res;
+    res.count = 0;
+    res.sum   = 0;
+    if (w_[root_] &gt; T) return res;
+
+    int cnt = 0;
+    int sum = 0;
+    queue&lt;int&gt; q;
+    q.push(root_);
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        cnt++;
+        sum += w_[u];
+        int child[2] = {lc_[u], rc_[u]};
+        for (int c = 0; c &lt; 2; c++) {
+            int v = child[c];
+            if (v != 0 &amp;&amp; w_[v] &lt;= T) q.push(v);
+        }
+    }
+    res.count = cnt;
+    res.sum   = sum;
+    return res;
+}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:22px;min-height:0;">
+        <div class="callout red fragment" data-frag="1" style="font-size:22px;">
+          結構裡的 <code>res.sum</code> 已經開 <code>long long</code>，函式裡卻寫 <code>int sum = 0;</code>。<br>
+          Sample 2 三個 <code>-800000000</code> 加起來是 <code>-2.4 × 10⁹</code>，直接突破 32-bit 下限 <code>-2.14 × 10⁹</code> 溢位成正數！
+        </div>
+        <div class="code-box auto-h fragment" data-frag="2" style="flex:1;">
+          <div class="code-head"><span style="color:var(--mint);">修正寫法</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+          <div class="code-pre cpp-code" data-hl="3">int cnt = 0;
+// 危險值極端到 ±10^9，累加必須開 long long
+long long sum = 0;</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pA // BUG #5 FIXED</span><span>按 ↓ 看 Bug #6 原始碼</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="1" data-row="14" data-title="pA Bug #6 原碼">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pA // BUG #6 · 先看原始 CODE</span><span class="coord-tag">1 · 14</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">5. 最後一個函式：原始的 <code>minThreshold()</code></h2>
+    <div class="code-box" style="margin-bottom:24px;">
+      <div class="code-head"><span>Original minThreshold()</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+      <div class="code-pre lg cpp-code">long long EnergyTree::minThreshold(int K) const {
+    long long lo = *min_element(w_.begin() + 1, w_.end());
+    long long hi = *max_element(w_.begin() + 1, w_.end());
+    while (lo &lt; hi) {
+        long long mid = (lo + hi) / 2;
+        if (explore(mid).count &gt;= K) hi = mid;
+        else lo = mid + 1;
+    }
+    return lo;
+}</div>
+    </div>
+    <div class="callout amber fragment" data-frag="1">
+      平常寫正數二分搜都不會出事的 <code>(lo + hi) / 2</code>，為什麼一旦危險值出現負數就會卡進死迴圈？
+    </div>
+    <div class="slide-foot"><span>FINAL - pA // BUG #6 RAW</span><span>按 ↓ 抓出問題與動畫演示</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="1" data-row="15" data-title="pA Bug #6 診斷與修正">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pA // BUG #6 · 診斷與修正</span><span class="coord-tag">1 · 15</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Bug #6：C++ 負整數除法向 0 截斷導致無窮迴圈</h2>
+    <div class="split-50">
+      <div style="display:flex;flex-direction:column;gap:18px;min-height:0;">
+        <div class="code-box auto-h">
+          <div class="code-head"><span>minThreshold — 紅色為問題行</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+          <div class="code-pre cpp-code" data-err="2">while (lo &lt; hi) {
+    long long mid = (lo + hi) / 2;
+    if (explore(mid).count &gt;= K) hi = mid;
+    else lo = mid + 1;
+}</div>
+        </div>
+        <div class="code-box auto-h fragment" data-frag="1" style="flex:1;">
+          <div class="code-head"><span style="color:var(--mint);">修正寫法</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+          <div class="code-pre cpp-code" data-hl="2-3">while (lo &lt; hi) {
+    // hi - lo 恆正，往左靠不卡死也避開溢位
+    long long mid = lo + (hi - lo) / 2;
+    if (explore(mid).count &gt;= K) hi = mid;
+    else lo = mid + 1;
+}</div>
+        </div>
+      </div>
+      <div class="canvas-box" style="justify-content:space-between;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span style="font-family:var(--font-mono);font-size:16px;color:var(--mint);">模擬 lo = -2, hi = -1</span>
+            <div class="btn-row">
+              <button class="btn" onclick="paBug6Run('bad',this)">跑原碼 (lo+hi)/2</button>
+              <button class="btn btn-mint" onclick="paBug6Run('good',this)">跑修正 lo+(hi-lo)/2</button>
+            </div>
+          </div>
+          <div class="io-pre" id="bug6-trace" style="min-height:250px;font-size:19px;">點擊上方按鈕看迴圈每一步的變化。</div>
+        </div>
+        <div class="callout red" id="bug6-verdict" style="margin-top:14px;font-size:21px;">等待模擬...</div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pA // BUG #6 FIXED</span><span>按 ↓ 看完整 AC Code</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="1" data-row="16" data-title="pA AC Code">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pA // COMPLETE AC CODE</span><span class="coord-tag">1 · 16</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Final - pA 完整 Debug Section</h2>
+    <div class="code-box" style="flex:1;">
+      <div class="code-head"><span>Complete AC Debug Section — 可滾動檢視</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+      <div class="code-pre cpp-code" id="code-pa-full"></div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pA // SAMPLE 1 &amp; 2 PASSED</span><span>按 → 前往 Final - pB</span></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     COL 2 : FINAL - pB - Hextech Crystal - ver2 (12 SLIDES)
+     ========================================================= -->
+<section class="slide" data-col="2" data-row="0" data-title="pB 封面">
+  <div class="slide-inner sec-cover">
+    <div class="sec-kicker">02 // FINAL - pB</div>
+    <h1 class="sec-title">Hextech Crystal - ver2</h1>
+    <p class="sec-quote">"Is mayonnaise an instrument?" — Patrick Star</p>
+    <div class="sec-bar"></div>
+    <div class="slide-foot"><span>FINAL - pB</span><span>按 ↓ 進入題敘</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="2" data-row="1" data-title="pB 題敘 1/3">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pB // 題敘 1/3</span><span class="coord-tag">2 · 1</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">輸入格式與這題要算什麼</h2>
+    <ul class="points compact" style="margin-bottom:20px;">
+      <li>第一行給你一個數學式子 <code>f(x)</code> 的<strong>前序表示法</strong>，元素只會出現：常數、變數 <code>x</code>、四則運算 <code>+ - *</code>、以及常數次方 <code>** base exp</code>。</li>
+      <li class="fragment" data-frag="1">接下來給 <code>q</code> 個詢問值 <code>v</code>，每筆要輸出在 <code>x = v</code> 時的原函數值與導函數值，格式固定為 <code>f(x)=%.2f, f'(x)=%.2f</code>。</li>
+    </ul>
+    <div class="io-row fragment" data-frag="2" style="margin-top:8px;">
+      <div class="io-pre">+ + ** x 2 * 2 x 1
+5
+1
+-5
+10</div>
+      <div class="io-pre">上面前序展開就是：
+f(x) = x² + 2x + 1
+f'(x) = 2x + 2
+
+f(x)=4.00, f'(x)=4.00
+f(x)=16.00, f'(x)=-8.00
+f(x)=121.00, f'(x)=22.00</div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pB // PROBLEM 1/3</span><span>按 ↓ 看題目附的基底類別</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="2" data-row="2" data-title="pB 題敘 2/3">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pB // 題敘 2/3</span><span class="coord-tag">2 · 2</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Partial Judge：題目已經幫我們寫好什麼</h2>
+    <div class="split-58">
+      <div class="code-box">
+        <div class="code-head"><span>Provided Function &amp; main()</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre cpp-code">class Function {
+public:
+    static Function *parse(stringstream &amp;ss);
+    virtual Function *differential() = 0;  // 產生代表導函數的新樹
+    virtual double eval(double) = 0;       // 代入數字 x，算出這棵樹的值
+};
+
+int main() {
+    string str; getline(cin, str);
+    Function *f = create_function(str);    // 幫我們建好整棵運算式樹
+    Function *df = f-&gt;differential();
+    int q; double val; cin &gt;&gt; q;
+    while (q--) {
+        cin &gt;&gt; val;
+        cout &lt;&lt; fixed &lt;&lt; setprecision(2)
+             &lt;&lt; "f(x)=" &lt;&lt; f-&gt;eval(val)   // eval(val) = 代入 x = val 算數值
+             &lt;&lt; ", f'(x)=" &lt;&lt; df-&gt;eval(val) &lt;&lt; '\n';
+    }
+}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <ul class="points compact">
+          <li>剖析器 <code>Function::parse</code> 已經實作好，讀字串時會自己建出整棵運算式樹回傳 <code>f</code>。</li>
+          <li class="fragment" data-frag="1"><code>main()</code> 只在讀完輸入後呼叫一次 <code>f->differential()</code> 拿到代表導函數的樹 <code>df</code>。</li>
+          <li class="fragment" data-frag="2">接著每筆詢問同時對 <code>f</code> 與 <code>df</code> 呼叫 <code>eval(val)</code> 印答案。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pB // PROBLEM 2/3</span><span>按 ↓ 看要補的四個類別</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="2" data-row="3" data-title="pB 題敘 3/3">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pB // 題敘 3/3</span><span class="coord-tag">2 · 3</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">你要實作的四個繼承類別規格</h2>
+    <table class="clean-table" style="margin-bottom:26px;">
+      <thead><tr><th>類別</th><th>代表內容</th><th>必須實作的 static create</th></tr></thead>
+      <tbody>
+        <tr><td><code>Constant : public Function</code></td><td>常數 double</td><td><code>static Constant *create(double);</code></td></tr>
+        <tr class="fragment" data-frag="1"><td><code>Variable : public Function</code></td><td>變數 <code>x</code></td><td><code>static Variable *create(string);</code></td></tr>
+        <tr class="fragment" data-frag="2"><td><code>Polynomial : public Function</code></td><td><code>base ^ exp</code></td><td><code>static Polynomial *create(Function *, Function *);</code></td></tr>
+        <tr class="fragment" data-frag="3"><td><code>Arithmetic : public Function</code></td><td><code>l op r</code>，支援 <code>+ - *</code></td><td><code>static Arithmetic *create(Function *, char, Function *);</code></td></tr>
+      </tbody>
+    </table>
+    <div class="callout cyan fragment" data-frag="4">
+      每個類別都要覆寫 <code>eval(double)</code> 與 <code>differential()</code>。題目明確說明<strong>不需實作解構子</strong>，也沒有除法或超過 100 長度的公式。
+    </div>
+    <div class="slide-foot"><span>FINAL - pB // PROBLEM 3/3</span><span>按 ↓ 先搞懂運算式樹與 eval()</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="2" data-row="4" data-title="pB 運算式樹與 eval">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pB // 先搞懂核心概念</span><span class="coord-tag">2 · 4</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">什麼是運算式樹？什麼是 <code>eval(double)</code>？</h2>
+    <div class="split-44">
+      <div class="canvas-box" style="align-items:center;justify-content:center;">
+        <svg viewBox="0 0 460 440" style="width:100%;height:100%;">
+          <text x="230" y="28" text-anchor="middle" fill="#8E98A8" font-family="JetBrains Mono" font-size="16">f(x) = 2 * x + 1   ｜   x = 3</text>
+          <line x1="245" y1="90" x2="150" y2="205" stroke="#2EE58B" stroke-width="4"/>
+          <line x1="245" y1="90" x2="355" y2="205" stroke="#2EE58B" stroke-width="4"/>
+          <line x1="150" y1="205" x2="85" y2="325" stroke="#58C4FF" stroke-width="4"/>
+          <line x1="150" y1="205" x2="215" y2="325" stroke="#58C4FF" stroke-width="4"/>
+          <g transform="translate(245,90)">
+            <rect x="-52" y="-30" width="104" height="60" rx="6" fill="#0F1218"/>
+            <rect x="-52" y="-30" width="104" height="60" rx="6" fill="#161B22" stroke="#2EE58B" stroke-width="3"/>
+            <text y="-4" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="22" font-weight="700">+</text>
+            <text y="20" text-anchor="middle" fill="#2EE58B" font-family="JetBrains Mono" font-size="16" font-weight="700">6+1 = 7</text>
+          </g>
+          <g transform="translate(150,205)">
+            <rect x="-52" y="-30" width="104" height="60" rx="6" fill="#0F1218"/>
+            <rect x="-52" y="-30" width="104" height="60" rx="6" fill="#161B22" stroke="#58C4FF" stroke-width="3"/>
+            <text y="-4" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="22" font-weight="700">*</text>
+            <text y="20" text-anchor="middle" fill="#58C4FF" font-family="JetBrains Mono" font-size="16" font-weight="700">2*3 = 6</text>
+          </g>
+          <g transform="translate(355,205)">
+            <rect x="-46" y="-30" width="92" height="60" rx="6" fill="#0F1218"/>
+            <rect x="-46" y="-30" width="92" height="60" rx="6" fill="#161B22" stroke="#2EE58B" stroke-width="3"/>
+            <text y="-4" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="22" font-weight="700">1</text>
+            <text y="20" text-anchor="middle" fill="#2EE58B" font-family="JetBrains Mono" font-size="16" font-weight="700">= 1</text>
+          </g>
+          <g transform="translate(85,325)">
+            <rect x="-46" y="-30" width="92" height="60" rx="6" fill="#0F1218"/>
+            <rect x="-46" y="-30" width="92" height="60" rx="6" fill="#161B22" stroke="#2EE58B" stroke-width="3"/>
+            <text y="-4" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="22" font-weight="700">2</text>
+            <text y="20" text-anchor="middle" fill="#2EE58B" font-family="JetBrains Mono" font-size="16" font-weight="700">= 2</text>
+          </g>
+          <g transform="translate(215,325)">
+            <rect x="-46" y="-30" width="92" height="60" rx="6" fill="#0F1218"/>
+            <rect x="-46" y="-30" width="92" height="60" rx="6" fill="#161B22" stroke="#F6C158" stroke-width="3"/>
+            <text y="-4" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="22" font-weight="700">x</text>
+            <text y="20" text-anchor="middle" fill="#F6C158" font-family="JetBrains Mono" font-size="16" font-weight="700">= 3</text>
+          </g>
+          <text x="230" y="396" text-anchor="middle" fill="#9CA5B4" font-family="Noto Sans TC" font-size="17">內部節點放運算符號 + - * ** ｜ 葉節點放數字與 x</text>
+          <text x="230" y="424" text-anchor="middle" fill="#2EE58B" font-family="Noto Sans TC" font-size="17">呼叫 eval(3) 時，答案從最底層一路往樹根算回來</text>
+        </svg>
+      </div>
+      <ul class="points compact">
+        <li><strong>運算式樹</strong>就是把一個數學公式拆成一棵樹：最底層葉子放數字或變數 <code>x</code>，上層節點放運算符號 <code>+ - * **</code>，各自接住左右兩塊子算式。</li>
+        <li class="fragment" data-frag="1"><strong><code>eval(double x)</code></strong> 是 evaluate 的縮寫，意思就是<strong>「把一個具體的數字 <code>x</code> 代進去，算出這整個算式的值並回傳 <code>double</code>」</strong>。</li>
+        <li class="fragment" data-frag="2">每個節點只要顧好自己那一層：常數直接回傳自己的數值、變數直接回傳 <code>x</code>、加號節點算 <code>l-&gt;eval(x) + r-&gt;eval(x)</code>。</li>
+        <li class="fragment" data-frag="3"><code>main()</code> 呼叫樹根的 <code>f-&gt;eval(val)</code> 時，整棵樹就會自動從下往上把最終數值湊出來。</li>
+      </ul>
+    </div>
+    <div class="slide-foot"><span>FINAL - pB // EXPRESSION TREE &amp; EVAL</span><span>按 ↓ 看互動求值動畫</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="2" data-row="5" data-title="pB eval(x) 樹動畫">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pB // 演算法圖解</span><span class="coord-tag">2 · 5</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">由下往上遞迴：<code>eval(x)</code> 樹狀求值</h2>
+    <div class="split-58">
+      <div class="canvas-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div class="btn-row">
+            <button class="btn active" onclick="pbSetX(1,this)">x = 1</button>
+            <button class="btn" onclick="pbSetX(-5,this)">x = -5</button>
+            <button class="btn" onclick="pbSetX(10,this)">x = 10</button>
+          </div>
+          <span style="font-family:var(--font-mono);font-size:17px;color:var(--muted);">f(x) = x² + 2x + 1</span>
+        </div>
+        <svg id="pb-svg" viewBox="0 0 820 520" style="width:100%;flex:1;"></svg>
+      </div>
+      <div style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="cell hi-mint" style="padding:18px;margin-bottom:24px;">
+            <div class="cell-k">根節點回傳結果</div>
+            <div class="cell-v" id="pb-root-res" style="font-size:44px;color:var(--mint);">f(1) = 4.00</div>
+          </div>
+          <ul class="points compact" id="pb-eval-bullets"></ul>
+        </div>
+        <div class="callout cyan">多型讓每個節點只管自己那層的運算，不需知道左右小孩具體是哪種節點。</div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pB // EVAL TREE</span><span>按 ↓ 看微分建新樹的 Code</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="2" data-row="6" data-title="pB differential() 實作對照">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pB // 符號微分原理與 CODE</span><span class="coord-tag">2 · 6</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title"><code>differential()</code> 回傳新樹：規則對應的 C++ 寫法</h2>
+    <div style="display:flex;flex-direction:column;gap:14px;flex:1;min-height:0;">
+      <div class="code-box auto-h">
+        <div class="code-head"><span>Constant &amp; Variable — 常數微分成 0，x 微分成 1</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre cpp-code">return Constant::create(0);  // 常數微分
+return Constant::create(1);  // 變數 x 微分</div>
+      </div>
+      <div class="code-box auto-h fragment" data-frag="1">
+        <div class="code-head"><span>Arithmetic — 加減直接分配，乘法套用 l' * r + l * r'</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre cpp-code">if (op == '+' || op == '-') return Arithmetic::create(l-&gt;differential(), op, r-&gt;differential());
+return Arithmetic::create(Arithmetic::create(l-&gt;differential(), '*', r), '+', Arithmetic::create(l, '*', r-&gt;differential()));</div>
+      </div>
+      <div class="code-box auto-h fragment" data-frag="2">
+        <div class="code-head"><span>Polynomial — e * base^(e-1) * base' ，且先特判 e == 0</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre cpp-code">if (e == 0) return Constant::create(0);  // 防止出現 0^(-1) = inf 乘以 0 變 NaN
+return Arithmetic::create(Arithmetic::create(exp, '*', Polynomial::create(base, Constant::create(e - 1))), '*', base-&gt;differential());</div>
+      </div>
+      <div class="callout amber fragment" data-frag="3" style="font-size:21px;">
+        每次微分都必須 <code>create(...)</code> 新節點組出導函數樹，絕不可改壞原樹 <code>f</code> 的指標。
+      </div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pB // DIFFERENTIAL CODE</span><span>按 ↓ 開始 Step 1</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="2" data-row="7" data-title="pB Step 1 類別成員">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pB // STEP 1 · 補齊成員變數</span><span class="coord-tag">2 · 7</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Step 1：引入 <code>&lt;cmath&gt;</code> 並宣告四個類別的欄位</h2>
+    <div class="split-58">
+      <div class="code-box">
+        <div class="code-head"><span>Class Declarations</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre cpp-code" data-dim="true" data-hl="1,5,19-20,27-29">#include &lt;cmath&gt;  // pow() 需要
+
+class Constant : public Function {
+public:
+    double val;  // 存常數數值
+    static Constant *create(double);
+    Function *differential() override;
+    double eval(double) override;
+};
+
+class Variable : public Function {
+public:
+    // 題目只有一個變數 x，不用存成員
+    static Variable *create(string);
+    Function *differential() override;
+    double eval(double) override;
+};
+
+class Polynomial : public Function {
+public:
+    Function *base, *exp;  // 存底數與常數指數子樹
+    static Polynomial *create(Function *, Function *);
+    Function *differential() override;
+    double eval(double) override;
+};
+
+class Arithmetic : public Function {
+public:
+    Function *l, *r;  // 左右運算元子樹
+    char op;          // '+', '-', '*'
+    static Arithmetic *create(Function *, char, Function *);
+    Function *differential() override;
+    double eval(double) override;
+};</div>
+      </div>
+      <ul class="points compact">
+        <li>左邊程式碼可以上下滾動看完整宣告。</li>
+        <li>先檢查 <code>&lt;cmath&gt;</code> 有沒有引入，不然 <code>pow()</code> 在有些環境會編譯不過。</li>
+        <li>四種類別各自只要存算得出 <code>eval()</code> 與 <code>differential()</code> 的最低限度欄位。</li>
+      </ul>
+    </div>
+    <div class="slide-foot"><span>FINAL - pB // STEP 1</span><span>按 ↓ 看 Step 2</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="2" data-row="8" data-title="pB Step 2 Constant &amp; Variable">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pB // STEP 2 · 葉節點實作</span><span class="coord-tag">2 · 8</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Step 2：實作 <code>Constant</code> 與 <code>Variable</code></h2>
+    <div class="split-58">
+      <div class="code-box">
+        <div class="code-head"><span>Leaf Nodes</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre lg cpp-code" data-dim="true" data-hl="1-8,10-13">Constant *Constant::create(double v){
+    Constant *res = new Constant();
+    res-&gt;val = v;  // 記下常數值
+    return res;
+}
+// 常數微分直接建出代表 0 的物件
+Function *Constant::differential(){ return Constant::create(0); }
+double Constant::eval(double){ return val; }
+
+// 唯一變數 x 不需記錄名稱，直接回傳傳入的 x
+Variable *Variable::create(string){ return new Variable(); }
+Function *Variable::differential(){ return Constant::create(1); }
+double Variable::eval(double x){ return x; }</div>
+      </div>
+      <ul class="points">
+        <li>題目的 <code>Function::parse</code> 會呼叫靜態的 <code>create(...)</code> 來建立物件。</li>
+        <li>兩個葉節點都不需要再往下遞迴，直接回傳對應數字或常數物件。</li>
+      </ul>
+    </div>
+    <div class="slide-foot"><span>FINAL - pB // STEP 2</span><span>按 ↓ 看 Step 3</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="2" data-row="9" data-title="pB Step 3 Arithmetic">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pB // STEP 3 · 四則運算</span><span class="coord-tag">2 · 9</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Step 3：實作 <code>Arithmetic</code></h2>
+    <div class="split-62">
+      <div class="code-box">
+        <div class="code-head"><span>Arithmetic Methods</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre cpp-code" data-dim="true" data-hl="9-20">Arithmetic *Arithmetic::create(Function *l, char op, Function *r){
+    Arithmetic *res = new Arithmetic();
+    res-&gt;l = l;
+    res-&gt;op = op;
+    res-&gt;r = r;
+    return res;
+}
+
+Function *Arithmetic::differential(){
+    // 加減法直接對左右子樹各自微分
+    if (op == '+' || op == '-'){
+        return Arithmetic::create(l-&gt;differential(), op, r-&gt;differential());
+    }
+    // 乘法規則：前微後不微 + 前不微後微
+    return Arithmetic::create(
+        Arithmetic::create(l-&gt;differential(), '*', r),
+        '+',
+        Arithmetic::create(l, '*', r-&gt;differential())
+    );
+}
+
+double Arithmetic::eval(double x){
+    if (op == '+') return l-&gt;eval(x) + r-&gt;eval(x);
+    if (op == '-') return l-&gt;eval(x) - r-&gt;eval(x);
+    return l-&gt;eval(x) * r-&gt;eval(x);
+}</div>
+      </div>
+      <ul class="points compact">
+        <li><code>+</code> 與 <code>-</code> 只要用同一個 <code>op</code> 把兩邊的微分樹接起來。</li>
+        <li><code>*</code> 要另外生出三個 <code>Arithmetic</code> 節點拼出 <code>l' * r + l * r'</code>。</li>
+      </ul>
+    </div>
+    <div class="slide-foot"><span>FINAL - pB // STEP 3</span><span>按 ↓ 看 Step 4</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="2" data-row="10" data-title="pB Step 4 Polynomial">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pB // STEP 4 · 次方與連鎖律</span><span class="coord-tag">2 · 10</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Step 4：實作 <code>Polynomial</code></h2>
+    <div class="split-62">
+      <div class="code-box">
+        <div class="code-head"><span>Polynomial Methods</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre cpp-code" data-dim="true" data-hl="8-18">Polynomial *Polynomial::create(Function *b, Function *e){
+    Polynomial *res = new Polynomial();
+    res-&gt;base = b;
+    res-&gt;exp = e;
+    return res;
+}
+
+Function *Polynomial::differential(){
+    // 題目保證指數為常數，帶入任意值取指數即可
+    double e = exp-&gt;eval(0);
+    // 指數為 0 微分必定是 0，避免做出 x^(-1) 在 x=0 爆掉
+    if (e == 0) return Constant::create(0);
+    auto *pw = Polynomial::create(base, Constant::create(e - 1));
+    // Chain Rule：記得最後要乘上 base-&gt;differential()
+    return Arithmetic::create(
+        Arithmetic::create(exp, '*', pw),
+        '*',
+        base-&gt;differential()
+    );
+}
+
+double Polynomial::eval(double x){
+    return pow(base-&gt;eval(x), exp-&gt;eval(x));
+}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <ul class="points compact">
+          <li>用 <code>exp->eval(0)</code> 拿出常數指數 <code>e</code>。</li>
+          <li class="fragment" data-frag="1">一定要寫 <code>if (e == 0) return Constant::create(0);</code>：如果沒攔下來，<code>** x 0</code> 在 <code>x = 0</code> 代入會變成 <code>0 * pow(0, -1) = NaN</code>。</li>
+          <li class="fragment" data-frag="2"><code>base</code> 可能是一個複雜子式，務必多乘 <code>base->differential()</code>。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pB // STEP 4</span><span>按 ↓ 看完整 AC Code</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="2" data-row="11" data-title="pB AC Code">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pB // COMPLETE AC CODE</span><span class="coord-tag">2 · 11</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Final - pB 完整 Template Section</h2>
+    <div class="code-box" style="flex:1;">
+      <div class="code-head"><span>Complete AC Template — 可滾動檢視</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+      <div class="code-pre cpp-code" id="code-pb-full"></div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pB // SAMPLE 1 &amp; 2 PASSED</span><span>按 → 前往 Final - pC</span></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     COL 3 : FINAL - pC - Body Crossing (10 SLIDES)
+     ========================================================= -->
+<section class="slide" data-col="3" data-row="0" data-title="pC 封面">
+  <div class="slide-inner sec-cover">
+    <div class="sec-kicker">03 // FINAL - pC</div>
+    <h1 class="sec-title">Body Crossing</h1>
+    <p class="sec-quote">"Every 60 seconds in Africa, a minute passes." — Jamal</p>
+    <div class="sec-bar"></div>
+    <div class="slide-foot"><span>FINAL - pC</span><span>按 ↓ 進入題敘</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="3" data-row="1" data-title="pC 題敘裸題化">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pC // 題敘</span><span class="coord-tag">3 · 1</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">這題到底要你算什麼</h2>
+    <ul class="points">
+      <li>給你一棵 <code>N</code> 個點的樹，點編號 <code>0 ~ N-1</code>，一共有 <code>N - 1</code> 條雙向邊。</li>
+      <li class="fragment" data-frag="1">每筆詢問給兩條路徑各自的起終點：第一條走 <code>x1</code> 到 <code>x2</code>，第二條走 <code>y1</code> 到 <code>y2</code>。</li>
+      <li class="fragment" data-frag="2">問這兩條路有沒有經過同一個點：有的話輸出 <code>Another body to be dragged.</code>，完全沒撞到就輸出 <code>Safely hide the body.</code>。</li>
+    </ul>
+    <div class="callout cyan fragment" data-frag="3" style="margin-top:34px;">
+      範圍不大：<code>T &lt;= 20</code>、<code>N &lt;= 100</code>、<code>Q &lt;= 200</code>，每筆詢問直接把兩條路重新走一遍也不會超時。
+    </div>
+    <div class="slide-foot"><span>FINAL - pC // PROBLEM</span><span>按 ↓ 先搞懂什麼是樹</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="3" data-row="2" data-title="pC 什麼是樹">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pC // 先搞懂：什麼是樹</span><span class="coord-tag">3 · 2</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">樹的兩個超好用性質</h2>
+    <div class="split-44">
+      <div class="canvas-box" style="align-items:center;justify-content:center;">
+        <svg viewBox="0 0 420 400" style="width:100%;height:100%;">
+          <line x1="210" y1="70" x2="110" y2="175" stroke="#2EE58B" stroke-width="4"/>
+          <line x1="210" y1="70" x2="310" y2="175" stroke="#374151" stroke-width="3"/>
+          <line x1="110" y1="175" x2="60" y2="295" stroke="#374151" stroke-width="3"/>
+          <line x1="110" y1="175" x2="165" y2="295" stroke="#2EE58B" stroke-width="4"/>
+          <line x1="310" y1="175" x2="265" y2="295" stroke="#374151" stroke-width="3"/>
+          <line x1="310" y1="175" x2="365" y2="295" stroke="#374151" stroke-width="3"/>
+          <g transform="translate(210,70)"><circle r="26" fill="#0F1218"/><circle r="26" fill="#161B22" stroke="#2EE58B" stroke-width="3"/><text y="7" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="20">0</text></g>
+          <g transform="translate(110,175)"><circle r="26" fill="#0F1218"/><circle r="26" fill="#161B22" stroke="#2EE58B" stroke-width="3"/><text y="7" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="20">1</text></g>
+          <g transform="translate(310,175)"><circle r="26" fill="#0F1218"/><circle r="26" fill="#161B22" stroke="#525B69" stroke-width="3"/><text y="7" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="20">2</text></g>
+          <g transform="translate(60,295)"><circle r="26" fill="#0F1218"/><circle r="26" fill="#161B22" stroke="#525B69" stroke-width="3"/><text y="7" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="20">3</text></g>
+          <g transform="translate(165,295)"><circle r="26" fill="#0F1218"/><circle r="26" fill="#161B22" stroke="#2EE58B" stroke-width="3"/><text y="7" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="20">4</text></g>
+          <g transform="translate(265,295)"><circle r="26" fill="#0F1218"/><circle r="26" fill="#161B22" stroke="#525B69" stroke-width="3"/><text y="7" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="20">5</text></g>
+          <g transform="translate(365,295)"><circle r="26" fill="#0F1218"/><circle r="26" fill="#161B22" stroke="#525B69" stroke-width="3"/><text y="7" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="20">6</text></g>
+          <text x="210" y="372" text-anchor="middle" fill="#8E98A8" font-family="Noto Sans TC" font-size="18">從 0 走到 4，只有 0 → 1 → 4 這一條路</text>
+        </svg>
+      </div>
+      <ul class="points">
+        <li>「樹」就是<strong>沒有任何圈圈</strong>的連通圖，<code>N</code> 個點配上 <code>N - 1</code> 條邊。</li>
+        <li class="fragment" data-frag="1">因為沒有圈圈，樹上任意兩點之間<strong>只有唯一一條走法</strong>，不用挑哪條比較短。</li>
+        <li class="fragment" data-frag="2">在樹上走路時，只要記住「我剛剛從誰走過來 <code>par</code>」，不走回頭路，就永遠不會繞圈。</li>
+      </ul>
+    </div>
+    <div class="slide-foot"><span>FINAL - pC // WHAT IS A TREE</span><span>按 ↓ 看怎麼判斷兩條路碰撞</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="3" data-row="3" data-title="pC 怎麼判斷有沒有撞到">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pC // 演算法核心 1/2</span><span class="coord-tag">3 · 3</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">怎麼檢查兩條路有沒有共用同一點</h2>
+    <div class="split-44">
+      <div class="canvas-box" style="align-items:center;justify-content:center;">
+        <svg viewBox="0 0 460 400" style="width:100%;height:100%;">
+          <line x1="80" y1="110" x2="230" y2="200" stroke="#58C4FF" stroke-width="6"/>
+          <line x1="230" y1="200" x2="380" y2="110" stroke="#58C4FF" stroke-width="6"/>
+          <line x1="80" y1="290" x2="230" y2="200" stroke="#F6C158" stroke-width="6"/>
+          <line x1="230" y1="200" x2="380" y2="290" stroke="#F6C158" stroke-width="6"/>
+          <g transform="translate(80,110)"><circle r="28" fill="#0F1218"/><circle r="28" fill="rgba(88,196,255,0.2)" stroke="#58C4FF" stroke-width="3"/><text y="8" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="22">2</text></g>
+          <g transform="translate(380,110)"><circle r="28" fill="#0F1218"/><circle r="28" fill="rgba(88,196,255,0.2)" stroke="#58C4FF" stroke-width="3"/><text y="8" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="22">8</text></g>
+          <g transform="translate(80,290)"><circle r="28" fill="#0F1218"/><circle r="28" fill="rgba(246,193,88,0.2)" stroke="#F6C158" stroke-width="3"/><text y="8" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="22">4</text></g>
+          <g transform="translate(380,290)"><circle r="28" fill="#0F1218"/><circle r="28" fill="rgba(246,193,88,0.2)" stroke="#F6C158" stroke-width="3"/><text y="8" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="22">6</text></g>
+          <g transform="translate(230,200)"><circle r="34" fill="#0F1218"/><circle r="34" fill="rgba(248,113,113,0.28)" stroke="#F87171" stroke-width="4"/><text y="8" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="24" font-weight="700">0</text></g>
+          <text x="230" y="264" text-anchor="middle" fill="#F87171" font-family="JetBrains Mono" font-size="18" font-weight="700">cnt[0] = 2</text>
+          <text x="230" y="365" text-anchor="middle" fill="#8E98A8" font-family="Noto Sans TC" font-size="18">藍路經過 +1、黃路經過 +1 → 撞到點變 2</text>
+        </svg>
+      </div>
+      <ul class="points">
+        <li>開一個計數陣列 <code>cnt[0..N-1]</code>，每筆詢問開始前先全部歸零。</li>
+        <li class="fragment" data-frag="1">找出第一條路 <code>x1 → x2</code> 經過的每個點，把它們的 <code>cnt</code> 都加 <code>1</code>。</li>
+        <li class="fragment" data-frag="2">接著找第二條路 <code>y1 → y2</code> 經過的每個點，也全部加 <code>1</code>。</li>
+        <li class="fragment" data-frag="3">最後只要檢查有沒有任何一個點的 <code>cnt[i] == 2</code> 就知道有沒有撞到！</li>
+      </ul>
+    </div>
+    <div class="slide-foot"><span>FINAL - pC // COLLISION IDEA</span><span>按 ↓ 看怎麼只記正確的那條路</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="3" data-row="4" data-title="pC 怎麼排除死路">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pC // 演算法核心 2/2</span><span class="coord-tag">3 · 4</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">DFS 會走進死路，怎麼只對「真正的那條路」加 1？</h2>
+    <ul class="points">
+      <li>走樹的時候，你在分岔路口不知道哪個方向才會通往終點 <code>tar</code>。</li>
+      <li class="fragment" data-frag="1">所以別在剛踩進去的當下就急著 <code>cnt[pos]++</code>，等走錯路會來不及扣回來。</li>
+      <li class="fragment" data-frag="2">把 <code>dfs</code> 想成問每個鄰居一個是非題：<strong>「往你那條走找得到終點嗎？」</strong></li>
+      <li class="fragment" data-frag="3">走到底不是終點就回傳 <code>false</code>；一旦有人踩到終點就喊 <code>true</code> 一路傳回來，<strong>只有收到 <code>true</code> 的路口才把自己的 <code>cnt[pos]++</code></strong>。</li>
+    </ul>
+    <div class="slide-foot"><span>FINAL - pC // BACKTRACK IDEA</span><span>按 ↓ 看完整樹上動畫演示</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="3" data-row="5" data-title="pC DFS 回溯動畫">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pC // 演算法動畫</span><span class="coord-tag">3 · 5</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Sample 1 九點樹：DFS 回溯標記演示</h2>
+    <div class="split-58">
+      <div class="canvas-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div class="btn-row">
+            <button class="btn active" onclick="pcSelectQuery(0,this)">Query 1: (2,8) vs (4,6)</button>
+            <button class="btn" onclick="pcSelectQuery(1,this)">Query 2: (2,4) vs (7,8)</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-mint" onclick="pcStep()">下一步</button>
+            <button class="btn" id="pc-play-btn" onclick="pcTogglePlay()">自動播放</button>
+            <button class="btn" onclick="pcReset()">重置</button>
+          </div>
+        </div>
+        <svg id="pc-svg" viewBox="0 0 820 500" style="width:100%;flex:1;"></svg>
+      </div>
+      <div style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <h3 id="pc-step-title" style="font-size:28px;color:var(--mint);margin-bottom:12px;">準備開始</h3>
+          <p id="pc-step-desc" style="font-size:23px;line-height:1.55;color:var(--text);margin-bottom:20px;">點擊「下一步」觀察 DFS 如何排除死路並寫入正確路徑。</p>
+          <div style="font-family:var(--font-mono);font-size:15px;color:var(--muted);margin-bottom:10px;">cnt[0..8]</div>
+          <div class="strip" id="pc-cnt-strip"></div>
+        </div>
+        <div class="callout" id="pc-verdict" style="font-family:var(--font-mono);font-size:20px;">STATUS: WAITING</div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pC // DFS SIMULATION</span><span>按 ↓ 開始寫 Step 1</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="3" data-row="6" data-title="pC Step 1 存圖">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pC // STEP 1 · 全域變數與無向樹</span><span class="coord-tag">3 · 6</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Step 1：宣告容器並讀入 <code>N - 1</code> 條雙向邊</h2>
+    <div class="split-58">
+      <div class="code-box">
+        <div class="code-head"><span>Globals &amp; Tree Input</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre lg cpp-code" data-dim="true" data-hl="3-4,8-13">#define pb push_back
+
+vector &lt;vector &lt;int&gt;&gt; G;
+vector &lt;int&gt; cnt;
+
+void solve (){
+  int N; cin &gt;&gt; N;
+  // 多筆測資每次都要把圖清空並重開 N 格
+  G.assign(N, vector &lt;int&gt;());
+  for (int i = 0; i &lt; N - 1; i++){
+    int a, b; cin &gt;&gt; a &gt;&gt; b;
+    G[a].pb(b);  // 無向邊要雙向存
+    G[b].pb(a);
+  }</div>
+      </div>
+      <ul class="points">
+        <li>節點編號從 <code>0</code> 到 <code>N - 1</code>，開 <code>N</code> 格剛剛好。</li>
+        <li>每筆測資的樹大小不同，一定要先用 <code>G.assign(...)</code> 重洗，否則上一筆的邊會留著。</li>
+      </ul>
+    </div>
+    <div class="slide-foot"><span>FINAL - pC // STEP 1</span><span>按 ↓ 看 Step 2</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="3" data-row="7" data-title="pC Step 2 dfs 函式">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pC // STEP 2 · 回溯路徑函式</span><span class="coord-tag">3 · 7</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Step 2：寫出回傳是否找到終點的 <code>dfs()</code></h2>
+    <div class="split-58">
+      <div class="code-box">
+        <div class="code-head"><span>bool dfs(pos, par, tar)</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre cpp-code" data-dim="true" data-hl="2-5,7-13">bool dfs (int pos, int par, int tar){
+  // 走到終點立刻記數並往回喊 true，不再往下搜
+  if (pos == tar){
+    cnt[pos]++;
+    return true;
+  }
+  for (auto to : G[pos]){
+    if (to == par) continue;  // 禁止走回父節點
+    if (dfs(to, pos, tar)){
+      // 這條分支喊 true，代表 pos 也在正確路徑上
+      cnt[pos]++;
+      return true;
+    }
+  }
+  return false;  // 所有分支都是死路
+}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <ul class="points compact">
+          <li>一遇到 <code>pos == tar</code> 就記數並 <code>return true</code>，連起終點相同 <code>x1 == x2</code> 也能直接處理。</li>
+          <li class="fragment" data-frag="1">往回喊 <code>true</code> 時順手做 <code>cnt[pos]++</code>，走錯邊撞牆的分支回傳 <code>false</code> 不計數。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pC // STEP 2</span><span>按 ↓ 看 Step 3</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="3" data-row="8" data-title="pC Step 3 處理詢問">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pC // STEP 3 · 查詢碰撞</span><span class="coord-tag">3 · 8</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Step 3：每筆詢問重置 <code>cnt</code>、跑兩次 DFS</h2>
+    <div class="split-62">
+      <div class="code-box">
+        <div class="code-head"><span>Query Loop in solve()</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre cpp-code" data-dim="true" data-hl="5-8,10-14">  int Q; cin &gt;&gt; Q;
+  while (Q--){
+    int x1, x2, y1, y2;
+    cin &gt;&gt; x1 &gt;&gt; x2 &gt;&gt; y1 &gt;&gt; y2;
+    // 每筆詢問前把 cnt[] 全部洗回 0
+    cnt.assign(N, 0);
+    dfs(x1, -1, x2);  // 起點沒有父節點，傳 -1
+    dfs(y1, -1, y2);
+
+    bool hit = false;
+    for (int i = 0; i &lt; N; i++){
+      if (cnt[i] == 2) hit = true;  // 被兩條路同時踩到
+    }
+    cout &lt;&lt; (hit ? "Another body to be dragged.\n"
+                 : "Safely hide the body.\n");
+  }</div>
+      </div>
+      <ul class="points compact">
+        <li>起點的 <code>par</code> 傳 <code>-1</code>，才不會擋掉從起點出發的任何邊。</li>
+        <li>只要找到任何一格 <code>cnt[i] == 2</code>，代表那一點在兩條路上都出現過。</li>
+      </ul>
+    </div>
+    <div class="slide-foot"><span>FINAL - pC // STEP 3</span><span>按 ↓ 看完整 AC Code</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="3" data-row="9" data-title="pC AC Code">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pC // COMPLETE AC CODE</span><span class="coord-tag">3 · 9</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Final - pC 完整 AC 程式碼</h2>
+    <div class="code-box" style="flex:1;">
+      <div class="code-head"><span>pC.cpp — 可滾動檢視</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+      <div class="code-pre cpp-code" id="code-pc-full"></div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pC // SAMPLE PASSED</span><span>按 → 前往 Final - pD</span></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     COL 4 : FINAL - pD - Together strong (10 SLIDES, NO BS)
+     ========================================================= -->
+<section class="slide" data-col="4" data-row="0" data-title="pD 封面">
+  <div class="slide-inner sec-cover">
+    <div class="sec-kicker">04 // FINAL - pD</div>
+    <h1 class="sec-title">Together strong</h1>
+    <p class="sec-quote">"People die if they are killed." — 衛宮士郎</p>
+    <div class="sec-bar"></div>
+    <div class="slide-foot"><span>FINAL - pD</span><span>按 ↓ 進入題敘</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="4" data-row="1" data-title="pD 題敘裸題化">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pD // 題敘</span><span class="coord-tag">4 · 1</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">這題到底要你算什麼</h2>
+    <ul class="points">
+      <li>共 <code>t &lt;= 10</code> 筆測資。每筆給你 <code>N</code> 個<strong>互不相同</strong>的整數 <code>a[1..N]</code>，以及目標數字 <code>K</code>。</li>
+      <li>問有幾對位置 <code>(i, j)</code> 滿足 <code>i &lt; j</code> 且 <code>a[i] + a[j] == K</code>。</li>
+      <li>範圍：<code>N &lt;= 10⁵</code>，<code>-10⁹ &lt;= a[i], K &lt;= 10⁹</code>。</li>
+    </ul>
+    <div class="io-row">
+      <div class="io-pre">5
+5 0
+1 -1 2 -2 0
+4 3
+1 3 4 5</div>
+      <div class="io-pre">2   // (1, -1) 與 (2, -2)
+0   // 沒有任兩數相加等於 3</div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pD // PROBLEM</span><span>按 ↓ 看直覺做法哪裡會炸</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="4" data-row="2" data-title="pD 為何 TLE 與 MLE">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pD // 瓶頸分析</span><span class="coord-tag">4 · 2</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">為什麼兩層迴圈跟普通陣列都會炸掉</h2>
+    <ul class="points">
+      <li>想法 1：雙層迴圈暴力配對，<code>N = 10⁵</code> 時要跑 <code>5 × 10⁹</code> 次。</li>
+      <li class="fragment" data-frag="1" style="color:var(--red);">C++ 一秒通常不能超過 <strong><code>10⁷</code></strong> 次運算 → <strong>必定 TLE</strong>。</li>
+      <li class="fragment" data-frag="2">想法 2：那改開陣列 <code>exist[x]</code> 紀錄數字出現過沒？但 <code>a[i]</code> 最大到 <code>±10⁹</code>。</li>
+      <li class="fragment" data-frag="3" style="color:var(--red);">普通陣列大小通常不能開超過 <strong><code>10⁷</code></strong> 格，而且負數不能當下標 → <strong>直接 MLE / RE</strong>。</li>
+      <li class="fragment" data-frag="4" style="color:var(--mint);">解法：換成可以用任意數字當下標的 STL 容器 <strong><code>std::map</code></strong>！</li>
+    </ul>
+    <div class="slide-foot"><span>FINAL - pD // BOTTLENECK</span><span>按 ↓ 認識 std::map</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="4" data-row="3" data-title="pD 認識 STL map">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pD // STL STD::MAP</span><span class="coord-tag">4 · 3</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title"><code>std::map</code> 是什麼</h2>
+    <ul class="points">
+      <li>把 <code>map &lt;Key, Val&gt;</code> 想成一張「下標可以是負數、<code>10⁹</code> 或字串的字典」。</li>
+      <li class="fragment" data-frag="1">你沒有用到的數字，它連一格記憶體都不會開，只把真正寫進去的資料存下來。</li>
+      <li class="fragment" data-frag="2">每次查找或寫入只要 <code>O(log N)</code>：當裡面有 <code>10⁵</code> 個數字時，查一次大概只要 17 步。</li>
+    </ul>
+    <div class="slide-foot"><span>FINAL - pD // STD::MAP INTRO</span><span>按 ↓ 試試常用語法與地雷</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="4" data-row="4" data-title="pD map 互動實驗室">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pD // STD::MAP 語法與實驗</span><span class="coord-tag">4 · 4</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">四個必學操作與 <code>count()</code> vs <code>[]</code></h2>
+    <div class="split-50">
+      <div class="canvas-box" style="justify-content:space-between;">
+        <div>
+          <div class="btn-row" style="margin-bottom:18px;">
+            <button class="btn" onclick="mapLabOp('insert', -1)">exist[-1] = 1</button>
+            <button class="btn" onclick="mapLabOp('insert', 1000000000)">exist[10⁹] = 1</button>
+            <button class="btn" onclick="mapLabOp('insert', 2)">exist[2] = 1</button>
+            <button class="btn btn-mint" onclick="mapLabOp('count', -1)">exist.count(-1)</button>
+            <button class="btn" onclick="mapLabOp('count', 99)">exist.count(99)</button>
+            <button class="btn" style="border-color:var(--red);color:var(--red);" onclick="mapLabOp('bracket', 99)">exist[99] == 0</button>
+            <button class="btn" onclick="mapLabOp('clear', 0)">清空</button>
+          </div>
+          <div style="font-family:var(--font-mono);font-size:15px;color:var(--muted);margin-bottom:10px;">目前 map 裡的資料</div>
+          <div class="strip" id="map-lab-nodes" style="min-height:90px;"></div>
+        </div>
+        <div class="callout" id="map-lab-log" style="font-size:21px;">點上方按鈕看內部怎麼變化。</div>
+      </div>
+      <div style="display:flex;flex-direction:column;justify-content:space-between;">
+        <table class="clean-table">
+          <thead><tr><th>寫法</th><th>作用</th><th>速度</th></tr></thead>
+          <tbody>
+            <tr><td><code>map &lt;ll, int&gt; m;</code></td><td>Key 是 ll、Val 是 int</td><td><code>O(1)</code></td></tr>
+            <tr><td><code>m[k] = v;</code></td><td>把 key = k 的值設成 v</td><td><code>O(log N)</code></td></tr>
+            <tr><td><code>m.count(k)</code></td><td>回傳 1 或 0，不新增資料</td><td><code>O(log N)</code></td></tr>
+            <tr><td><code>m[k]</code> 查詢</td><td>不存在會偷偷塞入 <code>m[k]=0</code></td><td><code>O(log N)</code></td></tr>
+          </tbody>
+        </table>
+        <div class="callout amber" style="font-size:22px;">
+          單純想問「在不在」一定要用 <code>exist.count(k)</code>，不然用 <code>[]</code> 問完會多塞一堆 <code>0</code> 把樹撐大。
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pD // MAP PLAYGROUND</span><span>按 ↓ 看這題 map 怎麼用</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="4" data-row="5" data-title="pD 為什麼找 K - x">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pD // 演算法核心</span><span class="coord-tag">4 · 5</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title"><code>map</code> 要放什麼？為什麼要找 <code>K - x</code>？</h2>
+    <ul class="points">
+      <li><code>map &lt;ll, int&gt; exist;</code> 用來記錄<strong>「目前為止看過的所有數字」</strong>，看過 <code>x</code> 就寫 <code>exist[x] = 1</code>。</li>
+      <li class="fragment" data-frag="1">當我正讀到一個數字 <code>x</code>，想找前面有沒有數字跟它加起來等於 <code>K</code>：移項一下，<code>x + ? = K</code> 就等於要問<strong>「前面有沒有出現過 <code>K - x</code>？」</strong></li>
+      <li class="fragment" data-frag="2">例如 Sample 1 目標 <code>K = 0</code>：先讀到 <code>1</code>，看前面有沒有 <code>0 - 1 = -1</code>；接著讀到 <code>-1</code>，問前面有沒有 <code>0 - (-1) = 1</code>，有就湊成一對！</li>
+      <li class="fragment" data-frag="3">順序一定要<strong>先問 <code>exist.count(K - x)</code> 再塞 <code>exist[x] = 1</code></strong>，這樣找到的對象一定在左邊滿足 <code>i &lt; j</code>，也絕對不會自己配到自己。</li>
+    </ul>
+    <div class="slide-foot"><span>FINAL - pD // WHY K - X</span><span>按 ↓ 看實際掃描動畫</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="4" data-row="6" data-title="pD Two-Sum 動畫">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pD // 演算法動畫</span><span class="coord-tag">4 · 6</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Sample 1 <code>[1, -1, 2, -2, 0]</code>、<code>K = 0</code> 掃描演示</h2>
+    <div class="split-58">
+      <div class="canvas-box" style="justify-content:space-between;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-family:var(--font-mono);font-size:20px;color:var(--mint);font-weight:700;">N = 5, K = 0</span>
+          <div class="btn-row">
+            <button class="btn btn-mint" onclick="pdStep()">下一步</button>
+            <button class="btn" id="pd-play-btn" onclick="pdTogglePlay()">自動播放</button>
+            <button class="btn" onclick="pdReset()">重置</button>
+          </div>
+        </div>
+        <div>
+          <div style="font-family:var(--font-mono);font-size:15px;color:var(--muted);margin-bottom:8px;">INPUT a[0..4]</div>
+          <div class="strip" id="pd-arr-strip"></div>
+        </div>
+        <div>
+          <div style="font-family:var(--font-mono);font-size:15px;color:var(--muted);margin-bottom:8px;">LIVE MAP exist · 目前已經看過的數字</div>
+          <div class="strip" id="pd-map-strip" style="min-height:84px;"></div>
+        </div>
+        <div class="callout cyan" id="pd-step-msg" style="font-size:21px;">點擊「下一步」看每一個數字去 map 找誰。</div>
+      </div>
+      <div style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div style="display:flex;gap:16px;">
+          <div class="cell" style="flex:1;padding:18px;"><div class="cell-k">要找的另一半 K - x</div><div class="cell-v" id="pd-need" style="font-size:40px;">-</div></div>
+          <div class="cell hi-mint" style="flex:1;padding:18px;"><div class="cell-k">ans 配對數</div><div class="cell-v" id="pd-ans" style="font-size:40px;color:var(--mint);">0</div></div>
+        </div>
+        <ul class="points compact">
+          <li>看到 <code>-1</code> 時，算出另一半是 <code>0 - (-1) = 1</code>，去 <code>exist</code> 找到 <code>1</code>，配對成功。</li>
+          <li>最後看到 <code>0</code> 時先問 <code>exist</code> 裡面有沒有 <code>0</code>，沒有才放進去，剛好不會自己配到自己。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pD // ANIMATION</span><span>按 ↓ 開始寫 Step 1</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="4" data-row="7" data-title="pD Step 1 型別與容器">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pD // STEP 1 · 宣告容器</span><span class="coord-tag">4 · 7</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Step 1：讀入參數並宣告區域 <code>map</code></h2>
+    <div class="split-58">
+      <div class="code-box">
+        <div class="code-head"><span>Setup in solve()</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre lg cpp-code" data-dim="true" data-hl="1,4-7">typedef long long int ll;
+
+void solve (){
+  int N; ll K;
+  cin &gt;&gt; N &gt;&gt; K;
+  // map 放「已經讀過的數字」，宣告在區域內每輪自動清空
+  map &lt;ll, int&gt; exist;
+  ll ans = 0;</div>
+      </div>
+      <ul class="points">
+        <li><code>K</code> 與數字都到 ±10⁹，開 <code>ll</code> 防止相減或加總邊界溢位。</li>
+        <li>把 <code>exist</code> 放進 <code>solve()</code> 裡面，每筆測資結束會自動釋放，不用手動清。</li>
+      </ul>
+    </div>
+    <div class="slide-foot"><span>FINAL - pD // STEP 1</span><span>按 ↓ 看 Step 2</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="4" data-row="8" data-title="pD Step 2 邊讀邊查與加速">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pD // STEP 2 · 核心迴圈與 Fast I/O</span><span class="coord-tag">4 · 8</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Step 2：邊讀邊查 <code>K - x</code>，並加上 I/O 加速</h2>
+    <div class="split-58">
+      <div class="code-box">
+        <div class="code-head"><span>Loop &amp; Fast I/O</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre lg cpp-code" data-dim="true" data-hl="3-4,10">  for (int i = 0; i &lt; N; i++){
+    ll x; cin &gt;&gt; x;
+    if (exist.count(K - x)) ans++;  // 先問左邊有沒有配對對象
+    exist[x] = 1;                   // 再把 x 記進已出現清單
+  }
+  cout &lt;&lt; ans &lt;&lt; '\n';
+}
+
+int main (){
+  ios_base::sync_with_stdio(false), cin.tie(0);  // 10^6 筆輸入必開加速
+  int T; cin &gt;&gt; T;
+  while (T--) solve();
+}</div>
+      </div>
+      <ul class="points compact">
+        <li><code>t = 10, N = 10⁵</code> 共有百萬個整數要讀，沒開 <code>sync_with_stdio(false)</code> 容易卡在輸入輸出 TLE。</li>
+        <li>換行輸出記得寫 <code>'\n'</code> 不要用 <code>endl</code>。</li>
+      </ul>
+    </div>
+    <div class="slide-foot"><span>FINAL - pD // STEP 2</span><span>按 ↓ 看完整 AC Code</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="4" data-row="9" data-title="pD AC Code">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">FINAL · pD // COMPLETE AC CODE</span><span class="coord-tag">4 · 9</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Final - pD 完整 AC 程式碼</h2>
+    <div class="code-box" style="flex:1;">
+      <div class="code-head"><span>pD.cpp — 22 行</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+      <div class="code-pre lg cpp-code" id="code-pd-full"></div>
+    </div>
+    <div class="slide-foot"><span>FINAL - pD // SAMPLE PASSED</span><span>按 → 前往 HW.11 - pA</span></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     COL 5 : HW.11 - pA - How to store a graph (10 SLIDES)
+     ========================================================= -->
+<section class="slide" data-col="5" data-row="0" data-title="HW11 封面">
+  <div class="slide-inner sec-cover">
+    <div class="sec-kicker">05 // HW.11 - pA</div>
+    <h1 class="sec-title">How to store a graph</h1>
+    <p class="sec-quote">"Sir, this is a Wendy's."</p>
+    <div class="sec-bar"></div>
+    <div class="slide-foot"><span>HW.11 - pA</span><span>按 ↓ 進入題敘</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="5" data-row="1" data-title="HW11 題敘裸題化">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">HW.11 · pA // 題敘</span><span class="coord-tag">5 · 1</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">這題到底要你算什麼</h2>
+    <ul class="points">
+      <li>給一張 <code>N</code> 個點、<code>E</code> 條<strong>有向邊</strong>的圖，節點編號 <code>1 ~ N</code>。</li>
+      <li>每條邊 <code>u v</code> 表示只能從 <code>u</code> 單向走到 <code>v</code>。</li>
+      <li>接著給 <code>Q</code> 筆詢問 <code>q1 q2</code>，回答能不能從 <code>q1</code> 出發走到 <code>q2</code>，輸出 <code>"True"</code> 或 <code>"False"</code>。</li>
+      <li>範圍：<code>N &lt;= 10⁵</code>，<code>E &lt;= 3 × 10⁵</code>，<code>Q &lt;= 1000</code>。</li>
+    </ul>
+    <div class="io-row" style="margin-top:14px;">
+      <div class="io-pre">5 / 4
+1 2 / 1 3 / 2 4 / 4 5
+3: 1 4 / 2 5 / 4 3</div>
+      <div class="io-pre">True
+True
+False</div>
+    </div>
+    <div class="slide-foot"><span>HW.11 - pA // PROBLEM</span><span>按 ↓ 看存圖方法 1</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="5" data-row="2" data-title="HW11 鄰接矩陣 MLE">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">HW.11 · pA // 存圖方法 1</span><span class="coord-tag">5 · 2</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">為什麼不能直接開二維陣列 <code>G[N][N]</code></h2>
+    <div class="split-44" style="align-items:center;">
+      <div class="mat-grid" style="grid-template-columns:repeat(6,1fr);">
+        <div class="m-cell hd"></div><div class="m-cell hd">1</div><div class="m-cell hd">2</div><div class="m-cell hd">3</div><div class="m-cell hd">4</div><div class="m-cell hd">5</div>
+        <div class="m-cell hd">1</div><div class="m-cell">0</div><div class="m-cell on">1</div><div class="m-cell on">1</div><div class="m-cell">0</div><div class="m-cell">0</div>
+        <div class="m-cell hd">2</div><div class="m-cell">0</div><div class="m-cell">0</div><div class="m-cell">0</div><div class="m-cell on">1</div><div class="m-cell">0</div>
+        <div class="m-cell hd">3</div><div class="m-cell">0</div><div class="m-cell">0</div><div class="m-cell">0</div><div class="m-cell">0</div><div class="m-cell">0</div>
+        <div class="m-cell hd">4</div><div class="m-cell">0</div><div class="m-cell">0</div><div class="m-cell">0</div><div class="m-cell">0</div><div class="m-cell on">1</div>
+        <div class="m-cell hd">5</div><div class="m-cell">0</div><div class="m-cell">0</div><div class="m-cell">0</div><div class="m-cell">0</div><div class="m-cell">0</div>
+      </div>
+      <ul class="points">
+        <li>開二維陣列記錄 <code>G[u][v] = 1</code> 雖然直覺，但矩陣裡絕大多數都是沒用的 <code>0</code>。</li>
+        <li class="fragment" data-frag="1" style="color:var(--red);">普通陣列通常不能開超過 <strong><code>10⁷</code></strong> 格，這題 <code>N = 10⁵</code> 要開 <code>10⁵ × 10⁵ = 10¹⁰</code> 格。</li>
+        <li class="fragment" data-frag="2" style="color:var(--red);">就算每格用 1 byte 的 <code>bool</code> 也要 <strong>10 GB 記憶體</strong>，一定 MLE。</li>
+      </ul>
+    </div>
+    <div class="slide-foot"><span>HW.11 - pA // MATRIX MLE</span><span>按 ↓ 看鄰接串列</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="5" data-row="3" data-title="HW11 鄰接串列動畫">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">HW.11 · pA // 存圖方法 2 · ADJACENCY LIST</span><span class="coord-tag">5 · 3</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">改用 <code>vector &lt;vector &lt;int&gt;&gt;</code>：有邊才加進去</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div class="btn-row">
+        <button class="btn btn-mint" onclick="hw11AddEdgeStep()">加入下一條邊</button>
+        <button class="btn" onclick="hw11AddAllEdges()">全部加入</button>
+        <button class="btn" onclick="hw11ResetStore()">清空重來</button>
+      </div>
+      <span id="hw11-edge-status" style="font-family:var(--font-mono);font-size:18px;color:var(--mint);">等待讀入邊</span>
+    </div>
+    <div class="split-50">
+      <div class="canvas-box">
+        <svg id="hw11-store-svg" viewBox="0 0 480 410" style="width:100%;flex:1;"></svg>
+      </div>
+      <div class="canvas-box" style="justify-content:space-between;">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:16px;color:var(--mint);margin-bottom:16px;">vector &lt;vector &lt;int&gt;&gt; graph</div>
+          <div id="hw11-adjlist" style="display:flex;flex-direction:column;gap:14px;"></div>
+        </div>
+        <div class="callout" style="font-size:21px;">
+          只記實際出現的邊，總空間只要 <code>O(N + E)</code>，30 萬條邊大概只佔幾 MB。
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>HW.11 - pA // ADJACENCY LIST</span><span>按 ↓ 看 BFS 與時間戳記</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="5" data-row="4" data-title="HW11 時間戳記觀念">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">HW.11 · pA // 演算法核心</span><span class="coord-tag">5 · 4</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">1000 次 BFS 查詢，怎麼省掉每次清空 <code>vis[]</code>？</h2>
+    <ul class="points">
+      <li>從 <code>q1</code> 跑一次 BFS 找 <code>q2</code>，有撞到就回傳 <code>true</code>。</li>
+      <li class="fragment" data-frag="1">如果每次查詢前都把長度 <code>10⁵</code> 的 <code>vis[]</code> 全部洗成 <code>false</code>，<code>1000</code> 筆就要洗 <code>10⁸</code> 格，非常浪費時間。</li>
+      <li class="fragment" data-frag="2" style="color:var(--mint);"><strong>時間戳記做法</strong>：<code>vis[]</code> 改存 <code>int</code>，開一個全域 <code>timer = 0</code>。</li>
+      <li class="fragment" data-frag="3">每次啟動 BFS 先做 <code>timer++</code>，這輪走過就把 <code>vis[u] = timer</code>。只要看 <code>vis[to] != timer</code> 就知道這輪還沒走過，歸零直接變成 <code>O(1)</code>！</li>
+    </ul>
+    <div class="slide-foot"><span>HW.11 - pA // TIMESTAMP TRICK</span><span>按 ↓ 看 BFS 與 timer 動畫</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="5" data-row="5" data-title="HW11 BFS 時間戳記動畫">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">HW.11 · pA // 演算法動畫</span><span class="coord-tag">5 · 5</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">有向圖 BFS 與 <code>vis[i] == timer</code> 演示</h2>
+    <div class="split-58">
+      <div class="canvas-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div class="btn-row">
+            <button class="btn active" onclick="hw11SelectQ(0,this)">Q1: 1 → 4</button>
+            <button class="btn" onclick="hw11SelectQ(1,this)">Q2: 2 → 5</button>
+            <button class="btn" onclick="hw11SelectQ(2,this)">Q3: 4 → 3</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-mint" onclick="hw11BfsStep()">下一步</button>
+            <button class="btn" id="hw11-play-btn" onclick="hw11TogglePlay()">自動播放</button>
+            <button class="btn" onclick="hw11BfsReset()">重置</button>
+          </div>
+        </div>
+        <svg id="hw11-bfs-svg" viewBox="0 0 820 460" style="width:100%;flex:1;"></svg>
+      </div>
+      <div style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div id="hw11-timer-lbl" style="font-family:var(--font-mono);font-size:16px;color:var(--mint);margin-bottom:8px;">CURRENT TIMER = 1</div>
+          <h3 id="hw11-bfs-title" style="font-size:30px;margin-bottom:10px;">BFS(1, 4)</h3>
+          <p id="hw11-bfs-desc" style="font-size:21px;line-height:1.5;color:var(--muted);margin-bottom:18px;">點擊「下一步」啟動搜尋。</p>
+          <div style="font-family:var(--font-mono);font-size:14px;color:var(--muted);margin-bottom:6px;">QUEUE</div>
+          <div class="strip" id="hw11-queue-strip" style="min-height:60px;margin-bottom:16px;"></div>
+          <div style="font-family:var(--font-mono);font-size:14px;color:var(--muted);margin-bottom:6px;">vis[1..5]</div>
+          <div class="strip" id="hw11-vis-strip"></div>
+        </div>
+        <div class="callout cyan" style="font-size:20px;">注意看切換成 Q2 時，上一輪留下的 1 完全不用清空！</div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>HW.11 - pA // BFS ANIMATION</span><span>按 ↓ 開始寫 Step 1</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="5" data-row="6" data-title="HW11 Step 1 存圖">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">HW.11 · pA // STEP 1 · 建立有向圖</span><span class="coord-tag">5 · 6</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Step 1：宣告容器並存進單向邊</h2>
+    <div class="split-58">
+      <div class="code-box">
+        <div class="code-head"><span>Globals &amp; Input</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre lg cpp-code" data-dim="true" data-hl="3-5,10-16">#define pb push_back
+
+vector &lt;vector &lt;int&gt;&gt; graph;
+vector &lt;int&gt; vis;  // 記錄最後一次拜訪時的 timer 值
+int timer = 0;
+
+void solve (){
+  int N, E;
+  cin &gt;&gt; N &gt;&gt; E;
+  // 節點編號 1 ~ N，開 N + 1 格
+  graph.assign(N + 1, vector &lt;int&gt;());
+  vis.assign(N + 1, 0);
+  for (int i = 0; i &lt; E; i++){
+    int u, v; cin &gt;&gt; u &gt;&gt; v;
+    graph[u].pb(v);  // 有向邊只存單向，不能存 graph[v].pb(u)
+  }</div>
+      </div>
+      <ul class="points">
+        <li><code>1 ~ N</code> 編號所以配 <code>N + 1</code> 格。</li>
+        <li>邊有方向，只能寫 <code>graph[u].pb(v)</code>，反著加會把 <code>4 → 3</code> 錯判成 <code>True</code>。</li>
+      </ul>
+    </div>
+    <div class="slide-foot"><span>HW.11 - pA // STEP 1</span><span>按 ↓ 看 Step 2</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="5" data-row="7" data-title="HW11 Step 2 BFS 啟動">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">HW.11 · pA // STEP 2 · 時間戳記啟動</span><span class="coord-tag">5 · 7</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Step 2：用 <code>timer++</code> 起跑 BFS</h2>
+    <div class="split-58">
+      <div class="code-box">
+        <div class="code-head"><span>BFS Init &amp; Loop</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre lg cpp-code" data-dim="true" data-hl="2-7,9-10">bool bfs (int s, int t){
+  if (s == t) return true;  // 起終點相同直接結束
+  timer++;                  // 換新編號當作 O(1) 清空 vis
+  queue &lt;int&gt; q;
+  q.push(s);
+  vis[s] = timer;           // 起點進 queue 馬上標記
+  while (!q.empty()){
+    int pos = q.front();
+    q.pop();</div>
+      </div>
+      <ul class="points">
+        <li>每一次查詢把 <code>timer++</code>，之後這輪所有點只看是不是等於現在的 <code>timer</code>。</li>
+        <li>放進 queue 當下馬上標記 <code>vis[s] = timer</code>。</li>
+      </ul>
+    </div>
+    <div class="slide-foot"><span>HW.11 - pA // STEP 2</span><span>按 ↓ 看 Step 3</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="5" data-row="8" data-title="HW11 Step 3 BFS 擴展">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">HW.11 · pA // STEP 3 · 擴展鄰居</span><span class="coord-tag">5 · 8</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Step 3：掃描出邊、提早回傳與標記入隊</h2>
+    <div class="split-58">
+      <div class="code-box">
+        <div class="code-head"><span>Neighbor Loop</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre lg cpp-code" data-dim="true" data-hl="2-9">    for (auto to : graph[pos]){
+      if (to == t) return true;  // 一看到終點立刻結束
+      if (vis[to] != timer){     // 這一輪還沒走過
+        vis[to] = timer;         // 入隊當下就標記，防止重複塞入
+        q.push(to);
+      }
+    }
+  }
+  return false;  // 走完還看不到終點
+}</div>
+      </div>
+      <ul class="points compact">
+        <li>記得在 <code>push(to)</code> 前就把 <code>vis[to] = timer</code> 填上去，不要等到 pop 才標，否則同層點會重複進 queue 很多次。</li>
+        <li>主程式印出 <code>"True"</code> 或 <code>"False"</code>，開頭大寫別打錯字。</li>
+      </ul>
+    </div>
+    <div class="slide-foot"><span>HW.11 - pA // STEP 3</span><span>按 ↓ 看完整 AC Code</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="5" data-row="9" data-title="HW11 AC Code">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">HW.11 · pA // COMPLETE AC CODE</span><span class="coord-tag">5 · 9</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">HW.11 - pA 完整 AC 程式碼</h2>
+    <div class="code-box" style="flex:1;">
+      <div class="code-head"><span>hw11_pA.cpp — 可滾動檢視</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+      <div class="code-pre cpp-code" id="code-hw11-full"></div>
+    </div>
+    <div class="slide-foot"><span>HW.11 - pA // SAMPLE PASSED</span><span>按 → 前往 HW.12 - pB</span></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     COL 6 : HW.12 - pB - knuckle's name (9 SLIDES, STANDARD DFS)
+     ========================================================= -->
+<section class="slide" data-col="6" data-row="0" data-title="HW12 封面">
+  <div class="slide-inner sec-cover">
+    <div class="sec-kicker">06 // HW.12 - pB</div>
+    <h1 class="sec-title">knuckle's name</h1>
+    <p class="sec-quote">"My disappointment is immeasurable, and my day is ruined." — Reviewbrah</p>
+    <div class="sec-bar"></div>
+    <div class="slide-foot"><span>HW.12 - pB</span><span>按 ↓ 進入題敘</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="6" data-row="1" data-title="HW12 題敘裸題化">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">HW.12 · pB // 題敘</span><span class="coord-tag">6 · 1</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">這題到底要你算什麼</h2>
+    <ul class="points">
+      <li>共 <code>t &lt;= 10</code> 筆測資。每筆給你 <code>N &lt;= 2000</code> 個只含小寫英文字母 <code>'a' ~ 'z'</code> 的字串，每個字串長度不超過 <code>1000</code>。</li>
+      <li>只要兩個字串有至少一個相同字元，就算同一組，而且這份關係會一直傳遞下去。</li>
+      <li>輸出總共有幾個獨立群組。</li>
+    </ul>
+    <div class="io-row">
+      <div class="io-pre">4
+a
+b
+ab
+d</div>
+      <div class="io-pre">2
+
+"a" 連 "ab" 連 "b" 成一組
+"d" 自己一組</div>
+    </div>
+    <div class="slide-foot"><span>HW.12 - pB // PROBLEM</span><span>按 ↓ 看一般 DFS 思路</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="6" data-row="2" data-title="HW12 演算法思路">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">HW.12 · pB // 演算法</span><span class="coord-tag">6 · 2</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">把每個字串當一個點直接做一般 DFS</h2>
+    <ul class="points">
+      <li>把這 <code>N</code> 個字串當成圖上的 <code>0 ~ N-1</code> 號點，我們只需要數出整張圖有幾個連通塊。</li>
+      <li class="fragment" data-frag="1" style="color:var(--red);">唯一小心：字串最長到 <code>1000</code>，每次檢查兩個字串有沒有共同字母如果寫雙層迴圈暴力掃字元，肯定會 TLE。</li>
+      <li class="fragment" data-frag="2" style="color:var(--mint);">解決方法：開一張表 <code>bool has[2005][26]</code> 記下每個字串出現過哪些小寫字母，判斷兩個字串相不相連只要檢查 26 格就搞定！</li>
+    </ul>
+    <div class="slide-foot"><span>HW.12 - pB // ALGORITHM</span><span>按 ↓ 看字串節點 DFS 動畫</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="6" data-row="3" data-title="HW12 字串節點 DFS 動畫">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">HW.12 · pB // 演算法動畫</span><span class="coord-tag">6 · 3</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">字串節點 <code>DFS</code> 走訪與連通塊計數</h2>
+    <div class="split-58">
+      <div class="canvas-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div class="btn-row">
+            <button class="btn active" onclick="hw12SelectPreset(0,this)">Sample 1: a, b, ab, d</button>
+            <button class="btn" onclick="hw12SelectPreset(1,this)">範例 2: ac, bd, cd, ef</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-mint" onclick="hw12Step()">下一步</button>
+            <button class="btn" id="hw12-play-btn" onclick="hw12TogglePlay()">自動播放</button>
+            <button class="btn" onclick="hw12Reset()">重置</button>
+          </div>
+        </div>
+        <svg id="hw12-svg" viewBox="0 0 820 470" style="width:100%;flex:1;"></svg>
+      </div>
+      <div style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <h3 id="hw12-step-title" style="font-size:28px;color:var(--mint);margin-bottom:12px;">準備開始 DFS</h3>
+          <p id="hw12-step-desc" style="font-size:22px;line-height:1.55;color:var(--text);margin-bottom:22px;">每個方框代表一個輸入字串節點，點擊「下一步」啟動標準 DFS。</p>
+          <div style="font-family:var(--font-mono);font-size:15px;color:var(--muted);margin-bottom:8px;">vis[0..3]</div>
+          <div class="strip" id="hw12-vis-strip"></div>
+        </div>
+        <div class="cell hi-mint" style="padding:18px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-family:var(--font-mono);font-size:18px;color:var(--muted);">ans 群組數</span>
+          <span id="hw12-ans" style="font-family:var(--font-display);font-size:46px;font-weight:800;color:var(--mint);">0</span>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>HW.12 - pB // DFS SIMULATION</span><span>按 ↓ 開始寫 Step 1</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="6" data-row="4" data-title="HW12 Step 1 紀錄字元表">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">HW.12 · pB // STEP 1 · 紀錄每個字串的字母</span><span class="coord-tag">6 · 4</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Step 1：清空陣列並打勾記錄 <code>has[i][26]</code></h2>
+    <div class="split-58">
+      <div class="code-box">
+        <div class="code-head"><span>Globals &amp; Character Table</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre lg cpp-code" data-dim="true" data-hl="1-2,5-11">int N;
+bool has[2005][26], vis[2005];
+
+void solve (){
+  // 多筆測資務必全部歸零
+  memset(has, 0, sizeof(has));
+  memset(vis, 0, sizeof(vis));
+  cin &gt;&gt; N;
+  for (int i = 0; i &lt; N; i++){
+    string s; cin &gt;&gt; s;
+    for (auto c : s) has[i][c - 'a'] = true;  // 記錄第 i 個字串有哪些字母
+  }</div>
+      </div>
+      <ul class="points">
+        <li>每次進 <code>solve()</code> 先用 <code>memset</code> 把上一筆的 <code>has</code> 和 <code>vis</code> 洗乾淨。</li>
+        <li>紀錄完每個字串包含哪些字母後，原字串就可以直接丟掉。</li>
+      </ul>
+    </div>
+    <div class="slide-foot"><span>HW.12 - pB // STEP 1</span><span>按 ↓ 看 Step 2</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="6" data-row="5" data-title="HW12 Step 2 檢查同組">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">HW.12 · pB // STEP 2 · 判斷兩字串是否相連</span><span class="coord-tag">6 · 5</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Step 2：寫一個比對 26 格的 <code>same()</code></h2>
+    <div class="split-58">
+      <div class="code-box">
+        <div class="code-head"><span>Helper: same(a, b)</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre lg cpp-code" data-dim="true" data-hl="2-4">bool same (int a, int b){
+  for (int i = 0; i &lt; 26; i++){
+    // 只要任一字母同時在 a 跟 b 出現，這兩點就有相連
+    if (has[a][i] &amp;&amp; has[b][i]) return true;
+  }
+  return false;
+}</div>
+      </div>
+      <ul class="points">
+        <li>不管原本的字串長度有多長，現在問兩點有沒有相連最多只看 26 次。</li>
+      </ul>
+    </div>
+    <div class="slide-foot"><span>HW.12 - pB // STEP 2</span><span>按 ↓ 看 Step 3</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="6" data-row="6" data-title="HW12 Step 3 一般 DFS">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">HW.12 · pB // STEP 3 · 標準 DFS 遍歷</span><span class="coord-tag">6 · 6</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Step 3：寫出一般的 <code>dfs(pos)</code></h2>
+    <div class="split-58">
+      <div class="code-box">
+        <div class="code-head"><span>Standard DFS</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre lg cpp-code" data-dim="true" data-hl="2-6">void dfs (int pos){
+  vis[pos] = true;  // 標記已拜訪
+  for (int to = 0; to &lt; N; to++){
+    if (vis[to]) continue;       // 走過就跳過
+    if (same(pos, to)) dfs(to);  // 有共同字元就往下走
+  }
+}</div>
+      </div>
+      <ul class="points">
+        <li>完全標準的 DFS：進來標 <code>vis[pos] = true</code>，掃過其他還沒走過的字串 <code>to</code>，有共同字元就遞迴走過去。</li>
+      </ul>
+    </div>
+    <div class="slide-foot"><span>HW.12 - pB // STEP 3</span><span>按 ↓ 看 Step 4</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="6" data-row="7" data-title="HW12 Step 4 數連通塊">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">HW.12 · pB // STEP 4 · 計算總群組數</span><span class="coord-tag">6 · 7</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Step 4：從每個沒走過的字串起跑 DFS</h2>
+    <div class="split-58">
+      <div class="code-box">
+        <div class="code-head"><span>Component Count in solve()</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+        <div class="code-pre lg cpp-code" data-dim="true" data-hl="2-6">  int ans = 0;
+  for (int i = 0; i &lt; N; i++){
+    if (vis[i]) continue;  // 已經被前面的群組收走了
+    dfs(i);                // 把同組的所有字串全部標完
+    ans++;                 // 群組數加一
+  }
+  cout &lt;&lt; ans &lt;&lt; '\n';</div>
+      </div>
+      <ul class="points">
+        <li>外面遇到一個還沒走過的字串，就代表找到新的一群，<code>ans++</code> 並把整組標完。</li>
+      </ul>
+    </div>
+    <div class="slide-foot"><span>HW.12 - pB // STEP 4</span><span>按 ↓ 看完整 AC Code</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="6" data-row="8" data-title="HW12 AC Code">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">HW.12 · pB // COMPLETE AC CODE</span><span class="coord-tag">6 · 8</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">HW.12 - pB 完整 AC 程式碼</h2>
+    <div class="code-box" style="flex:1;">
+      <div class="code-head"><span>hw12_pB.cpp — 可滾動檢視</span><button class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+      <div class="code-pre cpp-code" id="code-hw12-full"></div>
+    </div>
+    <div class="slide-foot"><span>HW.12 - pB // SAMPLE &amp; BENCHMARK PASSED</span><span>簡報結束 · 按 O 開啟 2D 總覽</span></div>
+  </div>
+</section>
+
+<div class="overview-overlay" id="overviewOverlay">
+  <div class="overview-header">
+    <div>
+      <span class="kicker">2D SLIDE MAP // 70 SLIDES</span>
+      <h2 style="font-family:var(--font-display);font-size:36px;color:var(--text);margin-top:4px;">全簡報 2D 座標總覽</h2>
+    </div>
+    <button class="btn btn-mint" onclick="deck.toggleOverview()">關閉總覽 [ESC]</button>
+  </div>
+  <div class="overview-grid" id="overviewGrid"></div>
+</div>
+
+</main>
+</div>
+
+<!-- =========================================================
+     SLIDES.COM 2D NAVIGATION CHROME (OUTSIDE STAGE)
+     ========================================================= -->
+<nav class="deck-top-dots" id="deckTopDots"></nav>
+
+<div class="deck-coord-pill">
+  <span id="coordReadout" style="color:var(--mint);font-weight:700;">0 · 0</span>
+  <span id="fragReadout" style="color:var(--cyan);font-weight:700;"></span>
+  <button class="btn" style="padding:3px 10px;font-size:12px;" onclick="deck.toggleOverview();this.blur();">總覽 [O]</button>
+</div>
+
+<div class="nav-compass" aria-label="2D 簡報方向鍵">
+  <div></div>
+  <button class="compass-btn" id="btn-up" onclick="deck.move('up');this.blur();" title="上一步 [↑]">▲</button>
+  <div></div>
+  <button class="compass-btn" id="btn-left" onclick="deck.move('left');this.blur();" title="上一題 [←]">◀</button>
+  <button class="compass-btn" onclick="deck.toggleOverview();this.blur();" title="2D 總覽 [O]" style="font-size:11px;">❖</button>
+  <button class="compass-btn" id="btn-right" onclick="deck.move('right');this.blur();" title="下一題 [→]">▶</button>
+  <div></div>
+  <button class="compass-btn" id="btn-down" onclick="deck.move('down');this.blur();" title="下一步 [↓]">▼</button>
+  <div></div>
+</div>
+
+<script>
+/* =========================================================
+   COMPLETE AC CODE SNIPPETS (CLEAN, NO VERBOSE COMMENTS)
+   ========================================================= */
+const AC_SNIPPETS = {
+  pa_full: `int EnergyTree::buildRec(const vector<int>& pre, const vector<int>& in, const vector<int>& pos,
+                         int preL, int preR, int inL, int inR) {
+    if (preL > preR) return 0;
+    int r = pre[preL];
+    int k = pos[r];
+    int leftSize = k - inL;
+    lc_[r] = buildRec(pre, in, pos, preL + 1, preL + leftSize, inL, k - 1);
+    rc_[r] = buildRec(pre, in, pos, preL + leftSize + 1, preR, k + 1, inR);
+    return r;
+}
+
+int EnergyTree::countLE(const vector<long long>& v, long long x) {
+    int lo = 0, hi = (int)v.size() - 1;
+    while (lo <= hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (v[mid] <= x) lo = mid + 1;
+        else hi = mid - 1;
+    }
+    return lo;
+}
+
+int EnergyTree::queryLevel(int d, long long x) const {
+    if (d < 0 || d >= (int)levels_.size()) return 0;
+    return countLE(levels_[d], x);
+}
+
+ExploreResult EnergyTree::explore(long long T) const {
+    ExploreResult res = {0, 0};
+    if (w_[root_] > T) return res;
+
+    int cnt = 0;
+    long long sum = 0;
+    queue<int> q;
+    q.push(root_);
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        cnt++;
+        sum += w_[u];
+        int child[2] = {lc_[u], rc_[u]};
+        for (int c = 0; c < 2; c++) {
+            int v = child[c];
+            if (v != 0 && w_[v] <= T) q.push(v);
+        }
+    }
+    res.count = cnt;
+    res.sum   = sum;
+    return res;
+}
+
+long long EnergyTree::minThreshold(int K) const {
+    long long lo = *min_element(w_.begin() + 1, w_.end());
+    long long hi = *max_element(w_.begin() + 1, w_.end());
+    while (lo < hi) {
+        long long mid = lo + (hi - lo) / 2;
+        if (explore(mid).count >= K) hi = mid;
+        else lo = mid + 1;
+    }
+    return lo;
+}`,
+
+  pb_full: `#include <cmath>
+
+class Constant : public Function {
+public:
+    double val;
+    static Constant *create(double);
+    Function *differential() override;
+    double eval(double) override;
+};
+
+class Variable : public Function {
+public:
+    static Variable *create(string);
+    Function *differential() override;
+    double eval(double) override;
+};
+
+class Polynomial : public Function {
+public:
+    Function *base, *exp;
+    static Polynomial *create(Function *, Function *);
+    Function *differential() override;
+    double eval(double) override;
+};
+
+class Arithmetic : public Function {
+public:
+    Function *l, *r;
+    char op;
+    static Arithmetic *create(Function *, char, Function *);
+    Function *differential() override;
+    double eval(double) override;
+};
+
+Constant *Constant::create(double v){
+    Constant *res = new Constant();
+    res->val = v;
+    return res;
+}
+Function *Constant::differential(){ return Constant::create(0); }
+double Constant::eval(double){ return val; }
+
+Variable *Variable::create(string){ return new Variable(); }
+Function *Variable::differential(){ return Constant::create(1); }
+double Variable::eval(double x){ return x; }
+
+Polynomial *Polynomial::create(Function *b, Function *e){
+    Polynomial *res = new Polynomial();
+    res->base = b;
+    res->exp = e;
+    return res;
+}
+
+Function *Polynomial::differential(){
+    double e = exp->eval(0);
+    if (e == 0) return Constant::create(0);
+    auto *pw = Polynomial::create(base, Constant::create(e - 1));
+    return Arithmetic::create(
+        Arithmetic::create(exp, '*', pw),
+        '*',
+        base->differential()
+    );
+}
+
+double Polynomial::eval(double x){
+    return pow(base->eval(x), exp->eval(x));
+}
+
+Arithmetic *Arithmetic::create(Function *l, char op, Function *r){
+    Arithmetic *res = new Arithmetic();
+    res->l = l;
+    res->op = op;
+    res->r = r;
+    return res;
+}
+
+Function *Arithmetic::differential(){
+    if (op == '+' || op == '-'){
+        return Arithmetic::create(l->differential(), op, r->differential());
+    }
+    return Arithmetic::create(
+        Arithmetic::create(l->differential(), '*', r),
+        '+',
+        Arithmetic::create(l, '*', r->differential())
+    );
+}
+
+double Arithmetic::eval(double x){
+    if (op == '+') return l->eval(x) + r->eval(x);
+    if (op == '-') return l->eval(x) - r->eval(x);
+    return l->eval(x) * r->eval(x);
+}`,
+
+  pc_full: `#include <bits/stdc++.h>
+using namespace std;
+#define pb push_back
+
+vector <vector <int>> G;
+vector <int> cnt;
+
+bool dfs (int pos, int par, int tar){
+  if (pos == tar){
+    cnt[pos]++;
+    return true;
+  }
+  for (auto to : G[pos]){
+    if (to == par) continue;
+    if (dfs(to, pos, tar)){
+      cnt[pos]++;
+      return true;
+    }
+  }
+  return false;
+}
+
+void solve (){
+  int N; cin >> N;
+  G.assign(N, vector <int>());
+  for (int i = 0; i < N - 1; i++){
+    int a, b; cin >> a >> b;
+    G[a].pb(b);
+    G[b].pb(a);
+  }
+
+  int Q; cin >> Q;
+  while (Q--){
+    int x1, x2, y1, y2;
+    cin >> x1 >> x2 >> y1 >> y2;
+    cnt.assign(N, 0);
+    dfs(x1, -1, x2);
+    dfs(y1, -1, y2);
+
+    bool hit = false;
+    for (int i = 0; i < N; i++){
+      if (cnt[i] == 2) hit = true;
+    }
+    cout << (hit ? "Another body to be dragged.\\n" : "Safely hide the body.\\n");
+  }
+}
+
+int main (){
+  ios_base::sync_with_stdio(false), cin.tie(0);
+  int T; cin >> T;
+  while (T--) solve();
+}`,
+
+  pd_full: `#include <bits/stdc++.h>
+using namespace std;
+typedef long long int ll;
+
+void solve (){
+  int N; ll K;
+  cin >> N >> K;
+  map <ll, int> exist;
+  ll ans = 0;
+  for (int i = 0; i < N; i++){
+    ll x; cin >> x;
+    if (exist.count(K - x)) ans++;
+    exist[x] = 1;
+  }
+  cout << ans << '\\n';
+}
+
+int main (){
+  ios_base::sync_with_stdio(false), cin.tie(0);
+  int T; cin >> T;
+  while (T--) solve();
+}`,
+
+  hw11_full: `#include <bits/stdc++.h>
+using namespace std;
+#define pb push_back
+
+vector <vector <int>> graph;
+vector <int> vis;
+int timer = 0;
+
+bool bfs (int s, int t){
+  if (s == t) return true;
+  timer++;
+  queue <int> q;
+  q.push(s);
+  vis[s] = timer;
+  while (!q.empty()){
+    int pos = q.front();
+    q.pop();
+    for (auto to : graph[pos]){
+      if (to == t) return true;
+      if (vis[to] != timer){
+        vis[to] = timer;
+        q.push(to);
+      }
+    }
+  }
+  return false;
+}
+
+void solve (){
+  int N, E;
+  cin >> N >> E;
+  graph.assign(N + 1, vector <int>());
+  vis.assign(N + 1, 0);
+  for (int i = 0; i < E; i++){
+    int u, v; cin >> u >> v;
+    graph[u].pb(v);
+  }
+
+  int Q; cin >> Q;
+  while (Q--){
+    int q1, q2;
+    cin >> q1 >> q2;
+    cout << (bfs(q1, q2) ? "True\\n" : "False\\n");
+  }
+}
+
+int main (){
+  ios_base::sync_with_stdio(false), cin.tie(0);
+  solve();
+}`,
+
+  hw12_full: `#include <bits/stdc++.h>
+using namespace std;
+
+int N;
+bool has[2005][26], vis[2005];
+
+bool same (int a, int b){
+  for (int i = 0; i < 26; i++){
+    if (has[a][i] && has[b][i]) return true;
+  }
+  return false;
+}
+
+void dfs (int pos){
+  vis[pos] = true;
+  for (int to = 0; to < N; to++){
+    if (vis[to]) continue;
+    if (same(pos, to)) dfs(to);
+  }
+}
+
+void solve (){
+  memset(has, 0, sizeof(has));
+  memset(vis, 0, sizeof(vis));
+  cin >> N;
+  for (int i = 0; i < N; i++){
+    string s; cin >> s;
+    for (auto c : s) has[i][c - 'a'] = true;
+  }
+
+  int ans = 0;
+  for (int i = 0; i < N; i++){
+    if (vis[i]) continue;
+    dfs(i);
+    ans++;
+  }
+  cout << ans << '\\n';
+}
+
+int main (){
+  ios_base::sync_with_stdio(false), cin.tie(0);
+  int T; cin >> T;
+  while (T--) solve();
+}`
+};
+
+function escHtml(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function highlightLine(line) {
+  const tokenRe = /(\/\/[^\n]*|^\s*#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:int|long|double|bool|char|void|auto|class|public|private|static|virtual|override|const|return|if|else|while|for|continue|break|new|using|namespace|typedef|struct)\b|\b(?:vector|map|queue|string|cin|cout|ios|ios_base|memset|sort|pow|min_element|max_element|EnergyTree|ExploreResult|Function|Constant|Variable|Polynomial|Arithmetic|ll|std|stringstream)\b|\b[0-9]+(?:\.[0-9]+)?\b)/gm;
+  let out = "";
+  let last = 0;
+  let m;
+  while ((m = tokenRe.exec(line)) !== null) {
+    out += escHtml(line.slice(last, m.index));
+    const tok = m[0];
+    let cls = "tok-num";
+    if (tok.startsWith("//")) cls = "tok-cm";
+    else if (tok.trimStart().startsWith("#")) cls = "tok-prep";
+    else if (tok.startsWith('"') || tok.startsWith("'")) cls = "tok-str";
+    else if (/^(int|long|double|bool|char|void|auto|class|public|private|static|virtual|override|const|return|if|else|while|for|continue|break|new|using|namespace|typedef|struct)$/.test(tok)) cls = "tok-kw";
+    else if (/^[0-9]/.test(tok)) cls = "tok-num";
+    else cls = "tok-type";
+    out += `<span class="${cls}">${escHtml(tok)}</span>`;
+    last = tokenRe.lastIndex;
+  }
+  out += escHtml(line.slice(last));
+  return out;
+}
+
+function parseLineSpec(spec) {
+  const set = new Set();
+  if (!spec) return set;
+  spec.split(",").forEach(part => {
+    const p = part.trim();
+    if (!p) return;
+    if (p.includes("-")) {
+      const [a, b] = p.split("-").map(Number);
+      for (let i = a; i <= b; i++) set.add(i);
+    } else set.add(Number(p));
+  });
+  return set;
+}
+
+function renderCodeEl(el, code) {
+  el.dataset.raw = code;
+  const hlSet = parseLineSpec(el.dataset.hl || "");
+  const errSet = parseLineSpec(el.dataset.err || "");
+  const doDim = el.dataset.dim === "true";
+  const hasErr = errSet.size > 0;
+
+  el.innerHTML = code.split("\n").map((line, i) => {
+    const ln = i + 1;
+    let cls = "cl";
+    if (errSet.has(ln)) cls = "cl err";
+    else if (hlSet.has(ln)) cls = "cl hl";
+    else if (doDim) cls = "cl dim";
+    else if (hasErr) cls = "cl soft-dim";
+    return `<div class="${cls}"><span class="ln">${ln}</span><span class="lc">${highlightLine(line)}</span></div>`;
+  }).join("");
+}
+
+function renderAllCode() {
+  Object.keys(AC_SNIPPETS).forEach(k => {
+    const el = document.getElementById("code-" + k.replace("_", "-"));
+    if (el) renderCodeEl(el, AC_SNIPPETS[k]);
+  });
+  document.querySelectorAll(".cpp-code:not([id^='code-'])").forEach(el => {
+    renderCodeEl(el, el.textContent);
+  });
+}
+
+function copyCodeBox(btn) {
+  const box = btn.closest(".code-box");
+  const pre = box ? box.querySelector(".code-pre") : null;
+  const text = pre ? (pre.dataset.raw || pre.textContent) : "";
+  const finish = () => {
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    btn.classList.add("copied");
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove("copied"); }, 1400);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(finish).catch(() => fallbackCopy(text, finish));
+  } else {
+    fallbackCopy(text, finish);
+  }
+  btn.blur();
+}
+
+function fallbackCopy(text, cb) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+  cb();
+}
+
+/* =========================================================
+   SLIDES.COM 2D CONTROLLER WITH FRAGMENT STEPPING
+   ========================================================= */
+class Deck2D {
+  constructor() {
+    this.stage = document.getElementById("deckStage");
+    this.allSlides = Array.from(document.querySelectorAll(".slide"));
+    this.grid = [];
+    this.colNames = ["總覽", "pA Energy Tree", "pB Hextech", "pC Body Crossing", "pD Map", "HW11 存圖", "HW12 Knuckles"];
+
+    this.allSlides.forEach(s => {
+      const c = parseInt(s.dataset.col, 10);
+      const r = parseInt(s.dataset.row, 10);
+      if (!this.grid[c]) this.grid[c] = [];
+      this.grid[c][r] = s;
+    });
+
+    this.col = 0;
+    this.row = 0;
+    this.fragStep = 0;
+    this.fragGroups = [];
+    this.overviewOpen = false;
+
+    this.setupStageScale();
+    this.buildChrome();
+    this.setupKeyboard();
+    this.applySlide(0, 0, "none", false);
+  }
+
+  setupStageScale() {
+    const rescale = () => {
+      const f = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      const x = (window.innerWidth - 1920 * f) / 2;
+      const y = (window.innerHeight - 1080 * f) / 2;
+      this.stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+    };
+    rescale();
+    window.addEventListener("resize", rescale);
+  }
+
+  buildChrome() {
+    document.getElementById("deckTopDots").innerHTML = this.colNames.map((name, idx) =>
+      `<button class="col-dot" data-dot="${idx}" onclick="deck.goTo(${idx},0);this.blur();">${idx === 0 ? "00" : idx === 5 ? "HW11" : idx === 6 ? "HW12" : "p" + " ABCD"[idx]}</button>`
+    ).join("");
+
+    document.getElementById("overviewGrid").innerHTML = this.grid.map((colSlides, c) => `
+      <div class="ov-col">
+        <div class="ov-col-head">${this.colNames[c]}</div>
+        ${colSlides.map((s, r) => `
+          <button class="ov-tile" data-ov="${c}-${r}" onclick="deck.goTo(${c},${r});deck.toggleOverview(false);">
+            <span class="ov-coord">${c}·${r}</span>
+            <span class="ov-name">${s.dataset.title || ""}</span>
+          </button>
+        `).join("")}
+      </div>
+    `).join("");
+  }
+
+  setupKeyboard() {
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "o" || e.key === "O") { e.preventDefault(); this.toggleOverview(); return; }
+      if (e.key === "Escape") { if (this.overviewOpen) this.toggleOverview(false); return; }
+      if (this.overviewOpen) return;
+
+      if (e.key === "ArrowRight") { e.preventDefault(); this.move("right"); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); this.move("left"); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); this.move("down"); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); this.move("up"); }
+      else if (e.key === " " || e.key === "PageDown") { e.preventDefault(); if (e.shiftKey) this.prevLinear(); else this.nextLinear(); }
+      else if (e.key === "PageUp") { e.preventDefault(); this.prevLinear(); }
+      else if (e.key === "Home") { e.preventDefault(); this.goTo(0, 0); }
+    });
+  }
+
+  getFragGroups(slide) {
+    const frags = Array.from(slide.querySelectorAll(".fragment"));
+    if (frags.length === 0) return [];
+    const map = new Map();
+    frags.forEach((el, idx) => {
+      const k = parseInt(el.dataset.frag || String(idx + 1), 10);
+      if (!map.has(k)) map.set(k, []);
+      map.get(k).push(el);
+    });
+    return Array.from(map.keys()).sort((a, b) => a - b).map(k => map.get(k));
+  }
+
+  applyFragState() {
+    this.fragGroups.forEach((grp, idx) => {
+      const shown = idx < this.fragStep;
+      grp.forEach(el => el.classList.toggle("shown", shown));
+    });
+    this.updateChrome();
+  }
+
+  move(dir) {
+    if (dir === "right") {
+      if (this.col + 1 < this.grid.length) this.goTo(this.col + 1, 0, "right", false);
+    } else if (dir === "left") {
+      if (this.col - 1 >= 0) this.goTo(this.col - 1, 0, "left", false);
+    } else if (dir === "down") {
+      if (this.fragStep < this.fragGroups.length) {
+        this.fragStep++;
+        this.applyFragState();
+      } else if (this.row + 1 < this.grid[this.col].length) {
+        this.goTo(this.col, this.row + 1, "down", false);
+      }
+    } else if (dir === "up") {
+      if (this.fragStep > 0) {
+        this.fragStep--;
+        this.applyFragState();
+      } else if (this.row - 1 >= 0) {
+        this.goTo(this.col, this.row - 1, "up", true);
+      }
+    }
+  }
+
+  nextLinear() {
+    if (this.fragStep < this.fragGroups.length) {
+      this.fragStep++;
+      this.applyFragState();
+    } else if (this.row + 1 < this.grid[this.col].length) {
+      this.goTo(this.col, this.row + 1, "down", false);
+    } else if (this.col + 1 < this.grid.length) {
+      this.goTo(this.col + 1, 0, "right", false);
+    }
+  }
+
+  prevLinear() {
+    if (this.fragStep > 0) {
+      this.fragStep--;
+      this.applyFragState();
+    } else if (this.row - 1 >= 0) {
+      this.goTo(this.col, this.row - 1, "up", true);
+    } else if (this.col - 1 >= 0) {
+      const pc = this.col - 1;
+      this.goTo(pc, this.grid[pc].length - 1, "left", true);
+    }
+  }
+
+  goTo(c, r, dirHint, showAllFrags = false) {
+    if (!this.grid[c] || !this.grid[c][r]) return;
+    let dir = dirHint || "right";
+    if (!dirHint) {
+      if (c > this.col) dir = "right";
+      else if (c < this.col) dir = "left";
+      else if (r > this.row) dir = "down";
+      else dir = "up";
+    }
+    this.applySlide(c, r, dir, showAllFrags);
+  }
+
+  applySlide(c, r, dir, showAllFrags) {
+    this.col = c;
+    this.row = r;
+    const target = this.grid[c][r];
+    this.allSlides.forEach(s => s.classList.remove("active", "visible", "enter-left", "enter-right", "enter-up", "enter-down"));
+    if (dir !== "none") { target.classList.add("enter-" + dir); void target.offsetWidth; }
+    target.classList.add("active", "visible");
+
+    this.fragGroups = this.getFragGroups(target);
+    this.fragStep = showAllFrags ? this.fragGroups.length : 0;
+    this.applyFragState();
+  }
+
+  updateChrome() {
+    const target = this.grid[this.col][this.row];
+    document.querySelectorAll(".col-dot").forEach((d, idx) => d.classList.toggle("active", idx === this.col));
+    document.getElementById("coordReadout").textContent = `${this.col} · ${this.row}`;
+    document.getElementById("fragReadout").textContent = this.fragGroups.length ? `[${this.fragStep}/${this.fragGroups.length}]` : "";
+    document.getElementById("btn-left").disabled = (this.col === 0);
+    document.getElementById("btn-right").disabled = (this.col >= this.grid.length - 1);
+    document.getElementById("btn-up").disabled = (this.row === 0 && this.fragStep === 0);
+    document.getElementById("btn-down").disabled = (this.row >= this.grid[this.col].length - 1 && this.fragStep >= this.fragGroups.length);
+    document.querySelectorAll(".ov-tile").forEach(t => t.classList.toggle("current", t.dataset.ov === `${this.col}-${this.row}`));
+  }
+
+  toggleOverview(force) {
+    this.overviewOpen = typeof force === "boolean" ? force : !this.overviewOpen;
+    document.getElementById("overviewOverlay").classList.toggle("open", this.overviewOpen);
+    document.body.classList.toggle("ov-open", this.overviewOpen);
+  }
+}
+
+/* =========================================================
+   COL 1 : FINAL - pA INTERACTIONS
+   ========================================================= */
+const PA_NODES = { 7:{w:7}, 8:{w:-25}, 4:{w:3}, 5:{w:-4}, 1:{w:4}, 2:{w:16}, 6:{w:-17}, 3:{w:-2} };
+const PA_EDGES = [[7,8],[8,4],[4,5],[4,1],[5,2],[1,6],[2,3]];
+
+function paSetT(T, btn) {
+  if (btn) {
+    btn.parentElement.querySelectorAll(".btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    btn.blur();
+  }
+  const reach = {}, blocked = {};
+  function dfs(u) {
+    if (PA_NODES[u].w > T) { blocked[u] = true; return; }
+    reach[u] = true;
+    PA_EDGES.forEach(([a, b]) => { if (a === u) dfs(b); });
+  }
+  dfs(7);
+
+  let cnt = 0, sum = 0;
+  Object.keys(PA_NODES).forEach(k => {
+    const id = Number(k);
+    const c = document.getElementById("pa-n-" + id).querySelector(".pa-ring");
+    if (reach[id]) { cnt++; sum += PA_NODES[id].w; c.setAttribute("fill", "rgba(46,229,139,0.22)"); c.setAttribute("stroke", "#2EE58B"); c.setAttribute("stroke-width", "4"); }
+    else if (blocked[id]) { c.setAttribute("fill", "rgba(248,113,113,0.22)"); c.setAttribute("stroke", "#F87171"); c.setAttribute("stroke-width", "4"); }
+    else { c.setAttribute("fill", "#161B22"); c.setAttribute("stroke", "#374151"); c.setAttribute("stroke-width", "2"); }
+  });
+  PA_EDGES.forEach(([a, b]) => {
+    const line = document.getElementById(`pa-e-${a}-${b}`);
+    if (reach[a] && reach[b]) { line.setAttribute("stroke", "#2EE58B"); line.setAttribute("stroke-width", "5"); }
+    else if (reach[a] && blocked[b]) { line.setAttribute("stroke", "#F87171"); line.setAttribute("stroke-width", "4"); }
+    else { line.setAttribute("stroke", "#262D38"); line.setAttribute("stroke-width", "3"); }
+  });
+
+  document.getElementById("pa-cnt").textContent = cnt;
+  document.getElementById("pa-sum").textContent = sum;
+  const ex = document.getElementById("pa-explain");
+  if (T <= 3) ex.textContent = `T = ${T} 時根節點 7 的權重 7 > ${T}，第一步就被攔截，可到達點數為 0。`;
+  else if (T === 7) ex.textContent = "T = 7 時根節點放行，可走進 7, 8, 4, 5, 1, 6 共 6 點，點 2 的 16 擋住後方的 3。";
+  else ex.textContent = "T = 16 時全部 8 個點皆暢通，cnt = 8、sum = -18。對 K = 2 來說，最小門檻仍是 T = 7。";
+}
+
+const BUG2_STEPS = [
+  { lo:0, hi:1, mid:-1, msg:"初始陣列 v = [-800000000, -800000000]，lo = 0，hi = 1。" },
+  { lo:0, hi:1, mid:0, msg:"mid = 0：原碼看到 v[0] == x 就直接 return 0 + 1 = 1 錯失 v[1]；修正碼改判斷 v[0] <= x，將 lo 推到 1。" },
+  { lo:1, hi:1, mid:1, msg:"mid = 1：修正碼繼續檢查 v[1] <= x，把 lo 推到 2。" },
+  { lo:2, hi:1, mid:-1, msg:"lo > hi 跳出迴圈，修正碼正確回傳 lo = 2。" }
+];
+let bug2Idx = 0;
+function paBug2Reset() { if (document.activeElement) document.activeElement.blur(); bug2Idx = 0; paBug2Render(); }
+function paBug2Step() { if (document.activeElement) document.activeElement.blur(); if (bug2Idx + 1 < BUG2_STEPS.length) bug2Idx++; paBug2Render(); }
+function paBug2Render() {
+  const st = BUG2_STEPS[bug2Idx];
+  document.getElementById("bug2-arr").innerHTML = [0, 1].map(i =>
+    `<div class="cell ${st.mid === i ? "hi-mint" : i < st.lo ? "hi-cyan" : ""}" style="flex:1;"><div class="cell-k">v[${i}] ${st.mid === i ? "← mid" : ""}</div><div class="cell-v">-800000000</div></div>`
+  ).join("");
+  document.getElementById("bug2-msg").textContent = st.msg + ` 目前 lo = ${st.lo}, hi = ${st.hi}。`;
+}
+
+function paBug6Run(mode, btn) {
+  if (btn) btn.blur();
+  const out = document.getElementById("bug6-trace");
+  const ver = document.getElementById("bug6-verdict");
+  if (mode === "bad") {
+    out.textContent =
+`Iter 1: lo = -2, hi = -1
+  mid = (-2 + -1) / 2 = -3 / 2 = -1
+  explore(-1) >= K 成立 -> hi = mid = -1
+Iter 2: lo = -2, hi = -1
+  mid = (-2 + -1) / 2 = -1 -> hi = -1
+Iter 3: lo = -2, hi = -1 -> 無窮迴圈 TLE！`;
+    ver.className = "callout red";
+    ver.textContent = "區間永遠卡在 [-2, -1] 縮不進去。";
+  } else {
+    out.textContent =
+`Iter 1: lo = -2, hi = -1
+  mid = -2 + (-1 - (-2)) / 2 = -2 + 1 / 2 = -2
+  explore(-2) >= K 成立 -> hi = mid = -2
+迴圈檢查 lo < hi (-2 < -2) 不成立 -> 正常跳出！
+回傳答案 lo = -2。`;
+    ver.className = "callout";
+    ver.textContent = "mid = -2 < hi，區間保證會縮小直到收斂。";
+  }
+}
+
+/* =========================================================
+   COL 2 : FINAL - pB EVAL TREE SVG
+   ========================================================= */
+let pbCurX = 1;
+function pbSetX(val, btn) {
+  pbCurX = val;
+  if (btn) {
+    btn.parentElement.querySelectorAll(".btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    btn.blur();
+  }
+  const x = pbCurX, p1 = x * x, p2 = 2 * x, s1 = p1 + p2, rootVal = s1 + 1;
+  const nodes = [
+    { cx:430, cy:54, op:"+", val:rootVal, col:"#2EE58B" },
+    { cx:280, cy:174, op:"+", val:s1, col:"#58C4FF" },
+    { cx:580, cy:174, op:"1", val:1, col:"#2EE58B" },
+    { cx:155, cy:304, op:"**", val:p1, col:"#C084FC" },
+    { cx:405, cy:304, op:"*", val:p2, col:"#58C4FF" },
+    { cx:90,  cy:442, op:"x", val:x, col:"#F6C158" },
+    { cx:220, cy:442, op:"2", val:2, col:"#2EE58B" },
+    { cx:340, cy:442, op:"2", val:2, col:"#2EE58B" },
+    { cx:470, cy:442, op:"x", val:x, col:"#F6C158" }
+  ];
+  const edges = [[0,1],[0,2],[1,3],[1,4],[3,5],[3,6],[4,7],[4,8]];
+  document.getElementById("pb-svg").innerHTML = edges.map(([a,b]) =>
+    `<line x1="${nodes[a].cx}" y1="${nodes[a].cy}" x2="${nodes[b].cx}" y2="${nodes[b].cy}" stroke="#262D38" stroke-width="4"/>`
+  ).join("") + nodes.map(n => `
+    <g transform="translate(${n.cx},${n.cy})">
+      <rect x="-56" y="-34" width="112" height="68" rx="6" fill="#0F1218"/>
+      <rect x="-56" y="-34" width="112" height="68" rx="6" fill="#161B22" stroke="${n.col}" stroke-width="3"/>
+      <text y="-6" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="22" font-weight="700">${n.op}</text>
+      <text y="22" text-anchor="middle" fill="${n.col}" font-family="JetBrains Mono" font-size="18" font-weight="700">= ${n.val}</text>
+    </g>
+  `).join("");
+  document.getElementById("pb-root-res").textContent = `f(${x}) = ${rootVal.toFixed(2)}`;
+  document.getElementById("pb-eval-bullets").innerHTML = `
+    <li>左子樹 <code>** x 2</code> 算出 <code>${p1}</code></li>
+    <li>右子樹 <code>* 2 x</code> 算出 <code>${p2}</code></li>
+    <li>往根加總：<code>(${p1} + ${p2}) + 1 = ${rootVal.toFixed(2)}</code></li>`;
+}
+
+/* =========================================================
+   COL 3 : FINAL - pC TREE DFS ANIMATION
+   ========================================================= */
+const PC_POS = { 0:[410,248], 1:[240,198], 2:[95,153], 3:[255,350], 4:[115,430], 5:[575,198], 6:[715,153], 7:[570,350], 8:[710,430] };
+const PC_EDGES = [[0,1],[1,2],[0,3],[3,4],[0,5],[5,6],[0,7],[7,8]];
+const PC_QUERIES = [
+  [
+    { active:2, trail:[2], dead:[], p1:[], p2:[], cnt:[0,0,0,0,0,0,0,0,0], title:"路徑 1 起跑：dfs(2, -1, 8)", desc:"從 2 出發尋找終點 8，還沒找到終點前 cnt 全維持 0。", verdict:"RUNNING PATH 1" },
+    { active:0, trail:[2,1,0], dead:[], p1:[], p2:[], cnt:[0,0,0,0,0,0,0,0,0], title:"往前探索：2 → 1 → 0", desc:"走到分岔點 0 準備試鄰居；仍未命中終點，cnt 還是 0。", verdict:"RUNNING PATH 1" },
+    { active:4, trail:[2,1,0], dead:[3,4], p1:[], p2:[], cnt:[0,0,0,0,0,0,0,0,0], title:"走錯分支：0 → 3 → 4", desc:"葉節點 4 不是終點，回傳 false 退回 0，不計入 cnt。", verdict:"BACKTRACK FALSE" },
+    { active:6, trail:[2,1,0], dead:[3,4,5,6], p1:[], p2:[], cnt:[0,0,0,0,0,0,0,0,0], title:"再走錯分支：0 → 5 → 6", desc:"葉節點 6 也不是終點，回傳 false 退回 0，不計入 cnt。", verdict:"BACKTRACK FALSE" },
+    { active:8, trail:[2,1,0,7,8], dead:[3,4,5,6], p1:[8], p2:[], cnt:[0,0,0,0,0,0,0,0,1], title:"命中終點 8：先設 cnt[8]++", desc:"走進 0 → 7 → 8 觸發 pos == tar！先將 cnt[8] 加 1 並往回喊 true。", verdict:"TARGET 8 HIT -> RETURN TRUE" },
+    { active:2, trail:[], dead:[3,4,5,6], p1:[2,1,0,7,8], p2:[], cnt:[1,1,1,0,0,0,0,1,1], title:"回溯標記路徑 1：7 → 0 → 1 → 2", desc:"回溯沿途收到 true，依序執行 cnt[pos]++，完成路徑 1。", verdict:"PATH 1 MARKED" },
+    { active:0, trail:[4,3,0], dead:[], p1:[2,1,0,7,8], p2:[], cnt:[1,1,1,0,0,0,0,1,1], title:"路徑 2 探索：4 → 3 → 0", desc:"換跑 dfs(4, -1, 6)。還沒走到終點 6，所以 cnt[0] 仍保持 1。", verdict:"RUNNING PATH 2" },
+    { active:2, trail:[4,3,0], dead:[1,2], p1:[2,1,0,7,8], p2:[], cnt:[1,1,1,0,0,0,0,1,1], title:"走錯分支：0 → 1 → 2", desc:"撞到死路 2 回傳 false 退回 0，所有 cnt 都維持原樣。", verdict:"BACKTRACK FALSE" },
+    { active:6, trail:[4,3,0,5,6], dead:[1,2], p1:[2,1,0,7,8], p2:[6], cnt:[1,1,1,0,0,0,1,1,1], title:"命中終點 6：先設 cnt[6]++", desc:"探進 0 → 5 → 6 確認命中終點！先將 cnt[6] 加 1 準備回溯；此時 cnt[0] 仍是 1。", verdict:"TARGET 6 HIT -> RETURN TRUE" },
+    { active:4, trail:[], dead:[1,2], p1:[2,1,0,7,8], p2:[4,3,0,5,6], cnt:[2,1,1,1,1,1,1,1,1], title:"回溯標記 5 → 0 → 3 → 4：點 0 撞車", desc:"沿途收到 true 做 cnt[pos]++，經過點 0 時 cnt[0] 從 1 變成 2！", verdict:"COLLISION -> Another body to be dragged." }
+  ],
+  [
+    { active:2, trail:[2], dead:[], p1:[], p2:[], cnt:[0,0,0,0,0,0,0,0,0], title:"路徑 1 起跑：dfs(2, -1, 4)", desc:"從 2 出發尋找終點 4，還沒找到前不改動 cnt。", verdict:"RUNNING PATH 1" },
+    { active:4, trail:[2,1,0,3,4], dead:[], p1:[4], p2:[], cnt:[0,0,0,0,1,0,0,0,0], title:"探索 2 → 1 → 0 → 3 → 4：命中 4", desc:"抵達終點 4！觸發 pos == tar，先設 cnt[4] = 1 並開始回傳 true。", verdict:"TARGET 4 HIT -> RETURN TRUE" },
+    { active:2, trail:[], dead:[], p1:[2,1,0,3,4], p2:[], cnt:[1,1,1,1,1,0,0,0,0], title:"回溯標記路徑 1：3 → 0 → 1 → 2", desc:"回溯途中依序把 3, 0, 1, 2 的 cnt 加 1。", verdict:"PATH 1 MARKED" },
+    { active:0, trail:[7,0], dead:[1,2,3,4,5,6], p1:[2,1,0,3,4], p2:[], cnt:[1,1,1,1,1,0,0,0,0], title:"路徑 2 先探 7 → 0 分支", desc:"7 的另一個鄰居 0 底下全找不到 8，回傳 false 退回 7，不誤加 cnt[0]。", verdict:"BACKTRACK FALSE" },
+    { active:8, trail:[7,8], dead:[0,5,6], p1:[2,1,0,3,4], p2:[8], cnt:[1,1,1,1,1,0,0,0,1], title:"換探 7 → 8：命中終點 8", desc:"抵達終點 8！先將 cnt[8] 設成 1 並往回喊 true。", verdict:"TARGET 8 HIT -> RETURN TRUE" },
+    { active:7, trail:[], dead:[], p1:[2,1,0,3,4], p2:[7,8], cnt:[1,1,1,1,1,0,0,1,1], title:"回溯標記 7：全員最大只有 1", desc:"回溯把 cnt[7] 設成 1，沒有任何一點 cnt == 2，完全沒撞到！", verdict:"NO HIT -> Safely hide the body." }
+  ]
+];
+let pcQIdx = 0, pcStepIdx = -1, pcTimer = null;
+
+function pcSelectQuery(q, btn) { pcQIdx = q; btn.parentElement.querySelectorAll(".btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); btn.blur(); pcReset(); }
+function pcReset() {
+  if (pcTimer) { clearInterval(pcTimer); pcTimer = null; document.getElementById("pc-play-btn").textContent = "自動播放"; }
+  pcStepIdx = -1;
+  pcDraw({ active:-1, trail:[], dead:[], p1:[], p2:[], cnt:[0,0,0,0,0,0,0,0,0], title:"準備開始", desc:"點擊「下一步」觀察 DFS 回溯標記路徑。", verdict:"WAITING" });
+}
+function pcStep() {
+  const steps = PC_QUERIES[pcQIdx];
+  if (pcStepIdx + 1 < steps.length) { pcStepIdx++; pcDraw(steps[pcStepIdx]); }
+  else if (pcTimer) { clearInterval(pcTimer); pcTimer = null; document.getElementById("pc-play-btn").textContent = "自動播放"; }
+}
+function pcTogglePlay() {
+  const btn = document.getElementById("pc-play-btn"); btn.blur();
+  if (pcTimer) { clearInterval(pcTimer); pcTimer = null; btn.textContent = "自動播放"; }
+  else { if (pcStepIdx >= PC_QUERIES[pcQIdx].length - 1) pcReset(); btn.textContent = "暫停"; pcStep(); pcTimer = setInterval(pcStep, 1100); }
+}
+function pcDraw(st) {
+  let html = "";
+  PC_EDGES.forEach(([a, b]) => {
+    const [x1, y1] = PC_POS[a], [x2, y2] = PC_POS[b];
+    const in1 = st.p1.includes(a) && st.p1.includes(b);
+    const in2 = st.p2.includes(a) && st.p2.includes(b);
+    const inTr = st.trail.includes(a) && st.trail.includes(b);
+    let col = "#262D38", w = 4, dash = "";
+    if (in1 && in2) { col = "#F87171"; w = 7; }
+    else if (in1) { col = "#58C4FF"; w = 6; }
+    else if (in2) { col = "#F6C158"; w = 6; }
+    else if (inTr) { col = "#2EE58B"; w = 5; dash = "8 5"; }
+    else if (st.dead.includes(a) || st.dead.includes(b)) { col = "#374151"; w = 3; dash = "4 4"; }
+    html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}" stroke-dasharray="${dash}"/>`;
+  });
+  for (let i = 0; i <= 8; i++) {
+    const [cx, cy] = PC_POS[i], c = st.cnt[i];
+    let fill = "#161B22", stroke = "#525B69", sw = 3;
+    if (c >= 2) { fill = "rgba(248,113,113,0.28)"; stroke = "#F87171"; sw = 5; }
+    else if (st.p2.includes(i)) { fill = "rgba(246,193,88,0.2)"; stroke = "#F6C158"; sw = 4; }
+    else if (st.p1.includes(i)) { fill = "rgba(88,196,255,0.2)"; stroke = "#58C4FF"; sw = 4; }
+    else if (st.active === i) { fill = "rgba(46,229,139,0.26)"; stroke = "#2EE58B"; sw = 4; }
+    const halo = st.active === i ? `<circle r="37" fill="none" stroke="#2EE58B" stroke-width="3" stroke-dasharray="6 4"/>` : "";
+    html += `<g transform="translate(${cx},${cy})">${halo}<circle r="30" fill="#0F1218"/><circle r="30" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><text y="8" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="24" font-weight="700">${i}</text></g>`;
+  }
+  document.getElementById("pc-svg").innerHTML = html;
+  document.getElementById("pc-step-title").textContent = st.title;
+  document.getElementById("pc-step-desc").textContent = st.desc;
+  document.getElementById("pc-cnt-strip").innerHTML = st.cnt.map((v, i) =>
+    `<div class="cell ${v === 2 ? "hi-red" : v === 1 ? "hi-cyan" : ""}" style="min-width:60px;padding:8px;"><div class="cell-k">[${i}]</div><div class="cell-v">${v}</div></div>`
+  ).join("");
+  const vBox = document.getElementById("pc-verdict");
+  vBox.textContent = st.verdict;
+  vBox.className = st.verdict.includes("Another") ? "callout red" : st.verdict.includes("Safely") ? "callout" : "callout cyan";
+}
+
+/* =========================================================
+   COL 4 : FINAL - pD MAP LAB & TWO-SUM
+   ========================================================= */
+let mapLabData = {};
+function mapLabOp(op, key) {
+  if (document.activeElement) document.activeElement.blur();
+  const log = document.getElementById("map-lab-log");
+  if (op === "clear") { mapLabData = {}; log.textContent = "已清空 map。"; }
+  else if (op === "insert") { mapLabData[key] = 1; log.textContent = `exist[${key}] = 1：直接支援負數與 10⁹ 下標並由小到大排序。`; }
+  else if (op === "count") {
+    const hit = Object.prototype.hasOwnProperty.call(mapLabData, key);
+    log.textContent = `exist.count(${key}) 回傳 ${hit ? 1 : 0}：唯讀查詢，${hit ? "找到目標" : "不偷插節點"}。`;
+  } else if (op === "bracket") {
+    if (!Object.prototype.hasOwnProperty.call(mapLabData, key)) mapLabData[key] = 0;
+    log.textContent = `直接寫 exist[${key}] == 0 會觸發副作用：自動建立 { ${key}: 0 } 節點。`;
+  }
+  const keys = Object.keys(mapLabData).map(Number).sort((a, b) => a - b);
+  document.getElementById("map-lab-nodes").innerHTML = keys.length === 0
+    ? `<span style="font-family:var(--font-mono);color:var(--dim);font-size:18px;">{ empty map }</span>`
+    : keys.map(k => `<div class="cell hi-mint"><div class="cell-k">key: ${k}</div><div class="cell-v">val: ${mapLabData[k]}</div></div>`).join("");
+}
+
+const PD_ARR = [1, -1, 2, -2, 0];
+let pdIdx = -1, pdMap = {}, pdAns = 0, pdTimer = null;
+
+function pdReset() {
+  if (pdTimer) { clearInterval(pdTimer); pdTimer = null; document.getElementById("pd-play-btn").textContent = "自動播放"; }
+  pdIdx = -1; pdMap = {}; pdAns = 0;
+  pdDraw("-", "點擊「下一步」依序讀入陣列元素並查詢 map。");
+}
+
+function pdStep() {
+  if (pdIdx + 1 >= PD_ARR.length) {
+    if (pdTimer) { clearInterval(pdTimer); pdTimer = null; document.getElementById("pd-play-btn").textContent = "自動播放"; }
+    return;
+  }
+  pdIdx++;
+  const x = PD_ARR[pdIdx], need = -x;
+  const hit = Object.prototype.hasOwnProperty.call(pdMap, need);
+  let msg = `i = ${pdIdx}，讀入 x = ${x}，要找 K - x = 0 - (${x}) = ${need}。`;
+  if (hit) { pdAns++; msg += ` count(${need}) 命中！ans = ${pdAns}，接著塞入 exist[${x}] = 1。`; }
+  else msg += ` 未命中${x === 0 ? "，0 還沒放進來所以不會自己配自己" : ""}，接著塞入 exist[${x}] = 1。`;
+  pdMap[x] = 1;
+  pdDraw(need, msg, hit ? need : null);
+}
+
+function pdTogglePlay() {
+  const btn = document.getElementById("pd-play-btn"); btn.blur();
+  if (pdTimer) { clearInterval(pdTimer); pdTimer = null; btn.textContent = "自動播放"; }
+  else { if (pdIdx >= PD_ARR.length - 1) pdReset(); btn.textContent = "暫停"; pdStep(); pdTimer = setInterval(pdStep, 1200); }
+}
+
+function pdDraw(need, msg, hitKey) {
+  document.getElementById("pd-arr-strip").innerHTML = PD_ARR.map((v, i) =>
+    `<div class="cell ${i === pdIdx ? "hi-mint" : i < pdIdx ? "hi-cyan" : ""}"><div class="cell-k">a[${i}]</div><div class="cell-v">${v}</div></div>`
+  ).join("");
+  const keys = Object.keys(pdMap).map(Number).sort((a, b) => a - b);
+  document.getElementById("pd-map-strip").innerHTML = keys.length === 0
+    ? `<span style="font-family:var(--font-mono);color:var(--dim);font-size:18px;">{ empty }</span>`
+    : keys.map(k => `<div class="cell ${k === hitKey ? "hi-mint" : ""}"><div class="cell-k">key: ${k}</div><div class="cell-v">1</div></div>`).join("");
+  document.getElementById("pd-need").textContent = need;
+  document.getElementById("pd-ans").textContent = pdAns;
+  document.getElementById("pd-step-msg").textContent = msg;
+}
+
+/* =========================================================
+   COL 5 : HW.11 - pA ADJACENCY LIST & BFS
+   ========================================================= */
+const HW11_POS = { 1:[90,205], 2:[225,105], 3:[225,305], 4:[360,105], 5:[440,245] };
+const HW11_EDGES = [[1,2],[1,3],[2,4],[4,5]];
+let hw11EdgeCount = 0;
+
+function hw11AddEdgeStep() { if (document.activeElement) document.activeElement.blur(); if (hw11EdgeCount < HW11_EDGES.length) hw11EdgeCount++; hw11RenderStore(); }
+function hw11AddAllEdges() { if (document.activeElement) document.activeElement.blur(); hw11EdgeCount = HW11_EDGES.length; hw11RenderStore(); }
+function hw11ResetStore() { if (document.activeElement) document.activeElement.blur(); hw11EdgeCount = 0; hw11RenderStore(); }
+
+function hw11RenderStore() {
+  const active = HW11_EDGES.slice(0, hw11EdgeCount);
+  let sHtml = `<defs><marker id="arr11" markerWidth="10" markerHeight="10" refX="31" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#2EE58B"/></marker></defs>`;
+  active.forEach(([u, v], idx) => {
+    const [x1, y1] = HW11_POS[u], [x2, y2] = HW11_POS[v];
+    sHtml += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${idx === hw11EdgeCount - 1 ? "#2EE58B" : "#58C4FF"}" stroke-width="4" marker-end="url(#arr11)"/>`;
+  });
+  for (let i = 1; i <= 5; i++) {
+    const [cx, cy] = HW11_POS[i];
+    sHtml += `<g transform="translate(${cx},${cy})"><circle r="26" fill="#0F1218"/><circle r="26" fill="#161B22" stroke="#F3F5F7" stroke-width="3"/><text y="8" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="22" font-weight="700">${i}</text></g>`;
+  }
+  document.getElementById("hw11-store-svg").innerHTML = sHtml;
+
+  const adj = { 1:[], 2:[], 3:[], 4:[], 5:[] };
+  active.forEach(([u, v]) => adj[u].push(v));
+  document.getElementById("hw11-adjlist").innerHTML = [1,2,3,4,5].map(u => `
+    <div style="display:flex;align-items:center;gap:12px;font-family:var(--font-mono);">
+      <span style="min-width:104px;color:var(--mint);font-weight:700;font-size:20px;">graph[${u}]</span>
+      <span style="color:var(--muted);">→</span>
+      ${adj[u].length ? adj[u].map(v => `<span style="padding:6px 14px;background:var(--mint-soft);border:1px solid var(--mint);color:var(--text);font-size:19px;font-weight:700;">${v}</span>`).join("") : `<span style="color:var(--dim);font-size:17px;">[empty]</span>`}
+    </div>
+  `).join("");
+  document.getElementById("hw11-edge-status").textContent = hw11EdgeCount === 0
+    ? "尚未讀入邊"
+    : `讀入第 ${hw11EdgeCount} 條邊：graph[${active[hw11EdgeCount-1][0]}].pb(${active[hw11EdgeCount-1][1]})`;
+}
+
+const HW11_BFS_POS = { 1:[130,230], 2:[360,115], 3:[360,345], 4:[560,115], 5:[720,230] };
+const HW11_QUERIES = [
+  { timer:1, title:"BFS(1, 4)", steps:[
+    { cur:1, q:[1], vis:[1,0,0,0,0], found:null, desc:"timer++ = 1。起點 1 入隊並標記 vis[1] = 1。" },
+    { cur:1, q:[2,3], vis:[1,1,1,0,0], found:null, desc:"彈出 1，推入鄰居 2、3 並標記 vis = 1。" },
+    { cur:2, q:[3], vis:[1,1,1,1,0], found:true, desc:"彈出 2，撞見終點 4，直接回傳 True。" }
+  ]},
+  { timer:2, title:"BFS(2, 5)", steps:[
+    { cur:2, q:[2], vis:[1,2,1,1,0], found:null, desc:"timer++ = 2。舊的 1 不必清空，標記 vis[2] = 2。" },
+    { cur:2, q:[4], vis:[1,2,1,2,0], found:null, desc:"彈出 2，vis[4] == 1 != 2 視為未訪，推進 queue。" },
+    { cur:4, q:[], vis:[1,2,1,2,2], found:true, desc:"彈出 4，撞見終點 5，直接回傳 True。" }
+  ]},
+  { timer:3, title:"BFS(4, 3)", steps:[
+    { cur:4, q:[4], vis:[1,2,1,3,2], found:null, desc:"timer++ = 3。起點 4 入隊。" },
+    { cur:4, q:[5], vis:[1,2,1,3,3], found:null, desc:"彈出 4，單向邊只連到 5。" },
+    { cur:5, q:[], vis:[1,2,1,3,3], found:false, desc:"彈出 5，無出邊且 queue 空，回傳 False。" }
+  ]}
+];
+let hw11QIdx = 0, hw11BIdx = -1, hw11BfsTimer = null;
+
+function hw11SelectQ(q, btn) { hw11QIdx = q; btn.parentElement.querySelectorAll(".btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); btn.blur(); hw11BfsReset(); }
+function hw11BfsReset() {
+  if (hw11BfsTimer) { clearInterval(hw11BfsTimer); hw11BfsTimer = null; document.getElementById("hw11-play-btn").textContent = "自動播放"; }
+  hw11BIdx = -1;
+  const qObj = HW11_QUERIES[hw11QIdx];
+  hw11RenderBfs({ cur:-1, q:[], vis:[0,0,0,0,0], found:null, desc:"點擊「下一步」啟動搜尋。" }, qObj.timer, qObj.title);
+}
+function hw11BfsStep() {
+  const qObj = HW11_QUERIES[hw11QIdx];
+  if (hw11BIdx + 1 < qObj.steps.length) { hw11BIdx++; hw11RenderBfs(qObj.steps[hw11BIdx], qObj.timer, qObj.title); }
+  else if (hw11BfsTimer) { clearInterval(hw11BfsTimer); hw11BfsTimer = null; document.getElementById("hw11-play-btn").textContent = "自動播放"; }
+}
+function hw11TogglePlay() {
+  const btn = document.getElementById("hw11-play-btn"); btn.blur();
+  if (hw11BfsTimer) { clearInterval(hw11BfsTimer); hw11BfsTimer = null; btn.textContent = "自動播放"; }
+  else { if (hw11BIdx >= HW11_QUERIES[hw11QIdx].steps.length - 1) hw11BfsReset(); btn.textContent = "暫停"; hw11BfsStep(); hw11BfsTimer = setInterval(hw11BfsStep, 1150); }
+}
+function hw11RenderBfs(st, timer, title) {
+  let sHtml = `<defs><marker id="arrBfs" markerWidth="10" markerHeight="10" refX="36" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#8E98A8"/></marker></defs>`;
+  HW11_EDGES.forEach(([u, v]) => {
+    const [x1, y1] = HW11_BFS_POS[u], [x2, y2] = HW11_BFS_POS[v];
+    sHtml += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${st.cur === u ? "#2EE58B" : "#262D38"}" stroke-width="${st.cur === u ? 5 : 3}" marker-end="url(#arrBfs)"/>`;
+  });
+  for (let i = 1; i <= 5; i++) {
+    const [cx, cy] = HW11_BFS_POS[i];
+    let fill = "#161B22", stroke = "#525B69";
+    if (st.cur === i) { fill = "rgba(46,229,139,0.26)"; stroke = "#2EE58B"; }
+    else if (st.vis[i - 1] === timer) { fill = "rgba(88,196,255,0.22)"; stroke = "#58C4FF"; }
+    sHtml += `<g transform="translate(${cx},${cy})"><circle r="32" fill="#0F1218"/><circle r="32" fill="${fill}" stroke="${stroke}" stroke-width="4"/><text y="8" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="24" font-weight="700">${i}</text></g>`;
+  }
+  document.getElementById("hw11-bfs-svg").innerHTML = sHtml;
+  document.getElementById("hw11-timer-lbl").textContent = `CURRENT TIMER = ${timer}`;
+  document.getElementById("hw11-bfs-title").innerHTML = `${title}` + (st.found === true ? ` → <span style="color:var(--mint)">True</span>` : st.found === false ? ` → <span style="color:var(--red)">False</span>` : "");
+  document.getElementById("hw11-bfs-desc").textContent = st.desc;
+  document.getElementById("hw11-queue-strip").innerHTML = st.q.length ? st.q.map(v => `<div class="cell hi-mint"><div class="cell-v">${v}</div></div>`).join("") : `<span style="font-family:var(--font-mono);color:var(--dim);font-size:17px;">[ empty ]</span>`;
+  document.getElementById("hw11-vis-strip").innerHTML = st.vis.map((v, i) => `<div class="cell ${v === timer ? "hi-cyan" : ""}" style="min-width:64px;"><div class="cell-k">[${i+1}]</div><div class="cell-v">${v}</div></div>`).join("");
+}
+
+/* =========================================================
+   COL 6 : HW.12 - pB STANDARD STRING-NODE DFS ANIMATION
+   ========================================================= */
+const COMP_COL = ["#2EE58B", "#58C4FF"];
+const HW12_PRESETS = [
+  {
+    nodes: [
+      { id:0, s:'"a"', chars:"has: a", x:200, y:140 },
+      { id:1, s:'"b"', chars:"has: b", x:200, y:340 },
+      { id:2, s:'"ab"', chars:"has: a,b", x:460, y:240 },
+      { id:3, s:'"d"', chars:"has: d", x:680, y:240 }
+    ],
+    edges: [[0,2,"'a'"],[2,1,"'b'"]],
+    steps: [
+      { cur:0, vis:[1,0,0,0], comp:{0:0}, ans:1, title:'外層 i = 0：起跑 dfs(0) 拜訪 "a"', desc:'vis[0] = true，新群組 ans = 1。檢查誰與 "a" 共用字母。' },
+      { cur:2, vis:[1,0,1,0], comp:{0:0,2:0}, ans:1, title:'same(0, 2) 成立：走進 "ab"', desc:'字串 0 與 2 共用字母 a，遞迴進入 dfs(2) 並標記 vis[2] = true。' },
+      { cur:1, vis:[1,1,1,0], comp:{0:0,2:0,1:0}, ans:1, title:'same(2, 1) 成立：走進 "b"', desc:'字串 2 與 1 共用字母 b，遞迴進入 dfs(1) 並標記 vis[1] = true，接著退回。' },
+      { cur:3, vis:[1,1,1,1], comp:{0:0,2:0,1:0,3:1}, ans:2, title:'外層 i = 3：起跑 dfs(3) 拜訪 "d"', desc:'i = 1, 2 都已拜訪跳過；i = 3 沒走過且沒有共用字母的鄰居，ans = 2 結束。' }
+    ]
+  },
+  {
+    nodes: [
+      { id:0, s:'"ac"', chars:"has: a,c", x:180, y:135 },
+      { id:1, s:'"bd"', chars:"has: b,d", x:180, y:345 },
+      { id:2, s:'"cd"', chars:"has: c,d", x:440, y:240 },
+      { id:3, s:'"ef"', chars:"has: e,f", x:680, y:240 }
+    ],
+    edges: [[0,2,"'c'"],[2,1,"'d'"]],
+    steps: [
+      { cur:0, vis:[1,0,0,0], comp:{0:0}, ans:1, title:'外層 i = 0：起跑 dfs(0) 拜訪 "ac"', desc:'ans = 1，檢查與 "ac" 有共同字元的字串。' },
+      { cur:2, vis:[1,0,1,0], comp:{0:0,2:0}, ans:1, title:'same(0, 2) 成立：走進 "cd"', desc:'透過共用字元 c 連向 "cd"。' },
+      { cur:1, vis:[1,1,1,0], comp:{0:0,2:0,1:0}, ans:1, title:'same(2, 1) 成立：走進 "bd"', desc:'"cd" 再透過 d 連進 "bd"，三個字串串成同一組。' },
+      { cur:3, vis:[1,1,1,1], comp:{0:0,2:0,1:0,3:1}, ans:2, title:'外層 i = 3：起跑 dfs(3) 拜訪 "ef"', desc:'只剩 "ef" 未拜訪，獨立成為第 2 組，輸出 2。' }
+    ]
+  }
+];
+let hw12PIdx = 0, hw12SIdx = -1, hw12Timer = null;
+
+function hw12SelectPreset(p, btn) { hw12PIdx = p; btn.parentElement.querySelectorAll(".btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); btn.blur(); hw12Reset(); }
+function hw12Reset() {
+  if (hw12Timer) { clearInterval(hw12Timer); hw12Timer = null; document.getElementById("hw12-play-btn").textContent = "自動播放"; }
+  hw12SIdx = -1;
+  hw12Render({ cur:-1, vis:[0,0,0,0], comp:{}, ans:0, title:"準備開始 DFS", desc:"每個方框代表一個輸入字串節點，點擊「下一步」啟動標準 DFS。" });
+}
+function hw12Step() {
+  const steps = HW12_PRESETS[hw12PIdx].steps;
+  if (hw12SIdx + 1 < steps.length) { hw12SIdx++; hw12Render(steps[hw12SIdx]); }
+  else if (hw12Timer) { clearInterval(hw12Timer); hw12Timer = null; document.getElementById("hw12-play-btn").textContent = "自動播放"; }
+}
+function hw12TogglePlay() {
+  const btn = document.getElementById("hw12-play-btn"); btn.blur();
+  if (hw12Timer) { clearInterval(hw12Timer); hw12Timer = null; btn.textContent = "自動播放"; }
+  else { if (hw12SIdx >= HW12_PRESETS[hw12PIdx].steps.length - 1) hw12Reset(); btn.textContent = "暫停"; hw12Step(); hw12Timer = setInterval(hw12Step, 1250); }
+}
+function hw12Render(st) {
+  const pre = HW12_PRESETS[hw12PIdx];
+  let html = "";
+  pre.edges.forEach(([u, v, lbl]) => {
+    const a = pre.nodes[u], b = pre.nodes[v];
+    const lit = st.comp[u] !== undefined && st.comp[v] !== undefined;
+    const col = lit ? COMP_COL[st.comp[u]] : "#262D38";
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${col}" stroke-width="${lit ? 5 : 3}" stroke-dasharray="${lit ? "" : "6 6"}"/>`;
+    html += `<rect x="${mx-20}" y="${my-14}" width="40" height="28" rx="4" fill="#0F1218" stroke="${col}" stroke-width="1.5"/>`;
+    html += `<text x="${mx}" y="${my+6}" text-anchor="middle" fill="${lit ? col : "#8E98A8"}" font-family="JetBrains Mono" font-size="16" font-weight="700">${lbl}</text>`;
+  });
+  pre.nodes.forEach(n => {
+    const cid = st.comp[n.id];
+    const stroke = st.cur === n.id ? "#F3F5F7" : cid !== undefined ? COMP_COL[cid] : "#374151";
+    const fill = cid !== undefined ? (cid === 0 ? "rgba(46,229,139,0.22)" : "rgba(88,196,255,0.22)") : "#161B22";
+    html += `<g transform="translate(${n.x},${n.y})">
+      <rect x="-64" y="-40" width="128" height="80" rx="8" fill="#0F1218"/>
+      <rect x="-64" y="-40" width="128" height="80" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${st.cur === n.id ? 4 : 3}"/>
+      <text y="-6" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="24" font-weight="700">${n.s}</text>
+      <text y="22" text-anchor="middle" fill="#8E98A8" font-family="JetBrains Mono" font-size="15">${n.chars}</text>
+    </g>`;
+  });
+  document.getElementById("hw12-svg").innerHTML = html;
+  document.getElementById("hw12-step-title").textContent = st.title;
+  document.getElementById("hw12-step-desc").textContent = st.desc;
+  document.getElementById("hw12-ans").textContent = st.ans;
+  document.getElementById("hw12-vis-strip").innerHTML = pre.nodes.map(n => {
+    const cid = st.comp[n.id];
+    const cls = cid === 0 ? "hi-mint" : cid === 1 ? "hi-cyan" : "";
+    return `<div class="cell ${cls}" style="flex:1;"><div class="cell-k">${n.s}</div><div class="cell-v">${st.vis[n.id]}</div></div>`;
+  }).join("");
+}
+
+/* =========================================================
+   BOOT
+   ========================================================= */
+let deck;
+document.addEventListener("DOMContentLoaded", () => {
+  renderAllCode();
+  deck = new Deck2D();
+  paSetT(7);
+  paBug2Reset();
+  pbSetX(1);
+  pcReset();
+  mapLabOp("insert", -1);
+  pdReset();
+  hw11ResetStore();
+  hw11BfsReset();
+  hw12Reset();
+});
+</script>
+</body>
+</html>
