@@ -76,12 +76,12 @@ button, input { font: inherit; color: inherit; }
   background: var(--out2); border: 1.5px solid rgba(46, 229, 139, 0.55); color: var(--out);
 }
 .slide h2 {
-  font-size: 54px; font-weight: 900; line-height: 1.18;
+  font-size: 52px; font-weight: 900; line-height: 1.18;
   letter-spacing: -0.02em; margin-bottom: 14px; flex-shrink: 0;
 }
 .rule {
   width: 80px; height: 5px; background: var(--out); border-radius: 3px;
-  margin-bottom: 30px; flex-shrink: 0;
+  margin-bottom: 28px; flex-shrink: 0;
 }
 
 /* Fragments */
@@ -93,23 +93,23 @@ button, input { font: inherit; color: inherit; }
 
 /* Layout helpers */
 .body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
-.row { display: flex; gap: 44px; flex: 1; min-height: 0; align-items: center; }
-.col { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 24px; }
-.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; flex: 1; min-height: 0; }
-.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; flex: 1; min-height: 0; }
-.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.row { display: flex; gap: 40px; flex: 1; min-height: 0; align-items: center; }
+.col { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; flex: 1; min-height: 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; flex: 1; min-height: 0; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
 
 /* Big projector-grade bullets */
-.pts { list-style: none; display: flex; flex-direction: column; gap: 26px; }
+.pts { list-style: none; display: flex; flex-direction: column; gap: 24px; }
 .pts li {
   position: relative; padding-left: 38px;
-  font-size: 36px; font-weight: 700; line-height: 1.38; color: var(--ink);
+  font-size: 35px; font-weight: 700; line-height: 1.38; color: var(--ink);
 }
 .pts li::before {
   content: "▸"; position: absolute; left: 0; top: 0;
   color: var(--out); font-weight: 900;
 }
-.pts.md li { font-size: 32px; }
+.pts.md li { font-size: 31px; }
 
 /* Semantic accents */
 .cin { color: var(--in); font-weight: 800; }
@@ -129,26 +129,26 @@ code {
 /* Clean airy cards */
 .card {
   background: var(--card); border: 2px solid var(--line); border-radius: 14px;
-  padding: 28px 30px; display: flex; flex-direction: column;
+  padding: 26px 28px; display: flex; flex-direction: column;
   justify-content: center; gap: 14px; min-height: 0;
 }
 .card-tag {
   font-family: var(--mono); font-size: 20px; font-weight: 800;
   letter-spacing: 0.06em; color: var(--out);
 }
-.card-h { font-size: 36px; font-weight: 900; line-height: 1.22; }
-.card-p { font-size: 28px; font-weight: 600; line-height: 1.38; color: var(--mut); }
+.card-h { font-size: 35px; font-weight: 900; line-height: 1.22; }
+.card-p { font-size: 27px; font-weight: 600; line-height: 1.38; color: var(--mut); }
 
 .canvas {
   background: var(--card); border: 2px solid var(--line); border-radius: 14px;
-  padding: 22px 26px; display: flex; flex-direction: column;
+  padding: 20px 24px; display: flex; flex-direction: column;
   justify-content: center; align-items: center; min-height: 0;
 }
 
 .eq {
   background: var(--card); border: 2px solid var(--line2); border-left: 6px solid var(--out);
-  border-radius: 10px; padding: 20px 28px;
-  font-family: var(--mono); font-size: 34px; font-weight: 800; line-height: 1.35;
+  border-radius: 10px; padding: 18px 26px;
+  font-family: var(--mono); font-size: 32px; font-weight: 800; line-height: 1.35;
 }
 .eq.ker { border-left-color: var(--ker); }
 .eq.in { border-left-color: var(--in); }
@@ -156,17 +156,17 @@ code {
 .eq.up { border-left-color: var(--up); }
 
 .punch {
-  margin-top: 28px;
-  padding: 22px 30px; border-radius: 12px;
+  margin-top: 26px;
+  padding: 20px 28px; border-radius: 12px;
   background: var(--card); border-left: 6px solid var(--out);
-  font-size: 34px; font-weight: 800; line-height: 1.35; color: var(--ink);
+  font-size: 33px; font-weight: 800; line-height: 1.35; color: var(--ink);
 }
 .punch.bad { border-left-color: var(--bad); }
 .punch.ker { border-left-color: var(--ker); }
 .punch.in { border-left-color: var(--in); }
 
 .big-num {
-  font-family: var(--mono); font-size: 74px; font-weight: 900;
+  font-family: var(--mono); font-size: 72px; font-weight: 900;
   line-height: 1.05; font-variant-numeric: tabular-nums;
 }
 
@@ -179,15 +179,13 @@ code {
 }
 .cover .sub { font-size: 36px; font-weight: 700; color: var(--mut); line-height: 1.4; }
 .cover-bar { width: 100px; height: 6px; background: var(--out); border-radius: 3px; margin: 34px 0; }
-.cover-meta { display: flex; gap: 14px; flex-wrap: wrap; }
+.cover-meta { display: flex; gap: 12px; flex-wrap: wrap; }
 .pill {
-  padding: 10px 20px; border-radius: 9px;
+  padding: 10px 18px; border-radius: 9px;
   background: var(--card); border: 1.5px solid var(--line2); color: var(--ink);
   font-family: var(--mono); font-size: 20px; font-weight: 700;
 }
-.cover-art {
-  flex: 0 0 530px; display: flex; flex-direction: column; align-items: center;
-}
+.cover-art { flex: 0 0 530px; display: flex; flex-direction: column; align-items: center; }
 .tom-frame {
   width: 530px; border-radius: 22px; overflow: hidden;
   border: 2.5px solid rgba(46, 229, 139, 0.45);
@@ -195,17 +193,6 @@ code {
   background: #141922;
 }
 .tom-frame img { display: block; width: 100%; height: auto; }
-
-/* Tables */
-table.tbl { width: 100%; border-collapse: collapse; font-size: 32px; }
-table.tbl th {
-  text-align: left; font-family: var(--mono); font-size: 22px; font-weight: 800;
-  color: var(--out); padding: 14px 20px 14px 0; border-bottom: 2.5px solid var(--line2);
-}
-table.tbl td {
-  padding: 20px 20px 20px 0; border-bottom: 1.5px solid var(--line);
-  line-height: 1.3; font-weight: 700;
-}
 
 /* Interactive controls (ONLY on the 4 interactive slides) */
 .ctrl { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; flex-shrink: 0; }
@@ -260,29 +247,29 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
 #overview {
   position: absolute; inset: 0; z-index: 40;
   background: rgba(8, 10, 14, 0.97);
-  padding: 34px 60px; display: flex; flex-direction: column;
+  padding: 28px 56px; display: flex; flex-direction: column;
 }
 #overview[hidden] { display: none; }
 .ov-head {
   display: flex; justify-content: space-between; align-items: center;
-  padding-bottom: 14px; margin-bottom: 20px; border-bottom: 1.5px solid var(--line);
+  padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1.5px solid var(--line);
 }
 .ov-grid {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px 24px; align-items: start;
+  gap: 18px 22px; align-items: start;
 }
 .ov-col strong {
   display: block; font-family: var(--mono); font-size: 17px; color: var(--out);
-  padding-bottom: 8px; margin-bottom: 10px; border-bottom: 2px solid var(--out);
+  padding-bottom: 6px; margin-bottom: 8px; border-bottom: 2px solid var(--out);
 }
 .ov-item {
-  display: flex; align-items: baseline; gap: 10px; width: 100%; min-width: 0;
+  display: flex; align-items: baseline; gap: 9px; width: 100%; min-width: 0;
   text-align: left; background: var(--card); border: 1.5px solid var(--line); border-radius: 7px;
-  padding: 9px 12px; margin-bottom: 8px; cursor: pointer; font-size: 17px; font-weight: 700;
+  padding: 7px 11px; margin-bottom: 6px; cursor: pointer; font-size: 16px; font-weight: 700;
 }
 .ov-item:hover { border-color: var(--ink); background: var(--card2); }
 .ov-item.cur { border-color: var(--out); background: var(--out2); }
-.ov-item span:first-child { font-family: var(--mono); font-size: 15px; color: var(--out); flex-shrink: 0; }
+.ov-item span:first-child { font-family: var(--mono); font-size: 14px; color: var(--out); flex-shrink: 0; }
 .ov-item span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -304,17 +291,17 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
 
 <!-- ==================== SLIDE 1 : 封面 ==================== -->
 <section class="slide cover show" data-act="0" data-title="封面：Convolutional Networks"
-  data-note="<b>操作提示：</b>→ / Space 往下一步，← 回上一步，N 開關講者備註，O 開關總覽，F 全螢幕。這份簡報對應 Understanding Deep Learning 第 10 章，全程不需微積分。">
+  data-note="<b>操作提示：</b>→ / Space 下一步，← 上一步，N 講者備註，O 總覽，F 全螢幕。今天專注在 CNN 的底層運作原理，從名詞定義一路帶到三大視覺任務。">
   <div class="cover-left">
     <div class="kicker">UDL · CHAPTER 10</div>
     <h1>Convolutional<br>Networks</h1>
     <p class="sub">聽說這裡要有一個副標題</p>
     <div class="cover-bar"></div>
     <div class="cover-meta">
-      <span class="pill" style="border-color:var(--out);color:var(--out);">01 動機</span>
-      <span class="pill">02 1D 本質</span>
+      <span class="pill" style="border-color:var(--out);color:var(--out);">01 名詞與動機</span>
+      <span class="pill">02 1D 核心原理</span>
       <span class="pill">03 2D 積木</span>
-      <span class="pill">04 視覺應用</span>
+      <span class="pill">04 三大任務</span>
     </div>
   </div>
   <div class="cover-art">
@@ -324,40 +311,70 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
   </div>
 </section>
 
-<!-- ==================== SLIDE 2 : Ch. 2-9 一頁銜接 ==================== -->
-<section class="slide" data-act="0" data-title="前情提要：Ch. 2–9"
-  data-note="<b>口頭帶過 Ch. 2–9：</b>前面九章學的神經網路可以濃縮成這四步：輸入乘權重加偏置過 ReLU、輸出過 Softmax 變機率、用 SGD 一小批一小批微調、靠 L2 / Dropout / Augmentation 防止過擬合。但致命點是：前九章全都是 Fully Connected，丟進圖片直接出大事。">
-  <div class="kicker">01 // 前情提要</div>
-  <h2>前 9 章的標準管線</h2>
+<!-- ==================== SLIDE 2 : 基本名詞定義 一 ==================== -->
+<section class="slide" data-act="0" data-title="基本名詞一：神經網路怎麼算"
+  data-note="<b>先把詞對齊，台下才不會霧煞煞：</b>神經網路每一層其實都在做同一件事——輸入數字 x 乘上權重 w、加上偏置 b，再丟進 ReLU 把負數歸零。算出來的單一一個數字，就叫一個 Neuron 神經元。">
+  <div class="kicker">01 // 名詞先對齊</div>
+  <h2>神經網路的 4 個基本名詞</h2>
   <div class="rule"></div>
   <div class="body">
-    <div class="grid-4">
-      <div class="card" style="align-items:center;text-align:center;min-height:220px;">
-        <div class="card-tag cker">CH. 3–4</div>
-        <div class="card-h">乘加 ＋ ReLU</div>
-      </div>
-      <div class="card fragment" style="align-items:center;text-align:center;min-height:220px;">
-        <div class="card-tag cup">CH. 5</div>
-        <div class="card-h">Softmax 機率</div>
-      </div>
-      <div class="card fragment" style="align-items:center;text-align:center;min-height:220px;">
-        <div class="card-tag cin">CH. 6–7</div>
-        <div class="card-h">SGD 微調</div>
-      </div>
-      <div class="card fragment" style="align-items:center;text-align:center;min-height:220px;">
-        <div class="card-tag cout">CH. 8–9</div>
-        <div class="card-h">防過擬合</div>
-      </div>
+    <div class="eq ker" style="font-size:42px;text-align:center;margin-bottom:28px;">
+      <span class="cout">h</span> ＝ <span class="cup">ReLU</span>( <span class="cker">w</span> · <span class="cin">x</span> ＋ <span class="cker">b</span> )
     </div>
-    <div class="punch bad fragment">
-      全都只用 <b>Fully Connected</b> → 丟圖片會出大事
+    <div class="grid-4">
+      <div class="card" style="text-align:center;">
+        <div class="card-h cin">輸入 x</div>
+        <div class="card-p">一串像素數字</div>
+      </div>
+      <div class="card fragment" style="text-align:center;">
+        <div class="card-h cker">權重 w ＋ 偏置 b</div>
+        <div class="card-p">網路要學的參數</div>
+      </div>
+      <div class="card fragment" style="text-align:center;">
+        <div class="card-h cup">ReLU</div>
+        <div class="card-p">負數變 0、正數留</div>
+      </div>
+      <div class="card fragment" style="text-align:center;">
+        <div class="card-h cout">Neuron h</div>
+        <div class="card-p">算出來的單一格子</div>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ==================== SLIDE 3 : 難題一 參數爆炸 ==================== -->
-<section class="slide" data-act="0" data-title="難題一：參數直接爆炸"
-  data-note="<b>原書開篇數據：</b>一張 224×224 RGB 小圖拉平就是 150,528 維。Fully Connected 第一層如果維持同樣寬度，權重數就是 150,528² ≈ 226.6 億，單精度浮點光存這一層權重就要 90.6 GB 記憶體！">
+<!-- ==================== SLIDE 3 : 基本名詞定義 二 ==================== -->
+<section class="slide" data-act="0" data-title="基本名詞二：怎麼猜與怎麼學"
+  data-note="<b>補齊訓練名詞：</b>最後一層分數丟進 Softmax 轉成總和 100% 的機率；猜錯的懲罰叫 Loss；訓練就是不斷重複 SGD——算扣分方向、把 w 和 b 往錯更少的方向推一點。而前 9 章只教過一種連線方式：Fully Connected 全連接。">
+  <div class="kicker">01 // 名詞先對齊</div>
+  <h2>怎麼猜答案？怎麼學習？</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="grid-3">
+      <div class="card" style="align-items:center;text-align:center;">
+        <div class="card-tag cup">輸出轉機率</div>
+        <div class="card-h cup">Softmax</div>
+        <div class="card-p">分數 → 總和 100%</div>
+      </div>
+      <div class="card fragment" style="align-items:center;text-align:center;">
+        <div class="card-tag cbad">衡量猜多歪</div>
+        <div class="card-h cbad">Loss 扣分</div>
+        <div class="card-p">越不準，扣越重</div>
+      </div>
+      <div class="card fragment" style="align-items:center;text-align:center;">
+        <div class="card-tag cin">更新參數</div>
+        <div class="card-h cin">SGD 微調</div>
+        <div class="card-p">朝扣分少的方向調 w, b</div>
+      </div>
+    </div>
+    <div class="punch bad fragment">
+      但前 9 章全是 <b>Fully Connected 全連接</b> → 每格連全圖，丟圖片直接爆炸
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 4 : 難題一 參數爆炸 ==================== -->
+<section class="slide" data-act="0" data-title="難題一：圖片丟進 FC 參數爆炸"
+  data-note="<b>原書開篇數據：</b>224×224 RGB 小圖拉平就是 150,528 維；Fully Connected 維持同寬度，光第一層權重就是 150,528² ≈ 226.6 億，單精度浮點要吃掉 90.6 GB 記憶體！">
   <div class="kicker">01 // 為什麼需要 CNN</div>
   <h2>難題一：圖片丟進 FC，參數爆炸</h2>
   <div class="rule"></div>
@@ -382,9 +399,9 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
   </div>
 </section>
 
-<!-- ==================== SLIDE 4 : 難題二與三 ==================== -->
-<section class="slide" data-act="0" data-title="難題二與三：不懂空間與平移"
-  data-note="<b>口頭講解：</b>就算硬體塞得下，FC 還有兩個致命傷：把所有像素固定打亂，FC 完全沒感覺，因為它不懂相鄰像素高度相關；一棵樹只要平移 5 像素，所有輸入槽位都換了，FC 得從頭重學。CNN 用「只看局部 ＋ 全圖共享權重」一次解決這三個難題。">
+<!-- ==================== SLIDE 5 : 難題二與三 ==================== -->
+<section class="slide" data-act="0" data-title="難題二與三：不懂鄰居與平移"
+  data-note="<b>口頭講解：</b>FC 把所有像素一視同仁，固定打亂像素順序它根本沒感覺；而且物件只要移位，所有輸入槽位都換了得全部重學。CNN 靠「只看局部 ＋ 全圖共享權重」一次解決三個難題。">
   <div class="kicker">01 // 為什麼需要 CNN</div>
   <h2>難題二與三：不懂鄰居、不懂平移</h2>
   <div class="rule"></div>
@@ -392,28 +409,28 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
     <div class="grid-2">
       <div class="card" style="align-items:center;">
         <div class="card-h cin">像素打亂，FC 沒感覺</div>
-        <svg viewBox="0 0 560 220" width="560" height="220" style="width:100%;height:auto;" role="img" aria-label="正常圖片與打亂像素對 FC 相同">
-          <rect x="20" y="18" width="160" height="144" rx="10" fill="#11161F" stroke="#58C4FF" stroke-width="3"/>
-          <polygon points="48,144 100,40 152,144" fill="#2EE58B"/>
-          <text x="100" y="200" text-anchor="middle" fill="#9BA7B9" font-family="Noto Sans TC" font-size="24" font-weight="700">原圖</text>
-          <text x="280" y="106" text-anchor="middle" fill="#F87171" font-family="JetBrains Mono" font-size="44" font-weight="900">≡</text>
-          <rect x="380" y="18" width="160" height="144" rx="10" fill="#11161F" stroke="#F87171" stroke-width="3"/>
-          <rect x="400" y="34" width="28" height="28" fill="#2EE58B"/><rect x="466" y="48" width="28" height="28" fill="#2EE58B" opacity="0.55"/>
-          <rect x="418" y="108" width="28" height="28" fill="#2EE58B"/><rect x="488" y="110" width="28" height="28" fill="#58C4FF" opacity="0.7"/>
-          <rect x="450" y="76" width="28" height="28" fill="#2EE58B" opacity="0.8"/>
-          <text x="460" y="200" text-anchor="middle" fill="#F87171" font-family="Noto Sans TC" font-size="24" font-weight="700">打亂</text>
+        <svg viewBox="0 0 560 215" width="560" height="215" style="width:100%;height:auto;" role="img" aria-label="正常圖片與打亂像素對 FC 相同">
+          <rect x="20" y="16" width="160" height="142" rx="10" fill="#11161F" stroke="#58C4FF" stroke-width="3"/>
+          <polygon points="48,142 100,38 152,142" fill="#2EE58B"/>
+          <text x="100" y="196" text-anchor="middle" fill="#9BA7B9" font-family="Noto Sans TC" font-size="24" font-weight="700">原圖</text>
+          <text x="280" y="102" text-anchor="middle" fill="#F87171" font-family="JetBrains Mono" font-size="44" font-weight="900">≡</text>
+          <rect x="380" y="16" width="160" height="142" rx="10" fill="#11161F" stroke="#F87171" stroke-width="3"/>
+          <rect x="400" y="32" width="28" height="28" fill="#2EE58B"/><rect x="466" y="46" width="28" height="28" fill="#2EE58B" opacity="0.55"/>
+          <rect x="418" y="106" width="28" height="28" fill="#2EE58B"/><rect x="488" y="108" width="28" height="28" fill="#58C4FF" opacity="0.7"/>
+          <rect x="450" y="74" width="28" height="28" fill="#2EE58B" opacity="0.8"/>
+          <text x="460" y="196" text-anchor="middle" fill="#F87171" font-family="Noto Sans TC" font-size="24" font-weight="700">打亂</text>
         </svg>
       </div>
       <div class="card fragment" style="align-items:center;">
         <div class="card-h cker">樹移 5 格，全部重學</div>
-        <svg viewBox="0 0 560 220" width="560" height="220" style="width:100%;height:auto;" role="img" aria-label="樹木平移後輸入編號全變">
-          <rect x="20" y="18" width="180" height="144" rx="10" fill="#11161F" stroke="#58C4FF" stroke-width="3"/>
-          <polygon points="110,36 68,118 152,118" fill="#2EE58B"/><rect x="102" y="118" width="16" height="30" fill="#F6C158"/>
-          <text x="110" y="200" text-anchor="middle" fill="#9BA7B9" font-family="Noto Sans TC" font-size="24" font-weight="700">中間</text>
-          <text x="280" y="106" text-anchor="middle" fill="#F6C158" font-family="JetBrains Mono" font-size="44" font-weight="900">→</text>
-          <rect x="360" y="18" width="180" height="144" rx="10" fill="#11161F" stroke="#F6C158" stroke-width="3"/>
-          <polygon points="410,36 368,118 452,118" fill="#2EE58B"/><rect x="402" y="118" width="16" height="30" fill="#F6C158"/>
-          <text x="450" y="200" text-anchor="middle" fill="#F6C158" font-family="Noto Sans TC" font-size="24" font-weight="700">左移 5 格</text>
+        <svg viewBox="0 0 560 215" width="560" height="215" style="width:100%;height:auto;" role="img" aria-label="樹木平移後輸入編號全變">
+          <rect x="20" y="16" width="180" height="142" rx="10" fill="#11161F" stroke="#58C4FF" stroke-width="3"/>
+          <polygon points="110,34 68,116 152,116" fill="#2EE58B"/><rect x="102" y="116" width="16" height="30" fill="#F6C158"/>
+          <text x="110" y="196" text-anchor="middle" fill="#9BA7B9" font-family="Noto Sans TC" font-size="24" font-weight="700">中間</text>
+          <text x="280" y="102" text-anchor="middle" fill="#F6C158" font-family="JetBrains Mono" font-size="44" font-weight="900">→</text>
+          <rect x="360" y="16" width="180" height="142" rx="10" fill="#11161F" stroke="#F6C158" stroke-width="3"/>
+          <polygon points="410,34 368,116 452,116" fill="#2EE58B"/><rect x="402" y="116" width="16" height="30" fill="#F6C158"/>
+          <text x="450" y="196" text-anchor="middle" fill="#F6C158" font-family="Noto Sans TC" font-size="24" font-weight="700">左移 5 格</text>
         </svg>
       </div>
     </div>
@@ -423,9 +440,9 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
   </div>
 </section>
 
-<!-- ==================== SLIDE 5 : 10.1 INVARIANCE VS EQUIVARIANCE [互動 #1] ==================== -->
+<!-- ==================== SLIDE 6 : 10.1 INVARIANCE VS EQUIVARIANCE [互動 #1] ==================== -->
 <section class="slide" data-act="0" data-title="10.1 Invariance vs Equivariance"
-  data-note="<b>原書 10.1 · Eq. 10.1–10.2, Fig. 10.1：</b>拖動滑桿現場演示：影像分類要 Invariance 即山移動但標籤不動，語義分割要 Equivariance 即車移動則遮罩等距移動。Convolution 天生 Equivariance，Pooling 幫忙拿 Invariance。">
+  data-note="<b>原書 10.1 · Eq. 10.1–10.2, Fig. 10.1：</b>拖動滑桿演示兩種需求：影像分類要 Invariance 即輸入平移但答案不變，語義分割要 Equivariance 即輸入平移、輸出遮罩跟著精準平移。">
   <div class="kicker">01 // SECTION 10.1 <span class="badge">互動 1/4</span></div>
   <h2>平移時，輸出該「不動」還是「跟著動」？</h2>
   <div class="rule"></div>
@@ -452,14 +469,14 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
   </div>
 </section>
 
-<!-- ==================== SLIDE 6 : 10.2.1 1D CONVOLUTION ==================== -->
+<!-- ==================== SLIDE 7 : 10.2.1 1D CONVOLUTION ==================== -->
 <section class="slide" data-act="1" data-title="10.2.1 1D Convolution 規則"
-  data-note="<b>原書 10.2.1 · Eq. 10.3, Footnote 1：</b>從最直覺的 1D 數列講起。每個輸出只看左右 3 格做乘加，共用同一組權重 w = [w₁, w₂, w₃] 即 Kernel。口頭補充 Footnote 1：嚴格數學這叫 Cross-Correlation，但深度學習通稱 Convolution。">
+  data-note="<b>原書 10.2.1 · Eq. 10.3, Footnote 1：</b>先從 1D 數列講起，規則最乾淨。每格輸出只拿左右 3 格做加權相加，這組全條共用的小權重就是 Kernel。嚴格數學上沒翻轉叫 Cross-Correlation，但 ML 界都叫 Convolution。">
   <div class="kicker">02 // SECTION 10.2.1</div>
   <h2>1D Convolution：一小組權重滑過去</h2>
   <div class="rule"></div>
   <div class="body">
-    <div class="eq ker" style="font-size:44px;text-align:center;margin-bottom:32px;">
+    <div class="eq ker" style="font-size:44px;text-align:center;margin-bottom:30px;">
       z<sub>i</sub> ＝ <span class="cout">w<sub>1</sub></span>·x<sub>i−1</sub> ＋ <span class="cin">w<sub>2</sub></span>·x<sub>i</sub> ＋ <span class="cker">w<sub>3</sub></span>·x<sub>i+1</sub>
     </div>
     <div class="row">
@@ -503,9 +520,9 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
   </div>
 </section>
 
-<!-- ==================== SLIDE 7 : 1D 卷積步進 [互動 #2] ==================== -->
+<!-- ==================== SLIDE 8 : 1D 卷積步進 [互動 #2] ==================== -->
 <section class="slide" data-act="1" data-title="互動演示：1D 卷積滑動"
-  data-note="<b>操作建議：</b>按 2~3 次「下一步」看找變化濾波器抓出數值跳升，再點「Valid 不補零」直接帶出下一頁 Padding。">
+  data-note="<b>操作建議：</b>按 2~3 次「下一步」看找變化濾波器如何一格格算出輸出，最後點「Valid」立刻帶出下一頁邊界問題。">
   <div class="kicker">02 // 1D CONVOLUTION <span class="badge">互動 2/4</span></div>
   <h2>親眼滑一次：逐格算出輸出</h2>
   <div class="rule"></div>
@@ -527,9 +544,9 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
   </div>
 </section>
 
-<!-- ==================== SLIDE 8 : 10.2.2 PADDING ==================== -->
+<!-- ==================== SLIDE 9 : 10.2.2 PADDING ==================== -->
 <section class="slide" data-act="1" data-title="10.2.2 邊界：Zero-Padding vs Valid"
-  data-note="<b>原書 10.2.2 · Fig. 10.2c–d：</b>口頭補充：Zero-Padding 最常用，因為每層輸出長度不變方便疊深；也可改用鏡像或循環補齊。Valid 不塞假資料，但長度會逐層縮小。">
+  data-note="<b>原書 10.2.2 · Fig. 10.2c–d：</b>Zero-Padding 最常用，因為每層長度不變方便設計；也可改用鏡像或循環補齊。Valid 不引入假資料但每層會縮水。">
   <div class="kicker">02 // SECTION 10.2.2</div>
   <h2>超出邊界怎麼辦？兩種處理</h2>
   <div class="rule"></div>
@@ -576,9 +593,9 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
   </div>
 </section>
 
-<!-- ==================== SLIDE 9 : 10.2.3 THREE HYPERPARAMETERS ==================== -->
+<!-- ==================== SLIDE 10 : 10.2.3 THREE HYPERPARAMETERS ==================== -->
 <section class="slide" data-act="1" data-title="10.2.3 Stride、Kernel、Dilation"
-  data-note="<b>原書 10.2.3 · Fig. 10.3：</b>口頭帶過三個開關：Stride=2 隔格跳、直接縮小一半；Kernel Size 加大看更寬但權重變多；Dilation 中間插 0，只花 3 顆權重就看滿 5 格視野。">
+  data-note="<b>原書 10.2.3 · Fig. 10.3：</b>三個控制掃描的超參數：Stride=2 跳格縮小尺寸、Kernel Size 加寬視窗、Dilation 中間插 0 省權重看更遠。">
   <div class="kicker">02 // SECTION 10.2.3</div>
   <h2>三個掃描開關：Stride、Kernel、Dilation</h2>
   <div class="rule"></div>
@@ -637,9 +654,9 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
   </div>
 </section>
 
-<!-- ==================== SLIDE 10 : 10.2.4 CONVOLUTION IS SPARSE FC ==================== -->
+<!-- ==================== SLIDE 11 : 10.2.4 CONVOLUTION IS SPARSE FC ==================== -->
 <section class="slide" data-act="1" data-title="10.2.4 卷積只是 FC 的特例"
-  data-note="<b>原書 10.2.4 · Fig. 10.4：</b>整章最關鍵的數學橋樑！把 6→6 的 Fully Connected 展開，原本 42 個獨立參數；Convolution 其實就是把遠處填 0、對角線共用同一組 w₁ w₂ w₃ 和同一個 b，只剩 4 參數。Stride 2 甚至只是砍掉偶數列！因為仍是線性乘法，SGD 與 Backprop 全照舊。">
+  data-note="<b>原書 10.2.4 · Fig. 10.4：</b>6→6 全連接原本要 42 參數；卷積其實只是把遠處強迫填 0、對角線共用同一組 w₁ w₂ w₃ 與 b，只剩 4 參數。Stride 2 只是砍掉偶數列。既然仍是矩陣乘法，SGD 與 Backprop 照舊直接用！">
   <div class="kicker">02 // SECTION 10.2.4</div>
   <h2>驚人真相：卷積只是 FC 的特例</h2>
   <div class="rule"></div>
@@ -666,7 +683,7 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
         <div class="card-h cout">Conv S=1 · 4 參數</div>
         <svg viewBox="0 0 320 260" width="320" height="260" style="width:100%;height:auto;" role="img" aria-label="卷積對應稀疏對角共享矩陣">
           <rect x="20" y="10" width="236" height="236" rx="10" fill="#11161F" stroke="#2EE58B" stroke-width="3"/>
-          <g font-family="JetBrains Mono" font-size="20" text-anchor="middle" font-weight="800">
+          <g font-family="JetBrains Mono" text-anchor="middle" font-weight="800">
             <rect x="34" y="24" width="28" height="28" rx="5" fill="#58C4FF"/><rect x="70" y="24" width="28" height="28" rx="5" fill="#F6C158"/>
             <rect x="34" y="60" width="28" height="28" rx="5" fill="#2EE58B"/><rect x="70" y="60" width="28" height="28" rx="5" fill="#58C4FF"/><rect x="106" y="60" width="28" height="28" rx="5" fill="#F6C158"/>
             <rect x="70" y="96" width="28" height="28" rx="5" fill="#2EE58B"/><rect x="106" y="96" width="28" height="28" rx="5" fill="#58C4FF"/><rect x="142" y="96" width="28" height="28" rx="5" fill="#F6C158"/>
@@ -690,7 +707,7 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
             <rect x="70" y="110" width="28" height="28" rx="5" fill="#2EE58B"/><rect x="106" y="110" width="28" height="28" rx="5" fill="#58C4FF"/><rect x="142" y="110" width="28" height="28" rx="5" fill="#F6C158"/>
             <rect x="142" y="146" width="28" height="28" rx="5" fill="#2EE58B"/><rect x="178" y="146" width="28" height="28" rx="5" fill="#58C4FF"/><rect x="214" y="146" width="28" height="28" rx="5" fill="#F6C158"/>
             <text x="288" y="132" fill="#58C4FF" font-size="24">+1b</text>
-            <text x="140" y="232" fill="#58C4FF" font-size="24">只是砍掉偶數列</text>
+            <text x="140" y="232" fill="#58C4FF" font-size="24">砍掉偶數列</text>
           </g>
         </svg>
         <div class="card-p">SGD 直接照舊訓練</div>
@@ -699,57 +716,114 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
   </div>
 </section>
 
-<!-- ==================== SLIDE 11 : 10.2.5 CHANNELS ==================== -->
-<section class="slide" data-act="1" data-title="10.2.5 平行開多條 Channel"
-  data-note="<b>原書 10.2.5 · Fig. 10.5：</b>一條濾波器過完 ReLU 會砍掉負值、只抓一種特徵，所以要平行開 Cₒ 組獨立 Kernel 產出多條 Feature Map。下一層每條通道會同時讀取所有 Cᵢ 條輸入通道加總。重點：參數量完全跟數列長度無關！">
-  <div class="kicker">02 // SECTION 10.2.5</div>
-  <h2>一條濾波器不夠 → 平行開多條 Channel</h2>
+<!-- ==================== SLIDE 12 : 名詞釐清 KERNEL != NEURON ==================== -->
+<section class="slide" data-act="1" data-title="名詞釐清：Kernel ≠ Neuron"
+  data-note="<b>初學者最容易搞混的三個詞：</b>一個 Kernel 不是一個 Neuron！Kernel 是那組 3 個權重的工具；拿它掃過 11 格輸入會產出 11 個輸出數字，每一個格子才是一個 Neuron；這整條 11 格就叫一條 Channel 或 Feature Map。所以 15 條 Channel = 15 組 Kernel，但共有 11×15 = 165 個 Neuron！">
+  <div class="kicker">02 // 名詞釐清</div>
+  <h2>容易搞混：Kernel、Neuron、Channel</h2>
   <div class="rule"></div>
   <div class="body">
-    <div class="row">
-      <div class="col">
-        <ul class="pts">
-          <li>1 組 Kernel ＋ ReLU 會漏資訊</li>
-          <li class="fragment">平行開 <code>Cₒ</code> 組 → <code>Cₒ</code> 條通道</li>
-          <li class="fragment">下一層一次加總全部 <code>Cᵢ</code> 條</li>
-        </ul>
-        <div class="eq ker fragment" style="font-size:34px;margin-top:8px;">
+    <div class="grid-3" style="margin-bottom:26px;">
+      <div class="card" style="border-top:5px solid var(--ker);text-align:center;">
+        <div class="card-h cker">Kernel</div>
+        <div class="card-p">一組權重工具</div>
+        <div class="mono cker" style="font-size:28px;font-weight:800;">例：3 個權重</div>
+      </div>
+      <div class="card fragment" style="border-top:5px solid var(--out);text-align:center;">
+        <div class="card-h cout">Neuron 神經元</div>
+        <div class="card-p">單一一個輸出格</div>
+        <div class="mono cout" style="font-size:28px;font-weight:800;">掃 11 格 ＝ 11 個</div>
+      </div>
+      <div class="card fragment" style="border-top:5px solid var(--in);text-align:center;">
+        <div class="card-h cin">Channel / Feature Map</div>
+        <div class="card-p">同顆核掃出的整條</div>
+        <div class="mono cin" style="font-size:28px;font-weight:800;">1 核 → 1 條通道</div>
+      </div>
+    </div>
+    <div class="punch fragment" style="text-align:center;">
+      開 <b>15 組 Kernel</b> 掃長度 11 → <b>15 條 Channel</b> ＝ <b>165 個 Neuron</b>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 13 : 10.2.5 多通道具體實例 ==================== -->
+<section class="slide" data-act="1" data-title="10.2.5 實例：多個 Kernel 算什麼？"
+  data-note="<b>直接破解常見疑問：</b>「都是做卷積，多開幾個 Kernel 算出來不就一模一樣？」不會！運算規則一樣，但每個 Kernel 裡裝的權重數字不同！看這個實例：輸入 [1,1,5,5,1,1]，Kernel 1 抓上升邊緣 [1,4,4,0,0,0]，Kernel 2 抓下降邊緣 [0,0,0,4,4,1]，剛好互補 ReLU 切掉的負半邊！">
+  <div class="kicker">02 // SECTION 10.2.5 · 具體實例</div>
+  <h2>為什麼開多個 Kernel 不會算出一模一樣？</h2>
+  <div class="rule"></div>
+  <div class="body" style="gap:22px;">
+    <div class="eq in" style="text-align:center;font-size:34px;">
+      輸入 x ＝ [ 1, 1, 5, 5, 1, 1 ] &nbsp;<span class="cmut" style="font-size:26px;">Zero-Padding</span>
+    </div>
+
+    <div class="card fragment" style="flex-direction:row;align-items:center;justify-content:space-between;padding:24px 34px;border-left:6px solid var(--out);">
+      <div>
+        <div class="card-tag cout">Kernel 1 · 抓上升</div>
+        <div class="mono cker" style="font-size:32px;font-weight:800;margin-top:6px;">w ＝ [-1, 0, +1]</div>
+      </div>
+      <div class="mono" style="font-size:34px;font-weight:900;">
+        → ReLU → <span class="cout">[ 1, 4, 4, 0, 0, 0 ]</span>
+      </div>
+    </div>
+
+    <div class="card fragment" style="flex-direction:row;align-items:center;justify-content:space-between;padding:24px 34px;border-left:6px solid var(--up);">
+      <div>
+        <div class="card-tag cup">Kernel 2 · 抓下降</div>
+        <div class="mono cker" style="font-size:32px;font-weight:800;margin-top:6px;">w ＝ [+1, 0, -1]</div>
+      </div>
+      <div class="mono" style="font-size:34px;font-weight:900;">
+        → ReLU → <span class="cup">[ 0, 0, 0, 4, 4, 1 ]</span>
+      </div>
+    </div>
+
+    <div class="punch fragment">
+      規則相同，但<b>權重數字不同</b> → 各自抽出互補的 <b>Channel</b>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 14 : 多通道傳遞與隨機初始化分工 ==================== -->
+<section class="slide" data-act="1" data-title="10.2.5 多通道相加與隨機分工"
+  data-note="<b>一次解答兩個進階疑問：</b>1) 左邊：下一層每條通道會同時讀取前面全部 Cᵢ 條通道相加，例如上升＋下降就組合成「波峰」；參數量是 Cᵢ×Cₒ×K + Cₒ，跟長度無關。2) 右邊：那這些權重是學出來的，為何不會最後全部學成一樣？起點必須隨機才能打破對稱，訓練中梯度為了把總 Loss 壓最低，會逼它們自動分工合作！">
+  <div class="kicker">02 // SECTION 10.2.5</div>
+  <h2>多通道進下一層 ＋ 為什麼不會學成複製人？</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="grid-2">
+      <div class="card" style="justify-content:space-between;">
+        <div class="card-h cout">下一層：全通道相加</div>
+        <svg viewBox="0 0 540 240" width="540" height="240" style="width:100%;height:auto;" role="img" aria-label="三條輸入通道同時加總進下一層">
+          <g font-family="JetBrains Mono" text-anchor="middle" font-weight="800">
+            <rect x="16" y="18" width="150" height="62" rx="10" fill="rgba(46,229,139,0.16)" stroke="#2EE58B" stroke-width="3"/><text x="91" y="57" fill="#2EE58B" font-size="24">Ch 1</text>
+            <rect x="195" y="18" width="150" height="62" rx="10" fill="rgba(246,193,88,0.16)" stroke="#F6C158" stroke-width="3"/><text x="270" y="57" fill="#F6C158" font-size="24">Ch 2</text>
+            <rect x="374" y="18" width="150" height="62" rx="10" fill="rgba(192,132,252,0.16)" stroke="#C084FC" stroke-width="3"/><text x="449" y="57" fill="#C084FC" font-size="24">Ch 3</text>
+            <line x1="91" y1="82" x2="245" y2="148" stroke="#2EE58B" stroke-width="3.5"/>
+            <line x1="270" y1="82" x2="270" y2="148" stroke="#F6C158" stroke-width="3.5"/>
+            <line x1="449" y1="82" x2="295" y2="148" stroke="#C084FC" stroke-width="3.5"/>
+            <rect x="70" y="150" width="400" height="74" rx="12" fill="#1C222B" stroke="#58C4FF" stroke-width="3.5"/>
+            <text x="270" y="196" fill="#58C4FF" font-size="26">同時看 Cᵢ 條 → 1 條新通道</text>
+          </g>
+        </svg>
+        <div class="eq ker" style="font-size:28px;padding:14px 20px;">
           參數 ＝ <span class="cin">Cᵢ</span> × <span class="cout">Cₒ</span> × <span class="cker">K</span> ＋ <span class="cout">Cₒ</span>
         </div>
       </div>
-      <div class="canvas" style="flex:0 0 600px;">
-        <svg viewBox="0 0 540 400" width="540" height="400" style="width:100%;height:auto;" role="img" aria-label="平行三條通道再由下一層整合">
-          <g font-family="JetBrains Mono" text-anchor="middle" font-weight="800">
-            <rect x="90" y="18" width="360" height="58" rx="10" fill="rgba(88,196,255,0.18)" stroke="#58C4FF" stroke-width="3"/>
-            <text x="270" y="56" fill="#58C4FF" font-size="26">輸入 x · 1 ch</text>
 
-            <line x1="170" y1="78" x2="96" y2="148" stroke="#2EE58B" stroke-width="3.5"/>
-            <line x1="270" y1="78" x2="270" y2="148" stroke="#F6C158" stroke-width="3.5"/>
-            <line x1="370" y1="78" x2="444" y2="148" stroke="#C084FC" stroke-width="3.5"/>
-
-            <rect x="20" y="152" width="152" height="70" rx="10" fill="rgba(46,229,139,0.16)" stroke="#2EE58B" stroke-width="3"/>
-            <text x="96" y="196" fill="#2EE58B" font-size="24">Ch 1</text>
-
-            <rect x="194" y="152" width="152" height="70" rx="10" fill="rgba(246,193,88,0.16)" stroke="#F6C158" stroke-width="3"/>
-            <text x="270" y="196" fill="#F6C158" font-size="24">Ch 2</text>
-
-            <rect x="368" y="152" width="152" height="70" rx="10" fill="rgba(192,132,252,0.16)" stroke="#C084FC" stroke-width="3"/>
-            <text x="444" y="196" fill="#C084FC" font-size="24">Ch 3</text>
-
-            <line x1="96" y1="224" x2="248" y2="298" stroke="#2EE58B" stroke-width="3" stroke-dasharray="7 5"/>
-            <line x1="270" y1="224" x2="270" y2="298" stroke="#F6C158" stroke-width="3" stroke-dasharray="7 5"/>
-            <line x1="444" y1="224" x2="292" y2="298" stroke="#C084FC" stroke-width="3" stroke-dasharray="7 5"/>
-
-            <rect x="80" y="300" width="380" height="78" rx="12" fill="#1C222B" stroke="#2EE58B" stroke-width="3.5"/>
-            <text x="270" y="348" fill="#2EE58B" font-size="26">下一層：全通道相加</text>
-          </g>
-        </svg>
+      <div class="card fragment" style="justify-content:center;gap:24px;">
+        <div class="card-h cker">為何不會全部學成一樣？</div>
+        <ul class="pts md">
+          <li>起點相同 → 修正相同 → <span class="cbad">複製人</span></li>
+          <li class="fragment"><span class="cout">隨機初始化</span> 打破對稱</li>
+          <li class="fragment">SGD 逼各核<span class="cker">分工合作</span>降總 Loss</li>
+        </ul>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ==================== SLIDE 12 : 10.2.6 RECEPTIVE FIELD [互動 #3] ==================== -->
+
+<!-- ==================== SLIDE 15 : 10.2.6 RECEPTIVE FIELD [互動 #3] ==================== -->
 <section class="slide" data-act="1" data-title="10.2.6 Receptive Field 感受野"
   data-note="<b>原書 10.2.6 · Fig. 10.6：</b>現場點 H₁ → H₂ → H₃ → H₄ 給大家看：雖然每一層都只看鄰近 3 格，但疊到第 4 層就已經看到全部 11 格輸入！">
   <div class="kicker">02 // SECTION 10.2.6 <span class="badge">互動 3/4</span></div>
@@ -769,56 +843,72 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
   </div>
 </section>
 
-<!-- ==================== SLIDE 13 : 10.2.7 MNIST-1D BENCHMARK ==================== -->
-<section class="slide" data-act="1" data-title="10.2.7 實戰單挑：MNIST-1D"
-  data-note="<b>原書 10.2.7 · Fig. 10.7–10.8：</b>1D 工具箱到齊，直接拿 40 維 MNIST-1D 共 4,000 筆資料跟同寬度 FC 單挑。CNN 三層 K=3 S=2 valid 卷積只花 2,050 參數，測試誤差 ~17%；FC 塞了 59,065 參數足足 29 倍，誤差卻高達 ~40%！">
-  <div class="kicker">02 // SECTION 10.2.7</div>
-  <h2>實戰單挑：MNIST-1D 結果</h2>
+<!-- ==================== SLIDE 16 : 10.2.7 MNIST-1D BENCHMARK + REAL MATH ==================== -->
+<section class="slide" data-act="1" data-title="10.2.7 實戰單挑：MNIST-1D 算式與勝負"
+  data-note="<b>原書 10.2.7 · Fig. 10.7–10.8：</b>先帶大家手算一層維度：每層 K=3, S=2, valid，長度公式 ⌊(N-3)/2⌋+1，所以 40→19→9→4；Conv1 參數 1×15×3+15=60，Conv2 與 Conv3 各 15×15×3+15=690，加最後 FC 610，總共才 2,050 參數！同寬度 FC 塞了 59,065 參數，測試誤差卻慘敗 40% vs 17%。">
+  <div class="kicker">02 // SECTION 10.2.7 · 實算與驗證</div>
+  <h2>MNIST-1D 單挑：維度算給你看</h2>
   <div class="rule"></div>
   <div class="body">
-    <div class="card" style="padding:14px 22px;margin-bottom:22px;flex-shrink:0;">
-      <svg viewBox="0 0 1360 96" width="1360" height="96" style="width:100%;height:auto;" role="img" aria-label="MNIST-1D 三層卷積管線">
-        <g font-family="JetBrains Mono" text-anchor="middle" font-weight="800" font-size="24">
-          <rect x="8" y="14" width="176" height="68" rx="10" fill="rgba(88,196,255,0.16)" stroke="#58C4FF" stroke-width="2.5"/><text x="96" y="56" fill="#58C4FF">輸入 40</text>
-          <text x="218" y="57" fill="#667387" font-size="28">→</text>
-          <rect x="252" y="14" width="440" height="68" rx="10" fill="rgba(46,229,139,0.16)" stroke="#2EE58B" stroke-width="2.5"/><text x="472" y="56" fill="#2EE58B">3 層 Conv · 19→9→4 × 15</text>
-          <text x="726" y="57" fill="#667387" font-size="28">→</text>
-          <rect x="760" y="14" width="246" height="68" rx="10" fill="rgba(246,193,88,0.16)" stroke="#F6C158" stroke-width="2.5"/><text x="883" y="56" fill="#F6C158">Flatten 60</text>
-          <text x="1040" y="57" fill="#667387" font-size="28">→</text>
-          <rect x="1074" y="14" width="278" height="68" rx="10" fill="rgba(192,132,252,0.16)" stroke="#C084FC" stroke-width="2.5"/><text x="1213" y="56" fill="#C084FC">FC + Softmax 10</text>
+    <div class="card" style="padding:14px 24px;margin-bottom:20px;flex-shrink:0;">
+      <svg viewBox="0 0 1360 112" width="1360" height="112" style="width:100%;height:auto;" role="img" aria-label="MNIST-1D 逐層長度與參數量算式">
+        <g font-family="JetBrains Mono" text-anchor="middle" font-weight="800">
+          <rect x="6" y="10" width="150" height="90" rx="10" fill="rgba(88,196,255,0.16)" stroke="#58C4FF" stroke-width="2.5"/>
+          <text x="81" y="48" fill="#58C4FF" font-size="24">輸入</text>
+          <text x="81" y="82" fill="#F3F5F7" font-size="22">40 × 1</text>
+          <text x="178" y="64" fill="#667387" font-size="26">→</text>
+
+          <rect x="200" y="10" width="276" height="90" rx="10" fill="rgba(46,229,139,0.14)" stroke="#2EE58B" stroke-width="2.5"/>
+          <text x="338" y="46" fill="#2EE58B" font-size="22">Conv1 · 19×15</text>
+          <text x="338" y="82" fill="#9BA7B9" font-size="20">1×15×3+15 ＝ 60</text>
+          <text x="498" y="64" fill="#667387" font-size="26">→</text>
+
+          <rect x="520" y="10" width="276" height="90" rx="10" fill="rgba(46,229,139,0.14)" stroke="#2EE58B" stroke-width="2.5"/>
+          <text x="658" y="46" fill="#2EE58B" font-size="22">Conv2 · 9×15</text>
+          <text x="658" y="82" fill="#9BA7B9" font-size="20">15×15×3+15＝690</text>
+          <text x="818" y="64" fill="#667387" font-size="26">→</text>
+
+          <rect x="840" y="10" width="222" height="90" rx="10" fill="rgba(46,229,139,0.14)" stroke="#2EE58B" stroke-width="2.5"/>
+          <text x="951" y="46" fill="#2EE58B" font-size="22">Conv3 · 4×15</text>
+          <text x="951" y="82" fill="#9BA7B9" font-size="20">參數 690</text>
+          <text x="1084" y="64" fill="#667387" font-size="26">→</text>
+
+          <rect x="1106" y="10" width="248" height="90" rx="10" fill="rgba(192,132,252,0.16)" stroke="#C084FC" stroke-width="2.5"/>
+          <text x="1230" y="46" fill="#C084FC" font-size="22">FC 60→10</text>
+          <text x="1230" y="82" fill="#9BA7B9" font-size="20">參數 610</text>
         </g>
       </svg>
     </div>
 
     <div class="row">
-      <div class="col" style="flex:0 0 560px;gap:22px;">
+      <div class="col" style="flex:0 0 560px;gap:20px;">
         <div class="card fragment" style="border-left:6px solid var(--bad);">
           <div class="card-tag cbad">FC · 59,065 參數</div>
-          <div class="big-num cbad" style="font-size:64px;">~40% 誤差</div>
+          <div class="big-num cbad" style="font-size:62px;">~40% 誤差</div>
         </div>
         <div class="card fragment" style="border-left:6px solid var(--out);">
           <div class="card-tag cout">CNN · 2,050 參數 · 少 29 倍</div>
-          <div class="big-num cout" style="font-size:64px;">~17% 誤差</div>
+          <div class="big-num cout" style="font-size:62px;">~17% 誤差</div>
         </div>
       </div>
       <div class="canvas fragment" style="flex:1;">
-        <svg viewBox="0 0 640 330" width="640" height="330" style="width:100%;height:auto;" role="img" aria-label="MNIST-1D 誤差曲線：FC 40% vs CNN 17%">
+        <svg viewBox="0 0 640 315" width="640" height="315" style="width:100%;height:auto;" role="img" aria-label="MNIST-1D 誤差曲線：FC 40% vs CNN 17%">
           <g font-family="JetBrains Mono" font-weight="800">
-            <line x1="88" y1="276" x2="610" y2="276" stroke="#3D4A5E" stroke-width="3"/>
-            <line x1="88" y1="28" x2="88" y2="276" stroke="#3D4A5E" stroke-width="3"/>
-            <line x1="88" y1="152" x2="610" y2="152" stroke="#262D38" stroke-dasharray="6 5"/>
-            <text x="76" y="38" text-anchor="end" fill="#9BA7B9" font-size="22">100%</text>
-            <text x="76" y="160" text-anchor="end" fill="#9BA7B9" font-size="22">50%</text>
-            <text x="76" y="282" text-anchor="end" fill="#9BA7B9" font-size="22">0%</text>
-            <text x="350" y="316" text-anchor="middle" fill="#9BA7B9" font-size="22">訓練步數</text>
+            <line x1="88" y1="264" x2="610" y2="264" stroke="#3D4A5E" stroke-width="3"/>
+            <line x1="88" y1="24" x2="88" y2="264" stroke="#3D4A5E" stroke-width="3"/>
+            <line x1="88" y1="144" x2="610" y2="144" stroke="#262D38" stroke-dasharray="6 5"/>
+            <text x="76" y="34" text-anchor="end" fill="#9BA7B9" font-size="22">100%</text>
+            <text x="76" y="152" text-anchor="end" fill="#9BA7B9" font-size="22">50%</text>
+            <text x="76" y="270" text-anchor="end" fill="#9BA7B9" font-size="22">0%</text>
+            <text x="350" y="302" text-anchor="middle" fill="#9BA7B9" font-size="21">K=3, S=2 valid · 長度 ⌊(N−3)/2⌋+1</text>
 
-            <path d="M92,56 Q160,170 250,176 L600,174" fill="none" stroke="#F87171" stroke-width="6"/>
-            <text x="598" y="154" text-anchor="end" fill="#F87171" font-size="26">FC ~40%</text>
-            <path d="M92,62 Q150,256 230,272 L600,273" fill="none" stroke="#F87171" stroke-width="3" stroke-dasharray="8 6"/>
+            <path d="M92,52 Q160,164 250,170 L600,168" fill="none" stroke="#F87171" stroke-width="6"/>
+            <text x="598" y="148" text-anchor="end" fill="#F87171" font-size="26">FC ~40%</text>
+            <path d="M92,58 Q150,246 230,260 L600,261" fill="none" stroke="#F87171" stroke-width="3" stroke-dasharray="8 6"/>
 
-            <path d="M92,66 Q180,218 300,234 L600,234" fill="none" stroke="#2EE58B" stroke-width="6"/>
-            <text x="598" y="218" text-anchor="end" fill="#2EE58B" font-size="26">CNN ~17%</text>
-            <path d="M92,70 Q190,254 330,272 L600,273" fill="none" stroke="#2EE58B" stroke-width="3" stroke-dasharray="8 6"/>
+            <path d="M92,62 Q180,210 300,224 L600,224" fill="none" stroke="#2EE58B" stroke-width="6"/>
+            <text x="598" y="208" text-anchor="end" fill="#2EE58B" font-size="26">CNN ~17%</text>
+            <path d="M92,66 Q190,244 330,260 L600,261" fill="none" stroke="#2EE58B" stroke-width="3" stroke-dasharray="8 6"/>
           </g>
         </svg>
       </div>
@@ -826,32 +916,31 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
   </div>
 </section>
 
-
-<!-- ==================== SLIDE 14 : INDUCTIVE BIAS ==================== -->
+<!-- ==================== SLIDE 17 : INDUCTIVE BIAS ==================== -->
 <section class="slide" data-act="1" data-title="10.2.7 為什麼贏？Inductive Bias"
-  data-note="<b>原書 10.2.7 關鍵破題：</b>口頭講解三層推理：1. 不是只因參數少不背題，第 8 章 Double Descent 告訴我們大網路也能泛化；2. 剛才第 10 頁證明 Convolution 是 FC 的特例，FC 數學上也能學出同一組解；3. 關鍵是 Inductive Bias——CNN 把「局部相鄰＋平移等變」先驗寫死在架構裡，逼梯度只在對的空間裡找答案！">
+  data-note="<b>原書 10.2.7 關鍵破題：</b>不是只因參數少！FC 數學上完全包含 CNN，卻在 59,065 維裡掉進死背雜訊的爛解。CNN 靠 Inductive Bias 直接把「局部相鄰＋平移等變」先驗寫死進架構，逼 SGD 只在對的空間找答案！">
   <div class="kicker">02 // SECTION 10.2.7</div>
   <h2>參數少 29 倍為何反勝？Inductive Bias</h2>
   <div class="rule"></div>
   <div class="body" style="gap:24px;">
     <div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;padding:28px 36px;">
       <div class="card-h cbad">✕ 不是只因參數少</div>
-      <div class="card-p">Ch. 8 Double Descent：大網路也能泛化</div>
+      <div class="card-p">大網路也能泛化</div>
     </div>
     <div class="card fragment" style="flex-direction:row;align-items:center;justify-content:space-between;padding:28px 36px;">
-      <div class="card-h cker">✓ FC 數學上也能變成 CNN</div>
-      <div class="card-p">只是 59,065 維裡大海撈針搜不到</div>
+      <div class="card-h cker">✓ FC 數學上也能變 CNN</div>
+      <div class="card-p">只是空間太大，搜不到好解</div>
     </div>
     <div class="card fragment" style="flex-direction:row;align-items:center;justify-content:space-between;padding:28px 36px;border-color:var(--out);background:var(--out2);">
       <div class="card-h cout">★ Inductive Bias 歸納偏置</div>
-      <div class="card-p" style="color:var(--ink);">把「局部 ＋ 平移」先驗寫死進架構</div>
+      <div class="card-p" style="color:var(--ink);">把「局部 ＋ 平移」寫死進架構</div>
     </div>
   </div>
 </section>
 
-<!-- ==================== SLIDE 15 : 10.3 2D & RGB CONVOLUTION [互動 #4] ==================== -->
+<!-- ==================== SLIDE 18 : 10.3 2D & RGB CONVOLUTION [互動 #4] ==================== -->
 <section class="slide" data-act="2" data-title="10.3 2D 圖片與 RGB 卷積"
-  data-note="<b>原書 10.3 · Fig. 10.9–10.10：</b>這是最後一頁互動：點左邊 6×6 切換亮暗、切濾波器看右邊 4×4 ReLU 輸出。右卡帶出彩色 RGB：1 顆濾波器其實是 3×3×3 共 27 顆權重的立方體，全部乘加還是吐出 1 個數字！">
+  data-note="<b>原書 10.3 · Fig. 10.9–10.10：</b>點左邊 6×6 切換亮暗、切濾波器看右邊 4×4 ReLU 輸出。彩色圖多出 RGB 深度，所以 1 顆濾波器是 3×3×3 共 27 顆權重，全部相加還是只吐出 1 個數字！">
   <div class="kicker">03 // SECTION 10.3 <span class="badge">互動 4/4</span></div>
   <h2>升維 2D：滑過圖片，吃進 RGB 三層</h2>
   <div class="rule"></div>
@@ -881,7 +970,7 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
       </div>
 
       <div class="card" style="flex:0.78;justify-content:space-between;">
-        <div class="card-h cout">RGB 三通道 ＝ 3D 立方核</div>
+        <div class="card-h cout">RGB ＝ 3D 立方核</div>
         <svg viewBox="0 0 420 185" width="420" height="185" style="width:100%;height:auto;" role="img" aria-label="RGB 三層各乘 3乘3 再相加為單一數字">
           <g font-family="JetBrains Mono" text-anchor="middle" font-weight="800">
             <rect x="16" y="16" width="96" height="96" rx="8" fill="rgba(248,113,113,0.24)" stroke="#F87171" stroke-width="3"/>
@@ -905,10 +994,10 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
   </div>
 </section>
 
-<!-- ==================== SLIDE 16 : 10.4.1 DOWNSAMPLING ==================== -->
-<section class="slide" data-act="2" data-title="10.4.1 Downsampling 長寬縮半"
-  data-note="<b>原書 10.4.1 · Fig. 10.11 原書精確數字：</b>4×4 輸入拆成四個 2×2 區塊：Sub-sampling 取左上角並常改用 Stride=2 卷積、Max Pooling 取最大值並附贈局部 Invariance、Mean Pooling 取平均。深層 CNN 慣例：長寬 ÷2，通道 ×2。">
-  <div class="kicker">03 // SECTION 10.4.1</div>
+<!-- ==================== SLIDE 19 : 10.4.1 DOWNSAMPLING (CONCRETE 4x4 -> 2x2) ==================== -->
+<section class="slide" data-act="2" data-title="10.4.1 Downsampling：4×4→2×2"
+  data-note="<b>原書 10.4.1 · Fig. 10.11 原書精確數字：</b>把 4×4 切成四個 2×2 區塊：Sub-sampling 取左上角、Max Pooling 取最大並附贈局部 Invariance、Mean Pooling 取平均。深層慣例：長寬 ÷2，通道 ×2。">
+  <div class="kicker">03 // SECTION 10.4.1 · 具體實例</div>
   <h2>Downsampling：長寬縮半三招</h2>
   <div class="rule"></div>
   <div class="body">
@@ -944,7 +1033,7 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
               <rect x="84" y="84" width="70" height="70" rx="10" fill="#1C222B" stroke="#C084FC" stroke-width="3"/><text x="119" y="131" fill="#F3F5F7">1</text>
             </g>
           </svg>
-          <div class="card-p">跳格取左上</div>
+          <div class="card-p">取左上角</div>
         </div>
 
         <div class="card fragment" style="align-items:center;text-align:center;border-color:var(--out);">
@@ -980,109 +1069,172 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
   </div>
 </section>
 
-<!-- ==================== SLIDE 17 : 10.4.2 UPSAMPLING & TRANSPOSED CONV ==================== -->
-<section class="slide" data-act="2" data-title="10.4.2 Upsampling 與 Transposed"
-  data-note="<b>原書 10.4.2 · Fig. 10.12–10.13：</b>語義分割需要把小圖再放大回去。左邊三種固定插值法：Duplicate 直接複製、Max Unpooling 把值放回先前記下的最大值位置其餘補 0、Bilinear 線性內插。右邊是可學習的 Transposed Convolution：把 Stride 2 降採樣矩陣 Ω 轉置成 Ωᵀ，但奇偶格覆蓋權重數不同容易生棋盤格偽影。">
-  <div class="kicker">03 // SECTION 10.4.2</div>
-  <h2>Upsampling：把圖再放大回去</h2>
+<!-- ==================== SLIDE 20 : 10.4.2 UPSAMPLING (CONCRETE 2x2 -> 4x4) ==================== -->
+<section class="slide" data-act="2" data-title="10.4.2 Upsampling：2×2→4×4 實例"
+  data-note="<b>原書 10.4.2 · Fig. 10.12 原書精確數字：</b>把 2×2 矩陣 [[2,4],[4,8]] 放大回 4×4 的三種固定方法：Duplicate 直接填滿 2×2 方塊、Max Unpooling 填回先前 Max Pooling 記下的最大格其餘補 0、Bilinear 線性內插出平滑過渡。">
+  <div class="kicker">03 // SECTION 10.4.2 · 具體實例</div>
+  <h2>Upsampling：把 2×2 放大回 4×4 三招</h2>
   <div class="rule"></div>
   <div class="body">
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-tag cin">固定規則 · 2×2 → 4×4</div>
-        <ul class="pts md" style="margin-top:10px;">
-          <li><span class="cin">Duplicate</span> — 直接複製填滿</li>
-          <li class="fragment"><span class="cout">Max Unpooling</span> — 填回最大格</li>
-          <li class="fragment"><span class="cker">Bilinear</span> — 線性內插平滑</li>
-        </ul>
-      </div>
-
-      <div class="card fragment" style="border-top:5px solid var(--up);">
-        <div class="card-tag cup">可學習 · Transposed Conv</div>
-        <svg viewBox="0 0 560 225" width="560" height="225" style="width:100%;height:auto;margin:8px 0;" role="img" aria-label="4乘8降採樣矩陣轉置為8乘4上採樣矩陣">
-          <g font-family="JetBrains Mono" text-anchor="middle" font-weight="800">
-            <rect x="10" y="42" width="194" height="102" rx="12" fill="rgba(88,196,255,0.16)" stroke="#58C4FF" stroke-width="3"/>
-            <text x="107" y="88" fill="#58C4FF" font-size="26">降採樣 Ω</text>
-            <text x="107" y="124" fill="#9BA7B9" font-size="22">8 → 4</text>
-
-            <text x="256" y="88" fill="#C084FC" font-size="24">轉置</text>
-            <text x="256" y="124" fill="#C084FC" font-size="34">⇒</text>
-
-            <rect x="306" y="20" width="244" height="146" rx="12" fill="rgba(192,132,252,0.18)" stroke="#C084FC" stroke-width="3"/>
-            <text x="428" y="76" fill="#C084FC" font-size="26">上採樣 Ωᵀ</text>
-            <text x="428" y="116" fill="#F3F5F7" font-size="22">4 → 8</text>
-            <text x="428" y="150" fill="#F6C158" font-size="20">權重可訓練</text>
-
-            <text x="280" y="210" fill="#F6C158" font-size="23">⚠ 權重覆蓋不均 → 棋盤格偽影</text>
+    <div style="display:flex;align-items:stretch;gap:22px;flex:1;min-height:0;">
+      <!-- Input 2x2 -->
+      <div class="card" style="flex:0 0 245px;align-items:center;">
+        <div class="card-tag cup">輸入 2×2</div>
+        <svg viewBox="0 0 160 160" width="160" height="160" style="max-width:160px;" role="img" aria-label="輸入 2乘2 矩陣 2, 4, 4, 8">
+          <g font-family="JetBrains Mono" text-anchor="middle" font-weight="900" font-size="36">
+            <rect x="6" y="6" width="70" height="70" rx="10" fill="rgba(88,196,255,0.2)" stroke="#58C4FF" stroke-width="3"/><text x="41" y="54" fill="#58C4FF">2</text>
+            <rect x="84" y="6" width="70" height="70" rx="10" fill="rgba(246,193,88,0.2)" stroke="#F6C158" stroke-width="3"/><text x="119" y="54" fill="#F6C158">4</text>
+            <rect x="6" y="84" width="70" height="70" rx="10" fill="rgba(46,229,139,0.2)" stroke="#2EE58B" stroke-width="3"/><text x="41" y="132" fill="#2EE58B">4</text>
+            <rect x="84" y="84" width="70" height="70" rx="10" fill="rgba(192,132,252,0.2)" stroke="#C084FC" stroke-width="3"/><text x="119" y="132" fill="#C084FC">8</text>
           </g>
         </svg>
+      </div>
+
+      <!-- 3 concrete 4x4 grids -->
+      <div class="grid-3" style="flex:1;">
+        <div class="card fragment" style="align-items:center;text-align:center;">
+          <div class="card-h cin" style="font-size:30px;">Duplicate</div>
+          <svg viewBox="0 0 220 220" width="220" height="220" style="width:100%;height:auto;max-width:215px;" role="img" aria-label="Duplicate 4乘4 複製矩陣">
+            <g font-family="JetBrains Mono" text-anchor="middle" font-weight="800" font-size="24">
+              <rect x="4" y="4" width="102" height="102" rx="8" fill="rgba(88,196,255,0.14)" stroke="#58C4FF" stroke-width="2"/>
+              <rect x="114" y="4" width="102" height="102" rx="8" fill="rgba(246,193,88,0.14)" stroke="#F6C158" stroke-width="2"/>
+              <rect x="4" y="114" width="102" height="102" rx="8" fill="rgba(46,229,139,0.14)" stroke="#2EE58B" stroke-width="2"/>
+              <rect x="114" y="114" width="102" height="102" rx="8" fill="rgba(192,132,252,0.14)" stroke="#C084FC" stroke-width="2"/>
+              <text x="32" y="42" fill="#58C4FF">2</text><text x="80" y="42" fill="#58C4FF">2</text><text x="140" y="42" fill="#F6C158">4</text><text x="188" y="42" fill="#F6C158">4</text>
+              <text x="32" y="88" fill="#58C4FF">2</text><text x="80" y="88" fill="#58C4FF">2</text><text x="140" y="88" fill="#F6C158">4</text><text x="188" y="88" fill="#F6C158">4</text>
+              <text x="32" y="152" fill="#2EE58B">4</text><text x="80" y="152" fill="#2EE58B">4</text><text x="140" y="152" fill="#C084FC">8</text><text x="188" y="152" fill="#C084FC">8</text>
+              <text x="32" y="198" fill="#2EE58B">4</text><text x="80" y="198" fill="#2EE58B">4</text><text x="140" y="198" fill="#C084FC">8</text><text x="188" y="198" fill="#C084FC">8</text>
+            </g>
+          </svg>
+          <div class="card-p">直接複製 2×2</div>
+        </div>
+
+        <div class="card fragment" style="align-items:center;text-align:center;border-color:var(--out);">
+          <div class="card-h cout" style="font-size:30px;">Max Unpooling</div>
+          <svg viewBox="0 0 220 220" width="220" height="220" style="width:100%;height:auto;max-width:215px;" role="img" aria-label="Max Unpooling 4乘4 還原最大格矩陣">
+            <g font-family="JetBrains Mono" text-anchor="middle" font-weight="800" font-size="24">
+              <rect x="4" y="4" width="102" height="102" rx="8" fill="#141922" stroke="#58C4FF" stroke-width="2"/>
+              <rect x="114" y="4" width="102" height="102" rx="8" fill="#141922" stroke="#F6C158" stroke-width="2"/>
+              <rect x="4" y="114" width="102" height="102" rx="8" fill="#141922" stroke="#2EE58B" stroke-width="2"/>
+              <rect x="114" y="114" width="102" height="102" rx="8" fill="#141922" stroke="#C084FC" stroke-width="2"/>
+              <text x="32" y="42" fill="#4E596C">0</text><text x="80" y="42" fill="#4E596C">0</text><text x="140" y="42" fill="#4E596C">0</text><text x="188" y="42" fill="#4E596C">0</text>
+              <text x="32" y="88" fill="#58C4FF">2</text><text x="80" y="88" fill="#4E596C">0</text><text x="140" y="88" fill="#4E596C">0</text><text x="188" y="88" fill="#F6C158">4</text>
+              <text x="32" y="152" fill="#4E596C">0</text><text x="80" y="152" fill="#4E596C">0</text><text x="140" y="152" fill="#4E596C">0</text><text x="188" y="152" fill="#C084FC">8</text>
+              <text x="32" y="198" fill="#4E596C">0</text><text x="80" y="198" fill="#2EE58B">4</text><text x="140" y="198" fill="#4E596C">0</text><text x="188" y="198" fill="#4E596C">0</text>
+            </g>
+          </svg>
+          <div class="card-p cout">填回原最大格</div>
+        </div>
+
+        <div class="card fragment" style="align-items:center;text-align:center;">
+          <div class="card-h cker" style="font-size:30px;">Bilinear 插值</div>
+          <svg viewBox="0 0 220 220" width="220" height="220" style="width:100%;height:auto;max-width:215px;" role="img" aria-label="Bilinear 4乘4 線性內插矩陣">
+            <g font-family="JetBrains Mono" text-anchor="middle" font-weight="800" font-size="24">
+              <rect x="4" y="4" width="212" height="212" rx="10" fill="#141922" stroke="#F6C158" stroke-width="2.5"/>
+              <text x="32" y="42" fill="#58C4FF">2</text><text x="80" y="42" fill="#9BA7B9">3</text><text x="140" y="42" fill="#F6C158">4</text><text x="188" y="42" fill="#9BA7B9">2</text>
+              <text x="32" y="88" fill="#9BA7B9">3</text><text x="80" y="88" fill="#F3F5F7">5</text><text x="140" y="88" fill="#9BA7B9">6</text><text x="188" y="88" fill="#9BA7B9">3</text>
+              <text x="32" y="152" fill="#2EE58B">4</text><text x="80" y="152" fill="#9BA7B9">6</text><text x="140" y="152" fill="#C084FC">8</text><text x="188" y="152" fill="#9BA7B9">4</text>
+              <text x="32" y="198" fill="#9BA7B9">2</text><text x="80" y="198" fill="#9BA7B9">3</text><text x="140" y="198" fill="#9BA7B9">4</text><text x="188" y="198" fill="#9BA7B9">2</text>
+            </g>
+          </svg>
+          <div class="card-p">鄰居平均平滑</div>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ==================== SLIDE 18 : 10.4.3 1x1 CONVOLUTION ==================== -->
-<section class="slide" data-act="2" data-title="10.4.3 1×1 Conv 只混通道"
-  data-note="<b>原書 10.4.3 · Fig. 10.14：</b>長寬可以縮、可以放，只想調通道數就靠 1×1 Convolution。它完全不看鄰居，只把同一顆像素的所有輸入通道做線性組合，相當於全圖共用同一顆迷你 FC。常用來降維省算力、調整語義分割輸出類別數，以及第 11 章 ResNet 瓶頸層。">
-  <div class="kicker">03 // SECTION 10.4.3</div>
-  <h2>1×1 Convolution：不動長寬，只混通道</h2>
+<!-- ==================== SLIDE 21 : 10.4.2 TRANSPOSED CONVOLUTION ==================== -->
+<section class="slide" data-act="2" data-title="10.4.2 Transposed Convolution"
+  data-note="<b>原書 10.4.2 · Fig. 10.13：</b>如果想讓網路自己「學」怎麼放大，就把 Stride 2 降採樣矩陣 Ω 大小 4×8 轉置成 Ωᵀ 大小 8×4！原本 1 格縮成 1 個輸出，現在 1 格輸入會把權重 [w₁,w₂,w₃] 噴成 3 格輸出再疊加。但奇偶格疊到的權重數不同，容易出現棋盤格偽影。">
+  <div class="kicker">03 // SECTION 10.4.2 · 可學習上採樣</div>
+  <h2>Transposed Convolution：把 Ω 轉置成 Ωᵀ</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="canvas" style="padding:26px 32px;margin-bottom:24px;">
+      <svg viewBox="0 0 1240 245" width="1240" height="245" style="width:100%;height:auto;" role="img" aria-label="降採樣矩陣轉置為上採樣矩陣並造成奇偶重疊不均">
+        <g font-family="JetBrains Mono" text-anchor="middle" font-weight="800">
+          <rect x="20" y="42" width="320" height="140" rx="14" fill="rgba(88,196,255,0.16)" stroke="#58C4FF" stroke-width="3"/>
+          <text x="180" y="98" fill="#58C4FF" font-size="30">降採樣 Ω</text>
+          <text x="180" y="144" fill="#9BA7B9" font-size="24">4×8 · 8 格 → 4 格</text>
+
+          <text x="430" y="102" fill="#C084FC" font-size="26">轉置 T</text>
+          <text x="430" y="144" fill="#C084FC" font-size="40">⇒</text>
+
+          <rect x="520" y="20" width="350" height="184" rx="14" fill="rgba(192,132,252,0.18)" stroke="#C084FC" stroke-width="3"/>
+          <text x="695" y="82" fill="#C084FC" font-size="30">上採樣 Ωᵀ</text>
+          <text x="695" y="126" fill="#F3F5F7" font-size="24">8×4 · 4 格 → 8 格</text>
+          <text x="695" y="170" fill="#2EE58B" font-size="22">權重可靠 SGD 學習</text>
+
+          <rect x="920" y="34" width="300" height="156" rx="14" fill="rgba(246,193,88,0.14)" stroke="#F6C158" stroke-width="3"/>
+          <text x="1070" y="88" fill="#F6C158" font-size="26">⚠ 奇偶不均</text>
+          <text x="1070" y="130" fill="#F3F5F7" font-size="22">奇格 1 核 · 偶格 2 核</text>
+          <text x="1070" y="166" fill="#F6C158" font-size="22">易生棋盤格偽影</text>
+        </g>
+      </svg>
+    </div>
+    <div class="punch ker fragment" style="text-align:center;">
+      實務替代方案：先 <b>Bilinear 插值</b>放大，再接普通 <b>3×3 卷積</b>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 22 : 10.4.3 1x1 CONVOLUTION (CONCRETE 1-PIXEL MATH) ==================== -->
+<section class="slide" data-act="2" data-title="10.4.3 1×1 Conv：單像素計算實例"
+  data-note="<b>直接破解疑問「1×1 不就是乘一個常數嗎？」：</b>完全不是！忘記算進「通道」了！看單一顆像素的 RGB 向量 [10, 20, 30]，我們放 2 顆 1×1×3 的 Kernel：第一顆算出 15、第二顆算出 20，通道數立刻從 3 變成 2！本質上就是全圖每顆像素共用同一顆 2×3 迷你 FC 層。">
+  <div class="kicker">03 // SECTION 10.4.3 · 具體實例</div>
+  <h2>1×1 Convolution：不是乘常數，是在混通道！</h2>
   <div class="rule"></div>
   <div class="body">
     <div class="row">
-      <div class="canvas" style="flex:0 0 600px;">
-        <svg viewBox="0 0 540 350" width="540" height="350" style="width:100%;height:auto;" role="img" aria-label="1乘1卷積只跨越通道方向">
-          <g font-family="JetBrains Mono" text-anchor="middle" font-weight="800">
-            <rect x="26" y="64" width="142" height="190" rx="10" fill="rgba(88,196,255,0.12)" stroke="#58C4FF" stroke-width="2.5"/>
-            <rect x="44" y="46" width="142" height="190" rx="10" fill="rgba(88,196,255,0.14)" stroke="#58C4FF" stroke-width="2.5"/>
-            <rect x="62" y="28" width="142" height="190" rx="10" fill="#161D28" stroke="#58C4FF" stroke-width="3"/>
-            <rect x="116" y="102" width="36" height="36" rx="6" fill="#F6C158" stroke="#080A0E" stroke-width="2"/>
-            <text x="122" y="302" fill="#58C4FF" font-size="24">H×W×Cᵢ</text>
-
-            <line x1="220" y1="126" x2="322" y2="126" stroke="#F6C158" stroke-width="5"/>
-            <polygon points="332,126 314,116 314,136" fill="#F6C158"/>
-            <text x="276" y="96" fill="#F6C158" font-size="24">1×1</text>
-
-            <rect x="352" y="48" width="142" height="190" rx="10" fill="rgba(46,229,139,0.14)" stroke="#2EE58B" stroke-width="2.5"/>
-            <rect x="370" y="30" width="142" height="190" rx="10" fill="#13221C" stroke="#2EE58B" stroke-width="3"/>
-            <rect x="424" y="104" width="36" height="36" rx="6" fill="#2EE58B" stroke="#080A0E" stroke-width="2"/>
-            <text x="436" y="302" fill="#2EE58B" font-size="24">H×W×Cₒ</text>
-          </g>
-        </svg>
+      <div class="card" style="flex:0.95;align-items:center;gap:18px;">
+        <div class="card-tag cin">單一像素 · 不看鄰居</div>
+        <div class="eq in" style="font-size:32px;text-align:center;width:100%;white-space:nowrap;">
+          RGB ＝ [ 10, 20, 30 ]
+        </div>
+        <div class="card-p">這顆像素疊了 <b>3 條輸入通道</b></div>
       </div>
-      <div class="col">
-        <ul class="pts">
-          <li>每顆像素獨立跑迷你 <b>FC</b></li>
-          <li class="fragment">壓縮通道 → <b>大省算力</b></li>
-          <li class="fragment">對齊最終輸出類別數</li>
-        </ul>
+
+      <div class="col" style="flex:1.25;gap:18px;">
+        <div class="card fragment" style="border-left:6px solid var(--out);padding:20px 26px;">
+          <div class="card-tag cout">Kernel 1 · [ 0.5, 0.5, 0 ]</div>
+          <div class="mono" style="font-size:28px;font-weight:800;">0.5×10 ＋ 0.5×20 ＋ 0×30 ＝ <span class="cout">15</span></div>
+        </div>
+        <div class="card fragment" style="border-left:6px solid var(--up);padding:20px 26px;">
+          <div class="card-tag cup">Kernel 2 · [ -1, 0, +1 ]</div>
+          <div class="mono" style="font-size:28px;font-weight:800;">(-1)×10 ＋ 0×20 ＋ 1×30 ＝ <span class="cup">20</span></div>
+        </div>
+        <div class="eq ker fragment" style="font-size:28px;padding:16px 22px;">
+          單像素 3 通道 → <span class="cout">[ 15, 20 ]</span> 2 通道 ＝ 迷你 <b>FC</b>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ==================== SLIDE 19 : 10.5 THREE TASKS MAP ==================== -->
+<!-- ==================== SLIDE 23 : 10.5 THREE TASKS MAP ==================== -->
 <section class="slide" data-act="3" data-title="10.5 視覺三大任務地圖"
-  data-note="<b>原書 10.5 全局地圖：</b>積木都齊了，看它們怎麼組裝成電腦視覺三大任務：影像分類要 Invariance、物件偵測要抓類別加座標框、語義分割要 Equivariance 逐像素上色。">
+  data-note="<b>原書 10.5 全局地圖：</b>所有積木都學完了！接下來看 CNN 如何組裝去解決電腦視覺最經典的三個任務：影像分類、物件偵測、語義分割。">
   <div class="kicker">04 // SECTION 10.5</div>
-  <h2>電腦視覺三大經典任務</h2>
+  <h2>CNN 的三大經典視覺任務</h2>
   <div class="rule"></div>
   <div class="body">
     <div class="grid-3">
       <div class="card" style="align-items:center;text-align:center;border-top:5px solid var(--out);">
         <div class="card-h cout">影像分類</div>
-        <svg viewBox="0 0 360 155" width="360" height="155" style="width:100%;height:auto;margin:8px 0;" role="img" aria-label="圖片輸出單一標籤">
+        <svg viewBox="0 0 360 160" width="360" height="160" style="width:100%;height:auto;margin:8px 0;" role="img" aria-label="圖片輸出單一標籤">
           <rect x="14" y="20" width="116" height="106" rx="10" fill="#11161F" stroke="#58C4FF" stroke-width="3"/>
           <polygon points="34,110 72,38 110,110" fill="#2EE58B"/>
           <text x="168" y="84" text-anchor="middle" fill="#9BA7B9" font-family="JetBrains Mono" font-size="30">→</text>
           <rect x="206" y="38" width="142" height="70" rx="10" fill="rgba(46,229,139,0.18)" stroke="#2EE58B" stroke-width="3"/>
           <text x="277" y="82" text-anchor="middle" fill="#2EE58B" font-family="Noto Sans TC" font-size="26" font-weight="900">1 標籤</text>
         </svg>
-        <div class="card-p">Invariance · <b>AlexNet / VGG</b></div>
+        <div class="card-p">求 <b>Invariance</b></div>
       </div>
 
       <div class="card fragment" style="align-items:center;text-align:center;border-top:5px solid var(--ker);">
         <div class="card-h cker">物件偵測</div>
-        <svg viewBox="0 0 360 155" width="360" height="155" style="width:100%;height:auto;margin:8px 0;" role="img" aria-label="圖片輸出多個框">
+        <svg viewBox="0 0 360 160" width="360" height="160" style="width:100%;height:auto;margin:8px 0;" role="img" aria-label="圖片輸出多個框">
           <rect x="14" y="20" width="116" height="106" rx="10" fill="#11161F" stroke="#58C4FF" stroke-width="3"/>
           <circle cx="52" cy="76" r="20" fill="#F6C158"/><rect x="82" y="56" width="32" height="40" fill="#58C4FF"/>
           <text x="168" y="84" text-anchor="middle" fill="#9BA7B9" font-family="JetBrains Mono" font-size="30">→</text>
@@ -1090,110 +1242,77 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
           <rect x="220" y="42" width="48" height="54" fill="none" stroke="#F6C158" stroke-width="4"/>
           <rect x="284" y="44" width="48" height="60" fill="none" stroke="#2EE58B" stroke-width="4"/>
         </svg>
-        <div class="card-p">類別 ＋ 框 · <b>YOLO</b></div>
+        <div class="card-p">類別 ＋ 座標框 · <b>YOLO</b></div>
       </div>
 
       <div class="card fragment" style="align-items:center;text-align:center;border-top:5px solid var(--up);">
         <div class="card-h cup">語義分割</div>
-        <svg viewBox="0 0 360 155" width="360" height="155" style="width:100%;height:auto;margin:8px 0;" role="img" aria-label="圖片輸出像素遮罩">
+        <svg viewBox="0 0 360 160" width="360" height="160" style="width:100%;height:auto;margin:8px 0;" role="img" aria-label="圖片輸出像素遮罩">
           <rect x="14" y="20" width="116" height="106" rx="10" fill="#11161F" stroke="#58C4FF" stroke-width="3"/>
           <ellipse cx="72" cy="80" rx="38" ry="26" fill="#C084FC"/>
           <text x="168" y="84" text-anchor="middle" fill="#9BA7B9" font-family="JetBrains Mono" font-size="30">→</text>
           <rect x="206" y="20" width="142" height="106" rx="10" fill="#171226" stroke="#C084FC" stroke-width="3"/>
           <ellipse cx="277" cy="80" rx="44" ry="30" fill="#C084FC"/>
         </svg>
-        <div class="card-p">Equivariance · <b>沙漏網路</b></div>
+        <div class="card-p">求 <b>Equivariance</b> · 沙漏</div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ==================== SLIDE 20 : 10.5.1 ALEXNET (2012) ==================== -->
-<section class="slide" data-act="3" data-title="10.5.1 分類一：AlexNet 2012"
-  data-note="<b>原書 10.5.1 · Fig. 10.15–10.16：</b>2012 年 AlexNet 在 128 萬張圖、1,000 類 ImageNet 大賽中，Top-5 誤差從 ~25% 暴跌到 16.4%，Top-1 為 38.1%。5 層 Conv 加 3 層 FC 約 6,000 萬參數，但反直覺的是 Conv 只佔 6%，最後 3 層 FC 竟佔 94%！靠 2,048× 資料擴增、FC Dropout 與 Momentum 0.9 撐住泛化。">
-  <div class="kicker">04 // SECTION 10.5.1</div>
-  <h2>AlexNet 2012：8 層震撼 ImageNet</h2>
+<!-- ==================== SLIDE 24 : 10.5.1 CLASSIFICATION GENERAL ARCHITECTURE ==================== -->
+<section class="slide" data-act="3" data-title="10.5.1 影像分類：通用架構原理"
+  data-note="<b>聚焦底層原理，不背歷史模型名：</b>所有經典影像分類 CNN 共享同一套骨架——前半段反覆疊「小核 3×3 卷積 ＋ ReLU ＋ MaxPool」，空間一路縮小、通道一路加倍、感受野越撐越大並累積 Invariance；最後壓成小方塊 Flatten 拉平，交給 FC ＋ Softmax 做全圖投票！">
+  <div class="kicker">04 // SECTION 10.5.1 · 影像分類原理</div>
+  <h2>影像分類：一路縮圖抽特徵，最後 FC 投票</h2>
   <div class="rule"></div>
   <div class="body">
-    <div class="card" style="padding:16px 22px;margin-bottom:26px;flex-shrink:0;">
-      <svg viewBox="0 0 1360 104" width="1360" height="104" style="width:100%;height:auto;" role="img" aria-label="AlexNet 5 層卷積接 3 層全連接">
-        <g font-family="JetBrains Mono" text-anchor="middle" font-weight="800" font-size="25">
-          <rect x="8" y="16" width="218" height="72" rx="10" fill="rgba(88,196,255,0.16)" stroke="#58C4FF" stroke-width="3"/><text x="117" y="61" fill="#58C4FF">RGB 224²×3</text>
-          <text x="260" y="62" fill="#667387" font-size="30">→</text>
-          <rect x="294" y="16" width="380" height="72" rx="10" fill="rgba(46,229,139,0.16)" stroke="#2EE58B" stroke-width="3"/><text x="484" y="61" fill="#2EE58B">5 層 Conv ＋ MaxPool</text>
-          <text x="708" y="62" fill="#667387" font-size="30">→</text>
-          <rect x="742" y="16" width="318" height="72" rx="10" fill="rgba(248,113,113,0.16)" stroke="#F87171" stroke-width="3"/><text x="901" y="61" fill="#F87171">3 層 FC · 4096</text>
-          <text x="1094" y="62" fill="#667387" font-size="30">→</text>
-          <rect x="1128" y="16" width="224" height="72" rx="10" fill="rgba(192,132,252,0.16)" stroke="#C084FC" stroke-width="3"/><text x="1240" y="61" fill="#C084FC">1,000 類</text>
+    <div class="card" style="padding:18px 24px;margin-bottom:26px;flex-shrink:0;">
+      <svg viewBox="0 0 1360 118" width="1360" height="118" style="width:100%;height:auto;" role="img" aria-label="影像分類通用管線：RGB 輸入經反覆卷積與池化再拉平接 FC 與 Softmax">
+        <g font-family="JetBrains Mono" text-anchor="middle" font-weight="800">
+          <rect x="6" y="16" width="186" height="84" rx="10" fill="rgba(88,196,255,0.16)" stroke="#58C4FF" stroke-width="3"/>
+          <text x="99" y="54" fill="#58C4FF" font-size="24">RGB 圖</text>
+          <text x="99" y="86" fill="#F3F5F7" font-size="22">224²×3</text>
+          <text x="220" y="68" fill="#667387" font-size="28">→</text>
+
+          <rect x="248" y="16" width="466" height="84" rx="10" fill="rgba(46,229,139,0.16)" stroke="#2EE58B" stroke-width="3"/>
+          <text x="481" y="52" fill="#2EE58B" font-size="24">重複：3×3 Conv ＋ MaxPool</text>
+          <text x="481" y="86" fill="#9BA7B9" font-size="22">長寬 ÷2 · 通道 ×2 · 直到 7×7</text>
+          <text x="742" y="68" fill="#667387" font-size="28">→</text>
+
+          <rect x="770" y="16" width="218" height="84" rx="10" fill="rgba(246,193,88,0.16)" stroke="#F6C158" stroke-width="3"/>
+          <text x="879" y="54" fill="#F6C158" font-size="24">Flatten</text>
+          <text x="879" y="86" fill="#F3F5F7" font-size="22">拉成一長條</text>
+          <text x="1016" y="68" fill="#667387" font-size="28">→</text>
+
+          <rect x="1044" y="16" width="310" height="84" rx="10" fill="rgba(192,132,252,0.16)" stroke="#C084FC" stroke-width="3"/>
+          <text x="1199" y="54" fill="#C084FC" font-size="24">FC ＋ Softmax</text>
+          <text x="1199" y="86" fill="#F3F5F7" font-size="22">輸出 K 類機率</text>
         </g>
       </svg>
     </div>
 
     <div class="grid-3">
-      <div class="card" style="align-items:center;text-align:center;">
-        <div class="card-tag cout">Top-5 誤差</div>
-        <div class="big-num cout" style="font-size:66px;">16.4%</div>
-        <div class="card-p">原紀錄 ~25%</div>
+      <div class="card fragment" style="text-align:center;">
+        <div class="card-h cout">疊小核 3×3</div>
+        <div class="card-p">兩層 3×3 ＝ 5×5 視野<br>權重省 25 → 18</div>
       </div>
-      <div class="card fragment" style="align-items:center;text-align:center;border-color:var(--bad);">
-        <div class="card-tag cbad">6,000 萬參數</div>
-        <div class="big-num cbad" style="font-size:66px;">94% 在 FC</div>
-        <div class="card-p">Conv 只佔 6%</div>
+      <div class="card fragment" style="text-align:center;">
+        <div class="card-h cin">逐層 MaxPool</div>
+        <div class="card-p">換取大感受野<br>累積 Invariance</div>
       </div>
-      <div class="card fragment" style="align-items:center;text-align:center;">
-        <div class="card-tag cker">訓練秘訣</div>
-        <div class="card-h cker">Aug ＋ Dropout</div>
-        <div class="card-p">活用 Ch. 6–9 武器</div>
+      <div class="card fragment" style="text-align:center;">
+        <div class="card-h cup">最後 FC 投票</div>
+        <div class="card-p">彙整全圖特徵<br>決定整張圖標籤</div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ==================== SLIDE 21 : 10.5.1 VGG-19 (2014) ==================== -->
-<section class="slide" data-act="3" data-title="10.5.1 分類二：VGG-19 2014"
-  data-note="<b>原書 10.5.1 · Fig. 10.17 & 10.21：</b>VGG-19 放棄花俏大核，全部統一用 3×3 卷積核，每做一次 2×2 MaxPool 就把通道翻倍 64→128→256→512，疊到 19 層讓 Top-5 誤差再腰斬到 6.8%！重點：疊兩層 3×3 的視野跟一層 5×5 一樣，但權重從 25 顆省到 18 顆，還多賺一層 ReLU 非線性！">
-  <div class="kicker">04 // SECTION 10.5.1</div>
-  <h2>VGG-19 2014：只用 3×3 疊到 19 層</h2>
-  <div class="rule"></div>
-  <div class="body">
-    <div class="card" style="padding:20px 32px;">
-      <table class="tbl">
-        <thead>
-          <tr>
-            <th style="width:28%;">項目</th>
-            <th style="width:36%;">AlexNet · 2012</th>
-            <th style="width:36%;">VGG-19 · 2014</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>層數</td>
-            <td>8 層</td>
-            <td class="cout">19 層</td>
-          </tr>
-          <tr class="fragment">
-            <td>卷積核</td>
-            <td>11×11 → 5×5 → 3×3</td>
-            <td class="cout">統一 3×3</td>
-          </tr>
-          <tr class="fragment">
-            <td>Top-5 誤差</td>
-            <td>16.4% · 60M</td>
-            <td><span class="cout">6.8%</span> · <span class="cker">144M</span></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="punch fragment">
-      兩層 <code>3×3</code> ＝ <code>5×5</code> 視野 · 權重 <b>25 → 18</b>
-    </div>
-  </div>
-</section>
-
-<!-- ==================== SLIDE 22 : 10.5.2 OBJECT DETECTION (YOLO) ==================== -->
+<!-- ==================== SLIDE 25 : 10.5.2 OBJECT DETECTION (YOLO) ==================== -->
 <section class="slide" data-act="3" data-title="10.5.2 物件偵測：YOLO"
-  data-note="<b>原書 10.5.2 · Fig. 10.18：</b>YOLO 即 You Only Look Once。輸入 448×448 圖片先經 ImageNet 預訓練的 24 層卷積做 Transfer Learning 壓成 7×7 網格；每格直接吐出類別機率＋2 個邊界框 (x, y, w, h, conf)；最後刪掉低信心框並用 NMS 合併重疊框。單次前向就搞定！">
-  <div class="kicker">04 // SECTION 10.5.2</div>
+  data-note="<b>原書 10.5.2 · Fig. 10.18 精簡介紹：</b>物件數量不固定，但神經網路輸出維度必須固定。YOLO 的解法很直覺：把圖切成 7×7 網格，一次前向讓每格吐出類別機率＋2 組邊界框 (x, y, w, h, conf)，最後刪掉低信心框並用 NMS 合併重疊框。">
+  <div class="kicker">04 // SECTION 10.5.2 · 物件偵測</div>
   <h2>YOLO：單次前向，同時分類與畫框</h2>
   <div class="rule"></div>
   <div class="body">
@@ -1201,7 +1320,7 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
       <div class="card" style="align-items:center;text-align:center;">
         <div class="card-tag cin">STEP 1</div>
         <div class="card-h">切出 7×7 網格</div>
-        <svg viewBox="0 0 320 155" width="320" height="155" style="width:100%;height:auto;margin:6px 0;" role="img" aria-label="448 圖片壓成 7乘7 網格">
+        <svg viewBox="0 0 320 155" width="320" height="155" style="width:100%;height:auto;margin:6px 0;" role="img" aria-label="圖片壓成 7乘7 網格">
           <rect x="20" y="14" width="124" height="124" rx="8" fill="#11161F" stroke="#58C4FF" stroke-width="3"/>
           <g stroke="#58C4FF" stroke-opacity="0.4" stroke-width="1.5">
             <line x1="51" y1="14" x2="51" y2="138"/><line x1="82" y1="14" x2="82" y2="138"/><line x1="113" y1="14" x2="113" y2="138"/>
@@ -1212,7 +1331,7 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
           <rect x="206" y="38" width="102" height="76" rx="10" fill="rgba(46,229,139,0.16)" stroke="#2EE58B" stroke-width="3"/>
           <text x="257" y="85" text-anchor="middle" fill="#2EE58B" font-family="JetBrains Mono" font-size="26" font-weight="900">7×7</text>
         </svg>
-        <div class="card-p">24 Conv · Transfer</div>
+        <div class="card-p">固定輸出維度</div>
       </div>
 
       <div class="card fragment" style="align-items:center;text-align:center;">
@@ -1241,140 +1360,191 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
   </div>
 </section>
 
-<!-- ==================== SLIDE 23 : 10.5.3 SEMANTIC SEGMENTATION ==================== -->
-<section class="slide" data-act="3" data-title="10.5.3 語義分割：沙漏架構"
-  data-note="<b>原書 10.5.3 · Noh et al. 2015, Fig. 10.19–10.20：</b>前面全部積木一次合體！左半 Encoder 用 13 層 VGG 卷積加 MaxPool 壓縮到 7×7 抓全局語義，中間過 FC 4096 瓶頸，右半 Decoder 靠左半傳來的 MaxPool 座標做 Max Unpooling 還原邊緣細節，最後用 1×1 Conv 加逐像素 Softmax 替每顆像素分 21 類！">
-  <div class="kicker">04 // SECTION 10.5.3</div>
-  <h2>語義分割：Encoder–Decoder 沙漏</h2>
+<!-- ==================== SLIDE 26 : 10.5.3 SEGMENTATION 1/3 — WHY HOURGLASS? ==================== -->
+<section class="slide" data-act="3" data-title="10.5.3 分割一：為何做成沙漏？"
+  data-note="<b>展開講透語義分割第 1 頁：</b>語義分割要求「跟原圖一模一樣大的輸出，每一顆像素都要分類」。這會撞上一個兩難：如果一路縮小，邊界位置糊掉了；如果全程維持 224×224 不縮圖，每層只看 3×3，感受野太小根本看不懂這塊黑黑的是輪胎還是樹影！所以必須「先縮再放」做成沙漏！">
+  <div class="kicker">04 // SECTION 10.5.3 · 語義分割 1/3</div>
+  <h2>語義分割的兩難：為什麼要做成沙漏？</h2>
   <div class="rule"></div>
   <div class="body">
-    <div class="canvas" style="padding:20px 24px;margin-bottom:24px;">
-      <svg viewBox="0 0 1340 315" width="1340" height="315" style="width:100%;height:auto;" role="img" aria-label="Encoder-Decoder 沙漏架構大圖">
+    <div class="grid-2">
+      <div class="card" style="border-top:5px solid var(--bad);">
+        <div class="card-tag cbad">困境 A · 只做縮小</div>
+        <div class="card-h">看得懂「是什麼」</div>
+        <div class="card-p cbad">但縮到 7×7，像素邊界全糊掉</div>
+      </div>
+      <div class="card fragment" style="border-top:5px solid var(--ker);">
+        <div class="card-tag cker">困境 B · 全程不縮</div>
+        <div class="card-h">留得住「在哪裡」</div>
+        <div class="card-p cker">但視野太小看不見整隻物體，算力爆</div>
+      </div>
+    </div>
+    <div class="punch fragment" style="text-align:center;">
+      解法：<b>Encoder–Decoder</b> — 先縮看懂「是什麼」，再放回找「在哪裡」！
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 27 : 10.5.3 SEGMENTATION 2/3 — CONCRETE 4x4 TRACE ==================== -->
+<section class="slide" data-act="3" data-title="10.5.3 分割二：4×4 還原實例"
+  data-note="<b>展開講透語義分割第 2 頁 — 具體數值實例：</b>大家最常問「縮成 7×7 了，放大時怎麼知道邊緣原本在哪？」答案就在這四格！左半 Encoder 做 MaxPool 時，不只留最大值 [[6,8],[8,4]]，還偷偷抄下 4 個最大值原本的座標；等右半 Decoder 算完新語義 [[9,7],[5,2]]，Max Unpooling 直接塞回原座標、其餘補 0，再靠一層 3×3 Conv 把 0 平滑填滿，邊緣就神奇地精準回來了！">
+  <div class="kicker">04 // SECTION 10.5.3 · 語義分割 2/3 · 具體實例</div>
+  <h2>縮完怎麼找回邊界？實例看 MaxPool → UnPool</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="grid-4" style="flex:1;align-items:stretch;">
+      <!-- Step 1 -->
+      <div class="card" style="align-items:center;text-align:center;padding:20px 16px;">
+        <div class="card-tag cin">① Encoder 4×4</div>
+        <svg viewBox="0 0 184 184" width="184" height="184" style="width:100%;height:auto;max-width:180px;" role="img" aria-label="輸入 4乘4 標記四個最大值座標">
+          <g font-family="JetBrains Mono" text-anchor="middle" font-weight="800" font-size="22">
+            <rect x="4" y="4" width="84" height="84" rx="8" fill="#141922" stroke="#58C4FF" stroke-width="2"/>
+            <rect x="96" y="4" width="84" height="84" rx="8" fill="#141922" stroke="#F6C158" stroke-width="2"/>
+            <rect x="4" y="96" width="84" height="84" rx="8" fill="#141922" stroke="#2EE58B" stroke-width="2"/>
+            <rect x="96" y="96" width="84" height="84" rx="8" fill="#141922" stroke="#C084FC" stroke-width="2"/>
+            <!-- Highlight max cells -->
+            <rect x="10" y="48" width="34" height="34" rx="6" fill="rgba(88,196,255,0.32)"/>
+            <rect x="140" y="48" width="34" height="34" rx="6" fill="rgba(246,193,88,0.32)"/>
+            <rect x="48" y="140" width="34" height="34" rx="6" fill="rgba(46,229,139,0.32)"/>
+            <rect x="140" y="102" width="34" height="34" rx="6" fill="rgba(192,132,252,0.32)"/>
+
+            <text x="27" y="34" fill="#667387">1</text><text x="65" y="34" fill="#667387">3</text><text x="119" y="34" fill="#667387">5</text><text x="157" y="34" fill="#667387">3</text>
+            <text x="27" y="72" fill="#58C4FF">6</text><text x="65" y="72" fill="#667387">2</text><text x="119" y="72" fill="#667387">0</text><text x="157" y="72" fill="#F6C158">8</text>
+            <text x="27" y="126" fill="#667387">4</text><text x="65" y="126" fill="#667387">6</text><text x="119" y="126" fill="#667387">1</text><text x="157" y="126" fill="#C084FC">4</text>
+            <text x="27" y="164" fill="#667387">2</text><text x="65" y="164" fill="#2EE58B">8</text><text x="119" y="164" fill="#667387">0</text><text x="157" y="164" fill="#667387">3</text>
+          </g>
+        </svg>
+        <div class="card-p" style="font-size:24px;">MaxPool <b>記下座標</b></div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="card fragment" style="align-items:center;text-align:center;padding:20px 16px;">
+        <div class="card-tag cker">② 壓縮後 2×2</div>
+        <svg viewBox="0 0 156 156" width="156" height="156" style="max-width:150px;" role="img" aria-label="深層更新後的 2乘2 語義特徵 9, 7, 5, 2">
+          <g font-family="JetBrains Mono" text-anchor="middle" font-weight="900" font-size="32">
+            <rect x="6" y="6" width="68" height="68" rx="10" fill="rgba(88,196,255,0.2)" stroke="#58C4FF" stroke-width="3"/><text x="40" y="51" fill="#58C4FF">9</text>
+            <rect x="82" y="6" width="68" height="68" rx="10" fill="rgba(246,193,88,0.2)" stroke="#F6C158" stroke-width="3"/><text x="116" y="51" fill="#F6C158">7</text>
+            <rect x="6" y="82" width="68" height="68" rx="10" fill="rgba(46,229,139,0.2)" stroke="#2EE58B" stroke-width="3"/><text x="40" y="127" fill="#2EE58B">5</text>
+            <rect x="82" y="82" width="68" height="68" rx="10" fill="rgba(192,132,252,0.2)" stroke="#C084FC" stroke-width="3"/><text x="116" y="127" fill="#C084FC">2</text>
+          </g>
+        </svg>
+        <div class="card-p" style="font-size:24px;">深層算完新語義</div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="card fragment" style="align-items:center;text-align:center;padding:20px 16px;border-color:var(--up);">
+        <div class="card-tag cup">③ Max Unpooling</div>
+        <svg viewBox="0 0 184 184" width="184" height="184" style="width:100%;height:auto;max-width:180px;" role="img" aria-label="Max Unpooling 把 9, 7, 5, 2 放回原先四個最大格位置">
+          <g font-family="JetBrains Mono" text-anchor="middle" font-weight="800" font-size="22">
+            <rect x="4" y="4" width="84" height="84" rx="8" fill="#141922" stroke="#58C4FF" stroke-width="2"/>
+            <rect x="96" y="4" width="84" height="84" rx="8" fill="#141922" stroke="#F6C158" stroke-width="2"/>
+            <rect x="4" y="96" width="84" height="84" rx="8" fill="#141922" stroke="#2EE58B" stroke-width="2"/>
+            <rect x="96" y="96" width="84" height="84" rx="8" fill="#141922" stroke="#C084FC" stroke-width="2"/>
+            <rect x="10" y="48" width="34" height="34" rx="6" fill="rgba(88,196,255,0.32)"/>
+            <rect x="140" y="48" width="34" height="34" rx="6" fill="rgba(246,193,88,0.32)"/>
+            <rect x="48" y="140" width="34" height="34" rx="6" fill="rgba(46,229,139,0.32)"/>
+            <rect x="140" y="102" width="34" height="34" rx="6" fill="rgba(192,132,252,0.32)"/>
+
+            <text x="27" y="34" fill="#4E596C">0</text><text x="65" y="34" fill="#4E596C">0</text><text x="119" y="34" fill="#4E596C">0</text><text x="157" y="34" fill="#4E596C">0</text>
+            <text x="27" y="72" fill="#58C4FF">9</text><text x="65" y="72" fill="#4E596C">0</text><text x="119" y="72" fill="#4E596C">0</text><text x="157" y="72" fill="#F6C158">7</text>
+            <text x="27" y="126" fill="#4E596C">0</text><text x="65" y="126" fill="#4E596C">0</text><text x="119" y="126" fill="#4E596C">0</text><text x="157" y="126" fill="#C084FC">2</text>
+            <text x="27" y="164" fill="#4E596C">0</text><text x="65" y="164" fill="#2EE58B">5</text><text x="119" y="164" fill="#4E596C">0</text><text x="157" y="164" fill="#4E596C">0</text>
+          </g>
+        </svg>
+        <div class="card-p cup" style="font-size:24px;">按原座標填回！</div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="card fragment" style="align-items:center;text-align:center;padding:20px 16px;border-color:var(--out);">
+        <div class="card-tag cout">④ 3×3 Conv 補滿</div>
+        <svg viewBox="0 0 184 184" width="184" height="184" style="width:100%;height:auto;max-width:180px;" role="img" aria-label="3乘3卷積把零平滑填成完整輪廓">
+          <rect x="6" y="6" width="172" height="172" rx="12" fill="rgba(46,229,139,0.12)" stroke="#2EE58B" stroke-width="3"/>
+          <g fill="#2EE58B" opacity="0.72">
+            <rect x="20" y="20" width="32" height="32" rx="5" opacity="0.35"/><rect x="58" y="20" width="32" height="32" rx="5" opacity="0.45"/><rect x="96" y="20" width="32" height="32" rx="5" opacity="0.55"/><rect x="134" y="20" width="32" height="32" rx="5" opacity="0.65"/>
+            <rect x="20" y="58" width="32" height="32" rx="5" opacity="0.95"/><rect x="58" y="58" width="32" height="32" rx="5" opacity="0.65"/><rect x="96" y="58" width="32" height="32" rx="5" opacity="0.6"/><rect x="134" y="58" width="32" height="32" rx="5" opacity="0.9"/>
+            <rect x="20" y="96" width="32" height="32" rx="5" opacity="0.55"/><rect x="58" y="96" width="32" height="32" rx="5" opacity="0.7"/><rect x="96" y="96" width="32" height="32" rx="5" opacity="0.5"/><rect x="134" y="96" width="32" height="32" rx="5" opacity="0.75"/>
+            <rect x="20" y="134" width="32" height="32" rx="5" opacity="0.45"/><rect x="58" y="134" width="32" height="32" rx="5" opacity="0.85"/><rect x="96" y="134" width="32" height="32" rx="5" opacity="0.4"/><rect x="134" y="134" width="32" height="32" rx="5" opacity="0.35"/>
+          </g>
+        </svg>
+        <div class="card-p cout" style="font-size:24px;">把 0 補成完整邊緣</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 28 : 10.5.3 SEGMENTATION 3/3 — FULL HOURGLASS ==================== -->
+<section class="slide" data-act="3" data-title="10.5.3 分割三：完整沙漏＋1×1上色"
+  data-note="<b>展開講透語義分割第 3 頁 — 全架構合體：</b>把上一頁的 4×4 原理重複疊幾層，就是完整的 Encoder–Decoder 沙漏！左半一路從 224² 壓成 7² 看懂全局，右半靠跳接傳過來的 MaxPool 座標一層層還原回 224²，最後接 1×1 Conv 把每顆像素的通道轉成 21 類分數，逐像素跑 Softmax 上色！">
+  <div class="kicker">04 // SECTION 10.5.3 · 語義分割 3/3</div>
+  <h2>完整沙漏：每層傳座標，最後 1×1 逐像素上色</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="canvas" style="padding:20px 24px;margin-bottom:22px;">
+      <svg viewBox="0 0 1340 315" width="1340" height="315" style="width:100%;height:auto;" role="img" aria-label="Encoder-Decoder 完整沙漏架構大圖">
         <g font-family="JetBrains Mono" text-anchor="middle" font-weight="800">
-          <!-- Skip arc clearly above blocks -->
-          <path d="M276,78 Q670,18 1064,78" fill="none" stroke="#F6C158" stroke-width="4" stroke-dasharray="10 7"/>
-          <text x="670" y="28" fill="#F6C158" font-size="24">傳遞 MaxPool 最大值座標 → 還原邊緣</text>
+          <path d="M294,76 Q670,18 1046,76" fill="none" stroke="#F6C158" stroke-width="4" stroke-dasharray="10 7"/>
+          <text x="670" y="28" fill="#F6C158" font-size="24">每層傳遞 MaxPool 最大值座標</text>
 
-          <!-- 5 clean large blocks -->
-          <rect x="20" y="64" width="144" height="196" rx="12" fill="rgba(88,196,255,0.16)" stroke="#58C4FF" stroke-width="3"/>
-          <text x="92" y="152" fill="#58C4FF" font-size="25">輸入</text>
-          <text x="92" y="190" fill="#F3F5F7" font-size="22">224²×3</text>
+          <rect x="18" y="64" width="144" height="196" rx="12" fill="rgba(88,196,255,0.16)" stroke="#58C4FF" stroke-width="3"/>
+          <text x="90" y="152" fill="#58C4FF" font-size="25">輸入</text>
+          <text x="90" y="190" fill="#F3F5F7" font-size="22">224²×3</text>
 
-          <rect x="196" y="84" width="196" height="156" rx="12" fill="rgba(46,229,139,0.16)" stroke="#2EE58B" stroke-width="3"/>
-          <text x="294" y="152" fill="#2EE58B" font-size="25">Encoder</text>
-          <text x="294" y="190" fill="#9BA7B9" font-size="22">VGG + Pool</text>
+          <rect x="194" y="84" width="198" height="156" rx="12" fill="rgba(46,229,139,0.16)" stroke="#2EE58B" stroke-width="3"/>
+          <text x="293" y="152" fill="#2EE58B" font-size="25">Encoder</text>
+          <text x="293" y="190" fill="#9BA7B9" font-size="22">Conv+Pool</text>
 
-          <rect x="424" y="110" width="136" height="104" rx="12" fill="rgba(46,229,139,0.22)" stroke="#2EE58B" stroke-width="3"/>
-          <text x="492" y="170" fill="#F3F5F7" font-size="24">7²×512</text>
+          <rect x="424" y="110" width="134" height="104" rx="12" fill="rgba(46,229,139,0.22)" stroke="#2EE58B" stroke-width="3"/>
+          <text x="491" y="170" fill="#F3F5F7" font-size="24">7²×512</text>
 
-          <rect x="592" y="102" width="160" height="120" rx="12" fill="rgba(246,193,88,0.18)" stroke="#F6C158" stroke-width="3.5"/>
-          <text x="672" y="155" fill="#F6C158" font-size="24">FC 瓶頸</text>
-          <text x="672" y="190" fill="#F3F5F7" font-size="22">4096</text>
+          <rect x="590" y="102" width="160" height="120" rx="12" fill="rgba(246,193,88,0.18)" stroke="#F6C158" stroke-width="3.5"/>
+          <text x="670" y="155" fill="#F6C158" font-size="24">全局瓶頸</text>
+          <text x="670" y="190" fill="#F3F5F7" font-size="22">整合全圖</text>
 
-          <rect x="784" y="110" width="136" height="104" rx="12" fill="rgba(192,132,252,0.22)" stroke="#C084FC" stroke-width="3"/>
-          <text x="852" y="170" fill="#F3F5F7" font-size="24">7²×512</text>
+          <rect x="782" y="110" width="134" height="104" rx="12" fill="rgba(192,132,252,0.22)" stroke="#C084FC" stroke-width="3"/>
+          <text x="849" y="170" fill="#F3F5F7" font-size="24">7²×512</text>
 
-          <rect x="952" y="84" width="196" height="156" rx="12" fill="rgba(192,132,252,0.16)" stroke="#C084FC" stroke-width="3"/>
-          <text x="1050" y="152" fill="#C084FC" font-size="25">Decoder</text>
-          <text x="1050" y="190" fill="#9BA7B9" font-size="22">UnPool+3×3</text>
+          <rect x="948" y="84" width="198" height="156" rx="12" fill="rgba(192,132,252,0.16)" stroke="#C084FC" stroke-width="3"/>
+          <text x="1047" y="152" fill="#C084FC" font-size="25">Decoder</text>
+          <text x="1047" y="190" fill="#9BA7B9" font-size="22">UnPool+Conv</text>
 
-          <rect x="1180" y="64" width="144" height="196" rx="12" fill="rgba(46,229,139,0.18)" stroke="#2EE58B" stroke-width="3.5"/>
-          <text x="1252" y="148" fill="#2EE58B" font-size="24">1×1</text>
-          <text x="1252" y="186" fill="#F3F5F7" font-size="22">224²×21</text>
+          <rect x="1178" y="64" width="146" height="196" rx="12" fill="rgba(46,229,139,0.18)" stroke="#2EE58B" stroke-width="3.5"/>
+          <text x="1251" y="146" fill="#2EE58B" font-size="24">1×1 Conv</text>
+          <text x="1251" y="186" fill="#F3F5F7" font-size="22">224²×21</text>
 
-          <text x="340" y="298" fill="#2EE58B" font-size="23">◄── 壓縮抓「是什麼」 ──►</text>
-          <text x="1000" y="298" fill="#C084FC" font-size="23">◄── 放大找「在哪裡」 ──►</text>
+          <text x="340" y="298" fill="#2EE58B" font-size="23">◄── 壓縮懂「是什麼」 ──►</text>
+          <text x="1000" y="298" fill="#C084FC" font-size="23">◄── 還原找「在哪裡」 ──►</text>
         </g>
       </svg>
     </div>
-    <div class="grid-3" style="flex:0 0 auto;">
-      <div class="card fragment" style="padding:18px 24px;text-align:center;"><div class="card-h cout" style="font-size:30px;">① 壓縮看全局</div></div>
-      <div class="card fragment" style="padding:18px 24px;text-align:center;"><div class="card-h cker" style="font-size:30px;">② UnPool 找邊界</div></div>
-      <div class="card fragment" style="padding:18px 24px;text-align:center;"><div class="card-h cup" style="font-size:30px;">③ 1×1 逐像素上色</div></div>
+    <div class="punch fragment" style="text-align:center;">
+      最後每顆像素用 <b>1×1 Conv ＋ Softmax</b> 選出最高機率類別上色
     </div>
   </div>
 </section>
 
-<!-- ==================== SLIDE 24 : CHAPTER 10 NOTES ==================== -->
-<section class="slide" data-act="3" data-title="Notes：減參、Dropout、可視化"
-  data-note="<b>原書章末 Notes 三大實戰觀念：</b>1) 幫卷積減肥：Depthwise 每通道獨立捲、Separable 拆成 3×1 再 1×3、Inception 並排多尺度；2) 一般 Dropout 遮單點會被相鄰像素補回，要改整條通道一起關掉的 Spatial Dropout 或挖塊的 Cutout；3) Network Dissection 證明淺層認顏色邊緣、中層認零件、深層認完整物件。">
-  <div class="kicker">04 // CHAPTER 10 NOTES</div>
-  <h2>實戰補充：減參、Dropout、可視化</h2>
-  <div class="rule"></div>
-  <div class="body">
-    <div class="grid-3">
-      <div class="card" style="gap:20px;">
-        <div class="card-tag cout">1 · 省參數變體</div>
-        <div class="card-h">拆開卷積</div>
-        <div class="card-p">Depthwise · Separable<br>Inception 多尺度</div>
-      </div>
-      <div class="card fragment" style="gap:20px;">
-        <div class="card-tag cbad">2 · 卷積正規化</div>
-        <div class="card-h">Spatial Dropout</div>
-        <div class="card-p">鄰居太相關<br>改關整條通道 / Cutout</div>
-      </div>
-      <div class="card fragment" style="gap:20px;">
-        <div class="card-tag cin">3 · 神經元看什麼</div>
-        <div class="card-h">層級分工</div>
-        <div class="card-p">邊緣 → 零件 → 整隻物體</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ==================== SLIDE 25 : SUMMARY ==================== -->
+<!-- ==================== SLIDE 29 : SUMMARY ==================== -->
 <section class="slide" data-act="3" data-title="總結：第 10 章四句回顧"
-  data-note="<b>口頭快速複習全章：</b>這四行可以直接點擊跳回各章複習：1) 局部＋共享解決爆炸並得 Equivariance；2) 卷積是稀疏 FC，靠 Inductive Bias 擊敗全連接；3) 2D 積木含 RGB 核、MaxPool、UnPool、1×1；4) 應用涵蓋分類、偵測、分割。">
+  data-note="<b>完美收尾：</b>點任何一列可以跳回對應段複習！整章最核心的一句話：CNN 用局部與共享把對影像的先驗知識 Inductive Bias 寫進架構，再搭配縮放與 1×1 積木，就撐起分類、偵測與語義分割。">
   <div class="kicker">04 // SUMMARY</div>
-  <h2>第 10 章四句回顧</h2>
+  <h2>第 10 章核心原理總回顧</h2>
   <div class="rule"></div>
   <div class="body" style="gap:20px;">
     <button type="button" class="card" data-jump="1" style="flex-direction:row;align-items:center;gap:28px;text-align:left;cursor:pointer;padding:24px 32px;">
-      <span class="mono cout" style="font-size:28px;font-weight:900;min-width:120px;">01 動機</span>
-      <span style="font-size:32px;font-weight:800;">局部 ＋ 共享 → 省參數、天生 Equivariance</span>
+      <span class="mono cout" style="font-size:28px;font-weight:900;min-width:130px;">01 動機</span>
+      <span style="font-size:32px;font-weight:800;">局部 ＋ 共享 → 壓低參數、天生 Equivariance</span>
     </button>
-    <button type="button" class="card" data-jump="5" style="flex-direction:row;align-items:center;gap:28px;text-align:left;cursor:pointer;padding:24px 32px;">
-      <span class="mono cin" style="font-size:28px;font-weight:900;min-width:120px;">02 本質</span>
-      <span style="font-size:32px;font-weight:800;">卷積 ＝ 稀疏 FC · 靠 <b>Inductive Bias</b> 勝出</span>
+    <button type="button" class="card" data-jump="6" style="flex-direction:row;align-items:center;gap:28px;text-align:left;cursor:pointer;padding:24px 32px;">
+      <span class="mono cin" style="font-size:28px;font-weight:900;min-width:130px;">02 原理</span>
+      <span style="font-size:32px;font-weight:800;">卷積 ＝ 稀疏 FC · 多通道分工 · <b>Inductive Bias</b></span>
     </button>
-    <button type="button" class="card" data-jump="14" style="flex-direction:row;align-items:center;gap:28px;text-align:left;cursor:pointer;padding:24px 32px;">
-      <span class="mono cker" style="font-size:28px;font-weight:900;min-width:120px;">03 積木</span>
-      <span style="font-size:32px;font-weight:800;">RGB 核 · MaxPool · UnPool · 1×1 Conv</span>
+    <button type="button" class="card" data-jump="17" style="flex-direction:row;align-items:center;gap:28px;text-align:left;cursor:pointer;padding:24px 32px;">
+      <span class="mono cker" style="font-size:28px;font-weight:900;min-width:130px;">03 積木</span>
+      <span style="font-size:32px;font-weight:800;">RGB 核 · MaxPool · UnPool · 1×1 混通道</span>
     </button>
-    <button type="button" class="card" data-jump="18" style="flex-direction:row;align-items:center;gap:28px;text-align:left;cursor:pointer;padding:24px 32px;">
-      <span class="mono cup" style="font-size:28px;font-weight:900;min-width:120px;">04 應用</span>
-      <span style="font-size:32px;font-weight:800;">AlexNet / VGG · YOLO · Encoder–Decoder</span>
+    <button type="button" class="card" data-jump="22" style="flex-direction:row;align-items:center;gap:28px;text-align:left;cursor:pointer;padding:24px 32px;">
+      <span class="mono cup" style="font-size:28px;font-weight:900;min-width:130px;">04 任務</span>
+      <span style="font-size:32px;font-weight:800;">分類縮圖 · YOLO 切格 · Encoder–Decoder 沙漏</span>
     </button>
-  </div>
-</section>
-
-<!-- ==================== SLIDE 26 : CH. 11 CLIFFHANGER ==================== -->
-<section class="slide" data-act="3" data-title="伏筆：第 11 章 ResNet"
-  data-note="<b>原書 Fig. 10.21 完美收尾：</b>AlexNet 8 層 16.4%、VGG 19 層 6.8%，那直接疊到 100 層呢？竟然「連訓練集誤差都變差」！直接交棒給第 11 章 Residual Networks！">
-  <div class="kicker">04 // NEXT CHAPTER</div>
-  <h2>最後一題：直接疊 100 層會更強嗎？</h2>
-  <div class="rule"></div>
-  <div class="body">
-    <div class="grid-3" style="max-height:300px;">
-      <div class="card" style="align-items:center;text-align:center;">
-        <div class="card-tag cmut">AlexNet</div>
-        <div class="big-num" style="font-size:62px;">8 層</div>
-        <div class="card-p">16.4%</div>
-      </div>
-      <div class="card fragment" style="align-items:center;text-align:center;">
-        <div class="card-tag cout">VGG-19</div>
-        <div class="big-num cout" style="font-size:62px;">19 層</div>
-        <div class="card-p cout">6.8%</div>
-      </div>
-      <div class="card fragment" style="align-items:center;text-align:center;border-color:var(--bad);">
-        <div class="card-tag cbad">純疊更深</div>
-        <div class="big-num cbad" style="font-size:62px;">100 層 ✕</div>
-        <div class="card-p cbad">連訓練都退步！</div>
-      </div>
-    </div>
-    <div class="punch fragment" style="text-align:center;font-size:40px;margin-top:34px;border-left:none;border:2.5px solid var(--out);background:var(--out2);">
-      解法 → 第 11 章 <span class="cout">Residual Networks · ResNet</span>
-    </div>
   </div>
 </section>
 
@@ -1392,9 +1562,9 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
 
 <!-- ==================== FOOTER RAIL ==================== -->
 <footer id="rail" aria-label="投影片進度與控制列">
-  <span class="where" id="r-where">01 動機</span>
+  <span class="where" id="r-where">01 名詞與動機</span>
   <div class="bar" id="r-bar"></div>
-  <span class="num" id="r-num">1 / 26</span>
+  <span class="num" id="r-num">1 / 29</span>
   <button type="button" id="b-prev" title="上一步 (←)" aria-label="上一步">‹</button>
   <button type="button" id="b-next" title="下一步 (→)" aria-label="下一步">›</button>
   <button type="button" id="b-note" title="講者備註 (N)" aria-label="講者備註">N</button>
@@ -1406,7 +1576,7 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
 
 <script>
 (() => {
-  const ACTS = ['01 動機', '02 1D 本質', '03 2D 積木', '04 視覺應用'];
+  const ACTS = ['01 名詞與動機', '02 1D 核心原理', '03 2D 積木', '04 三大任務'];
   const slides = [...document.querySelectorAll('.slide')];
   const stage = document.getElementById('stage');
   const railWhere = document.getElementById('r-where');
@@ -1524,7 +1694,7 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
   }
   window.addEventListener('hashchange', readHash);
 
-  /* ==================== INTERACTIVE 1/4 : SLIDE 5 ==================== */
+  /* ==================== INTERACTIVE 1/4 : SLIDE 6 ==================== */
   const s5Sl = document.getElementById('s5-sl');
   const s5Lbl = document.getElementById('s5-lbl');
   const s5Inv = document.getElementById('s5-inv');
@@ -1582,7 +1752,7 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
   document.getElementById('s5-r').addEventListener('click', () => drawS5(60));
   drawS5(0);
 
-  /* ==================== INTERACTIVE 2/4 : SLIDE 7 ==================== */
+  /* ==================== INTERACTIVE 2/4 : SLIDE 8 ==================== */
   const X7 = [1, 1, 4, 4, 1, 1];
   const K7 = [[-1, 0, 1], [1, 2, 1]];
   let s7K = 0, s7Pad = 'zero', s7Step = 0;
@@ -1675,7 +1845,7 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
   }));
   drawS7();
 
-  /* ==================== INTERACTIVE 3/4 : SLIDE 12 ==================== */
+  /* ==================== INTERACTIVE 3/4 : SLIDE 15 ==================== */
   const RF_LAYERS = [
     { name: 'Input x', n: 11, y: 340, xs: [230, 336, 442, 548, 654, 760, 866, 972, 1078, 1184, 1290] },
     { name: 'H₁ · K3', n: 9,  y: 262, xs: [336, 442, 548, 654, 760, 866, 972, 1078, 1184] },
@@ -1764,7 +1934,7 @@ input[type=range] { accent-color: var(--out); cursor: pointer; height: 28px; }
   }));
   drawS12();
 
-  /* ==================== INTERACTIVE 4/4 : SLIDE 15 ==================== */
+  /* ==================== INTERACTIVE 4/4 : SLIDE 18 ==================== */
   const img15 = [
     [0, 0, 1, 1, 0, 0],
     [0, 0, 1, 1, 0, 0],
