@@ -1,0 +1,3442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 10: Convolutional Networks — Understanding Deep Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   =========================================== */
+:root {
+    color-scheme: dark;
+    --stage-bg: #080A0E;
+    --slide-bg: #0F1218;
+    --surface: #161B22;
+    --surface-2: #1C222B;
+    --border: #262D38;
+    --border-strong: #374151;
+    --mint: #2EE58B;
+    --mint-soft: rgba(46, 229, 139, 0.12);
+    --cyan: #58C4FF;
+    --cyan-soft: rgba(88, 196, 255, 0.13);
+    --amber: #F6C158;
+    --amber-soft: rgba(246, 193, 88, 0.13);
+    --red: #F87171;
+    --red-soft: rgba(248, 113, 113, 0.14);
+    --purple: #C084FC;
+    --purple-soft: rgba(192, 132, 252, 0.14);
+    --text: #F3F5F7;
+    --muted: #9AA5B4;
+    --dim: #647082;
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-sans);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+}
+
+:where(button, a, input, [tabindex]):focus-visible {
+    outline: 3px solid var(--mint);
+    outline-offset: 3px;
+}
+
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg);
+}
+
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg);
+}
+
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg);
+    transition: opacity 0.34s var(--ease), transform 0.38s var(--ease), visibility 0s linear 0.38s;
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+    transform: translate(0, 0) !important;
+    transition: opacity 0.34s var(--ease), transform 0.38s var(--ease), visibility 0s linear 0s;
+}
+
+.slide.enter-right { transform: translateX(64px); }
+.slide.enter-left { transform: translateX(-64px); }
+.slide.enter-down { transform: translateY(50px); }
+.slide.enter-up { transform: translateY(-50px); }
+
+.slide::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 86% 12%, rgba(46, 229, 139, 0.048) 0%, transparent 46%);
+    pointer-events: none;
+}
+
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* Fragments */
+.fragment {
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+    transition: opacity 0.28s var(--ease), transform 0.28s var(--ease);
+}
+
+.fragment.shown {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+/* ===========================================
+   SLIDE SHELL & TYPOGRAPHY
+   =========================================== */
+.slide-inner {
+    width: 100%;
+    height: 100%;
+    padding: 64px 96px 84px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.slide-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+}
+
+.kicker {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--mint);
+    text-transform: uppercase;
+}
+
+.coord-tag {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    color: var(--dim);
+    letter-spacing: 0.1em;
+}
+
+.mint-rule {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(46, 229, 139, 0.58) 0%, rgba(38, 45, 56, 0.5) 48%, transparent 100%);
+    margin-bottom: 24px;
+    flex-shrink: 0;
+}
+
+.slide-title {
+    font-family: var(--font-display);
+    font-size: 46px;
+    font-weight: 800;
+    line-height: 1.16;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 22px;
+    flex-shrink: 0;
+}
+
+.slide-lead {
+    font-size: 25px;
+    line-height: 1.52;
+    color: var(--muted);
+    margin-bottom: 22px;
+    flex-shrink: 0;
+}
+
+.slide-foot {
+    margin-top: auto;
+    margin-left: 340px;
+    margin-right: 170px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(38, 45, 56, 0.7);
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--dim);
+    flex-shrink: 0;
+}
+
+/* Covers */
+.deck-cover {
+    justify-content: space-between;
+    padding-top: 92px;
+    padding-bottom: 58px;
+}
+
+.cover-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--mint);
+}
+
+.cover-h1 {
+    font-family: var(--font-display);
+    font-size: 108px;
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    margin: 22px 0 24px;
+}
+
+.cover-sub {
+    font-size: 31px;
+    color: var(--muted);
+    line-height: 1.55;
+    max-width: 1180px;
+}
+
+.cover-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 40px;
+}
+
+.chip {
+    font-family: var(--font-mono);
+    font-size: 17px;
+    padding: 10px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+.chip-mint {
+    border-color: rgba(46, 229, 139, 0.45);
+    color: var(--mint);
+    background: var(--mint-soft);
+}
+
+.cover-foot {
+    margin-left: 340px;
+    margin-right: 140px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    color: var(--muted);
+}
+
+.sec-cover {
+    justify-content: center;
+}
+
+.sec-kicker {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--mint);
+    margin-bottom: 22px;
+}
+
+.sec-title {
+    font-family: var(--font-display);
+    font-size: 86px;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    margin-bottom: 26px;
+}
+
+.sec-quote {
+    font-size: 30px;
+    color: var(--muted);
+    line-height: 1.55;
+    max-width: 1280px;
+    font-style: italic;
+}
+
+.sec-bar {
+    width: 96px;
+    height: 4px;
+    background: var(--mint);
+    margin-top: 38px;
+}
+
+/* Index grid */
+.index-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 24px;
+    flex: 1;
+    min-height: 0;
+}
+
+.index-tile {
+    appearance: none;
+    font: inherit;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 28px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: border-color 0.18s, transform 0.18s, background 0.18s;
+}
+
+.index-tile:hover {
+    border-color: var(--mint);
+    background: var(--surface-2);
+    transform: translateY(-3px);
+}
+
+.index-id { font-family: var(--font-mono); font-size: 17px; font-weight: 700; color: var(--mint); margin-bottom: 10px; }
+.index-title { font-family: var(--font-display); font-size: 28px; font-weight: 800; color: var(--text); margin-bottom: 10px; }
+.index-topic { font-size: 21px; color: var(--muted); line-height: 1.48; }
+.index-foot { font-family: var(--font-mono); font-size: 15px; color: var(--cyan); padding-top: 14px; border-top: 1px solid var(--border); }
+
+/* Clean bullets, cards, math & callouts */
+.points {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.points.compact { gap: 14px; }
+
+.points li {
+    position: relative;
+    padding-left: 32px;
+    font-size: 27px;
+    line-height: 1.52;
+    color: var(--text);
+}
+
+.points.compact li {
+    font-size: 23px;
+    line-height: 1.48;
+}
+
+.points li::before {
+    content: "▸";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--mint);
+    font-weight: 700;
+}
+
+.callout {
+    padding: 18px 24px;
+    background: var(--surface);
+    border-left: 4px solid var(--mint);
+    font-size: 22px;
+    line-height: 1.52;
+    color: var(--text);
+}
+
+.callout.cyan { border-left-color: var(--cyan); }
+.callout.amber { border-left-color: var(--amber); }
+.callout.red { border-left-color: var(--red); }
+.callout.purple { border-left-color: var(--purple); }
+
+.formula-box {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-left: 4px solid var(--mint);
+    padding: 20px 28px;
+    font-family: var(--font-mono);
+    font-size: 26px;
+    line-height: 1.5;
+    color: var(--text);
+}
+
+.formula-box.lg { font-size: 31px; padding: 24px 32px; }
+.formula-box.cyan { border-left-color: var(--cyan); }
+.formula-box.amber { border-left-color: var(--amber); }
+
+.m-mint { color: var(--mint); font-weight: 700; }
+.m-cyan { color: var(--cyan); font-weight: 700; }
+.m-amber { color: var(--amber); font-weight: 700; }
+.m-red { color: var(--red); font-weight: 700; }
+.m-purple { color: var(--purple); font-weight: 700; }
+.m-muted { color: var(--muted); }
+
+code {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    background: #1C232D;
+    color: #93E6C3;
+    padding: 2px 9px;
+    border: 1px solid #2A3441;
+}
+
+.stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 22px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.stat-label {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+.stat-val {
+    font-family: var(--font-mono);
+    font-size: 40px;
+    font-weight: 800;
+    color: var(--mint);
+}
+
+.stat-val.red { color: var(--red); }
+.stat-val.cyan { color: var(--cyan); }
+.stat-val.amber { color: var(--amber); }
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.card-tag {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--mint);
+    text-transform: uppercase;
+}
+
+.card-title {
+    font-family: var(--font-display);
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--text);
+}
+
+.card-body {
+    font-size: 21px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+/* Grids */
+.split-50 { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; flex: 1; min-height: 0; }
+.split-44 { display: grid; grid-template-columns: 44% 1fr; gap: 34px; flex: 1; min-height: 0; }
+.split-56 { display: grid; grid-template-columns: 56% 1fr; gap: 34px; flex: 1; min-height: 0; }
+.split-60 { display: grid; grid-template-columns: 60% 1fr; gap: 32px; flex: 1; min-height: 0; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.col-stack { display: flex; flex-direction: column; gap: 18px; min-height: 0; }
+
+/* Code / reference windows with Copy button */
+.code-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.code-head {
+    padding: 11px 18px;
+    border-bottom: 1px solid var(--border);
+    background: #12161D;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    color: var(--muted);
+    flex-shrink: 0;
+}
+
+.code-pre {
+    padding: 16px 20px;
+    font-family: var(--font-mono);
+    font-size: 22px;
+    line-height: 1.54;
+    color: #E6EDF3;
+    overflow: auto;
+    white-space: pre;
+    flex: 1;
+    min-height: 0;
+}
+
+.btn-copy {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 5px 14px;
+    background: transparent;
+    border: 1px solid var(--mint);
+    color: var(--mint);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.btn-copy:hover,
+.btn-copy.copied {
+    background: var(--mint);
+    color: #080A0E;
+}
+
+/* Tables */
+.clean-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 22px;
+}
+
+.clean-table th {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    color: var(--mint);
+    padding: 13px 16px;
+    border-bottom: 2px solid var(--border-strong);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.clean-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: top;
+}
+
+/* Interactive controls & canvases */
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+.btn {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 700;
+    min-height: 40px;
+    padding: 8px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.16s, background 0.16s, color 0.16s;
+}
+
+.btn:hover { border-color: var(--mint); color: var(--mint); }
+
+.btn.active,
+.btn-mint {
+    background: var(--mint);
+    border-color: var(--mint);
+    color: #080A0E;
+}
+
+.btn-mint:hover { background: #52F0A2; border-color: #52F0A2; color: #080A0E; }
+
+.canvas-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    gap: 14px;
+}
+
+.canvas-label {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+.strip { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+.cell {
+    min-width: 72px;
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    text-align: center;
+    font-family: var(--font-mono);
+    transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+
+.cell.hi-mint { border-color: var(--mint); background: var(--mint-soft); transform: translateY(-2px); }
+.cell.hi-cyan { border-color: var(--cyan); background: var(--cyan-soft); }
+.cell.hi-amber { border-color: var(--amber); background: var(--amber-soft); }
+.cell.hi-red { border-color: var(--red); background: var(--red-soft); }
+.cell.hi-dim { opacity: 0.45; border-style: dashed; }
+.cell-k { font-size: 13px; color: var(--muted); }
+.cell-v { font-size: 22px; font-weight: 700; color: var(--text); margin-top: 2px; }
+
+/* 2D pixel grid cells */
+.px-grid {
+    display: grid;
+    gap: 5px;
+    font-family: var(--font-mono);
+}
+
+.px-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    border: 2px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+
+.px-cell.win { border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
+.px-cell.center { border-color: var(--mint); background: var(--mint-soft); color: var(--mint); }
+.px-cell.out-hi { border-color: var(--mint); background: var(--mint-soft); color: var(--mint); transform: scale(1.04); }
+
+/* Weight matrix cells */
+.wm-grid {
+    display: grid;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 16px;
+}
+
+.wm-cell {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #11151C;
+    border: 1px solid var(--border);
+    color: var(--dim);
+    font-weight: 700;
+    transition: transform 0.15s, border-color 0.15s;
+}
+
+.wm-cell.hd { background: transparent; border-color: transparent; color: var(--muted); cursor: pointer; }
+.wm-cell.hd.sel { color: var(--mint); border-bottom: 2px solid var(--mint); }
+.wm-cell.row-hi { outline: 2px solid var(--text); z-index: 2; }
+
+/* Range slider dark styling */
+input[type="range"] {
+    accent-color: var(--mint);
+    cursor: pointer;
+}
+
+/* ===========================================
+   SLIDES.COM 2D CONTROLS & INSIDE-STAGE OVERVIEW
+   =========================================== */
+.deck-top-dots {
+    position: fixed;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 900;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 5px;
+    background: rgba(15, 18, 24, 0.9);
+    border: 1px solid var(--border);
+    padding: 3px 7px;
+    backdrop-filter: blur(8px);
+}
+
+.col-dot {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    white-space: nowrap;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+}
+
+.col-dot:hover { color: var(--text); border-color: var(--border-strong); }
+.col-dot.active { color: #080A0E; background: var(--mint); border-color: var(--mint); }
+
+.deck-coord-pill {
+    position: fixed;
+    left: 14px;
+    bottom: 10px;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 18, 24, 0.92);
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text);
+}
+
+.nav-compass {
+    position: fixed;
+    right: 12px;
+    bottom: 8px;
+    z-index: 900;
+    display: grid;
+    grid-template-columns: 26px 26px 26px;
+    grid-template-rows: 26px 26px 26px;
+    gap: 2px;
+}
+
+.compass-btn {
+    width: 26px;
+    height: 26px;
+    background: rgba(22, 27, 34, 0.94);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: opacity 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.compass-btn:hover:not(:disabled) { border-color: var(--mint); background: var(--mint); color: #080A0E; }
+.compass-btn:disabled { opacity: 0.2; cursor: default; }
+
+body.ov-open .deck-top-dots,
+body.ov-open .deck-coord-pill,
+body.ov-open .nav-compass { display: none; }
+
+.overview-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 200;
+    background: rgba(8, 10, 14, 0.97);
+    padding: 32px 52px;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.overview-overlay.open { display: flex; }
+
+.overview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+}
+
+.overview-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+    width: 100%;
+}
+
+.ov-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ov-col-head { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--mint); padding-bottom: 7px; border-bottom: 2px solid var(--mint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.ov-tile {
+    width: 100%;
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 9px 10px;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    transition: border-color 0.15s, transform 0.15s;
+}
+
+.ov-tile:hover { border-color: var(--text); transform: translateY(-1px); }
+.ov-tile.current { border-color: var(--mint); background: var(--mint-soft); }
+.ov-coord { font-family: var(--font-mono); font-size: 12px; color: var(--mint); flex-shrink: 0; }
+.ov-name { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@media print {
+    html, body { width: 1920px; height: auto; overflow: visible; background: #fff; }
+    .deck-viewport { position: static; overflow: visible; background: #fff; }
+    .deck-stage { position: static; width: auto; height: auto; transform: none !important; background: none; }
+    .slide { position: relative; display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; width: 1920px; height: 1080px; break-after: page; page-break-after: always; }
+    .slide:last-child { break-after: auto; page-break-after: auto; }
+    .fragment { opacity: 1 !important; transform: none !important; }
+    .nav-compass, .deck-top-dots, .deck-coord-pill, .overview-overlay { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.15s !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<!-- =========================================================
+     COL 0 : COVER & ROADMAP (2 SLIDES)
+     ========================================================= -->
+<section class="slide active visible" data-col="0" data-row="0" data-title="Cover">
+  <div class="slide-inner deck-cover">
+    <div>
+      <div class="cover-eyebrow">UNDERSTANDING DEEP LEARNING // CHAPTER 10 WALKTHROUGH</div>
+      <h1 class="cover-h1">Convolutional Networks</h1>
+      <p class="cover-sub">I heard a slide deck is supposed to have a subtitle.</p>
+      <div class="cover-chips">
+        <span class="chip chip-mint">01 · Recap &amp; Why Images Break FC</span>
+        <span class="chip">02 · 1D Convolution</span>
+        <span class="chip">03 · Channels &amp; Receptive Fields</span>
+        <span class="chip">04 · 2D Images &amp; Sampling</span>
+        <span class="chip">05 · Vision Architectures</span>
+        <span class="chip">06 · Tricks &amp; Next Wall</span>
+      </div>
+    </div>
+    <div class="cover-foot">
+      <span>← → Switch Topic &nbsp;|&nbsp; ↑ ↓ Step &amp; Reveal &nbsp;|&nbsp; SPACE Next &nbsp;|&nbsp; O Overview</span>
+      <span>6 SECTIONS · 46 SLIDES</span>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-col="0" data-row="1" data-title="Chapter Roadmap">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">00 // CHAPTER 10 MAP</span><span class="coord-tag">0 · 1</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Where We Are Going Today</h2>
+    <div class="index-grid">
+      <button type="button" class="index-tile" onclick="deck.goTo(1,0)">
+        <div><div class="index-id">01 // MOTIVATION</div><div class="index-title">Recap &amp; Image Trouble</div><div class="index-topic">2-minute Ch. 2–9 recap, why ordinary nets blow up on photos, invariance vs. equivariance.</div></div>
+        <div class="index-foot">Interactive Shift Lab · 7 Slides</div>
+      </button>
+      <button type="button" class="index-tile" onclick="deck.goTo(2,0)">
+        <div><div class="index-id">02 // 1D CONVOLUTION</div><div class="index-title">Sliding a Filter</div><div class="index-topic">Kernels, zero-padding vs. valid, stride, dilation, and why Conv is a sparse FC matrix.</div></div>
+        <div class="index-foot">2 Interactive Labs · 8 Slides</div>
+      </button>
+      <button type="button" class="index-tile" onclick="deck.goTo(3,0)">
+        <div><div class="index-id">03 // DEPTH &amp; PROOF</div><div class="index-title">Channels &amp; MNIST-1D</div><div class="index-topic">Parallel feature maps, growing receptive fields, and why 2,050 weights beat 59,065.</div></div>
+        <div class="index-foot">Receptive Field Lab · 7 Slides</div>
+      </button>
+      <button type="button" class="index-tile" onclick="deck.goTo(4,0)">
+        <div><div class="index-id">04 // 2D &amp; SAMPLING</div><div class="index-title">2D Grids, Pool &amp; 1×1</div><div class="index-topic">RGB 2D filters, downsampling, upsampling, transposed conv, and 1×1 channel mixing.</div></div>
+        <div class="index-foot">3 Interactive Labs · 8 Slides</div>
+      </button>
+      <button type="button" class="index-tile" onclick="deck.goTo(5,0)">
+        <div><div class="index-id">05 // APPLICATIONS</div><div class="index-title">AlexNet, VGG, YOLO &amp; Seg</div><div class="index-topic">ImageNet classification, single-shot object detection, and hourglass pixel segmentation.</div></div>
+        <div class="index-foot">YOLO Grid Lab · 8 Slides</div>
+      </button>
+      <button type="button" class="index-tile" onclick="deck.goTo(6,0)">
+        <div><div class="index-id">06 // BIGGER PICTURE</div><div class="index-title">Speed, Notes &amp; Ch. 11</div><div class="index-topic">Parameter-saving kernels, spatial dropout, what neurons see, and why depth hits a wall.</div></div>
+        <div class="index-foot">Summary &amp; Bridge · 6 Slides</div>
+      </button>
+    </div>
+    <div class="slide-foot"><span>CHAPTER 10 · CONVOLUTIONAL NETWORKS</span><span>Press → or ↓ to start Section 01</span></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     COL 1 : RECAP & WHY IMAGES BREAK FC NETS (7 SLIDES)
+     ========================================================= -->
+<section class="slide" data-col="1" data-row="0" data-title="Sec 01 Cover">
+  <div class="slide-inner sec-cover">
+    <div class="sec-kicker">01 // RECAP &amp; MOTIVATION</div>
+    <h2 class="sec-title">Why Ordinary Networks Fail on Images</h2>
+    <p class="sec-quote">"Press any key to continue. Where is the Any key?" — Homer Simpson</p>
+    <div class="sec-bar"></div>
+    <div class="slide-foot"><span>SECTION 01 · MOTIVATION</span><span>Press ↓ to recap Chapters 2–9</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="1" data-row="1" data-title="Chapters 2-9 Recap">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">01 // QUICK RECAP (CH. 2–9)</span><span class="coord-tag">1 · 1</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Everything You Need From Chapters 2–9</h2>
+    <div class="grid-4" style="margin-bottom:26px;">
+      <div class="card fragment" data-frag="1">
+        <div class="card-tag">CH. 3–4 · MODEL</div>
+        <div class="card-title">Multiply, Add, ReLU</div>
+        <div class="card-body">Each neuron takes a weighted sum of inputs, adds a bias, then applies <code>ReLU(u) = max(0, u)</code> to clip negatives to zero.</div>
+      </div>
+      <div class="card fragment" data-frag="2">
+        <div class="card-tag" style="color:var(--cyan);">CH. 5 · OUTPUT</div>
+        <div class="card-title">Softmax &amp; Loss</div>
+        <div class="card-body"><code>Softmax</code> turns raw class scores into probabilities that sum to 1. The loss measures how wrong those probabilities are.</div>
+      </div>
+      <div class="card fragment" data-frag="3">
+        <div class="card-tag" style="color:var(--amber);">CH. 6–7 · TRAINING</div>
+        <div class="card-title">SGD + Momentum</div>
+        <div class="card-body">Feed random mini-batches, nudge weights slightly in the direction that lowers loss, and keep rolling with momentum.</div>
+      </div>
+      <div class="card fragment" data-frag="4">
+        <div class="card-tag" style="color:var(--purple);">CH. 8–9 · GENERALIZE</div>
+        <div class="card-title">Regularization</div>
+        <div class="card-body">Weight decay shrinks weights, Dropout turns off random neurons, Data Augmentation adds edited copies, Transfer Learning reuses trained weights.</div>
+      </div>
+    </div>
+    <div class="callout fragment" data-frag="5">
+      Zero calculus needed today: every CNN layer still boils down to <strong>multiply, add a bias, and clip negatives with ReLU</strong>.
+    </div>
+    <div class="slide-foot"><span>CH. 2–9 PREREQUISITES</span><span>4 ideas cover the entire book so far</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="1" data-row="2" data-title="Fully Connected Baseline">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">01 // THE OLD DEFAULT</span><span class="coord-tag">1 · 2</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">What Chapters 2–9 Used: Fully Connected Layers</h2>
+    <div class="split-50">
+      <div class="canvas-box" style="justify-content:center;align-items:center;">
+        <svg viewBox="0 0 640 420" width="640" height="420" role="img" aria-label="Fully connected layer connecting all 6 inputs to all 6 hidden units">
+          <g stroke="#374151" stroke-width="2" opacity="0.8">
+            <line x1="150" y1="50" x2="490" y2="50"/><line x1="150" y1="50" x2="490" y2="114"/><line x1="150" y1="50" x2="490" y2="178"/><line x1="150" y1="50" x2="490" y2="242"/><line x1="150" y1="50" x2="490" y2="306"/><line x1="150" y1="50" x2="490" y2="370"/>
+            <line x1="150" y1="114" x2="490" y2="50"/><line x1="150" y1="114" x2="490" y2="114"/><line x1="150" y1="114" x2="490" y2="178"/><line x1="150" y1="114" x2="490" y2="242"/><line x1="150" y1="114" x2="490" y2="306"/><line x1="150" y1="114" x2="490" y2="370"/>
+            <line x1="150" y1="178" x2="490" y2="50"/><line x1="150" y1="178" x2="490" y2="114"/><line x1="150" y1="178" x2="490" y2="178"/><line x1="150" y1="178" x2="490" y2="242"/><line x1="150" y1="178" x2="490" y2="306"/><line x1="150" y1="178" x2="490" y2="370"/>
+            <line x1="150" y1="242" x2="490" y2="50"/><line x1="150" y1="242" x2="490" y2="114"/><line x1="150" y1="242" x2="490" y2="178"/><line x1="150" y1="242" x2="490" y2="242"/><line x1="150" y1="242" x2="490" y2="306"/><line x1="150" y1="242" x2="490" y2="370"/>
+            <line x1="150" y1="306" x2="490" y2="50"/><line x1="150" y1="306" x2="490" y2="114"/><line x1="150" y1="306" x2="490" y2="178"/><line x1="150" y1="306" x2="490" y2="242"/><line x1="150" y1="306" x2="490" y2="306"/><line x1="150" y1="306" x2="490" y2="370"/>
+            <line x1="150" y1="370" x2="490" y2="50"/><line x1="150" y1="370" x2="490" y2="114"/><line x1="150" y1="370" x2="490" y2="178"/><line x1="150" y1="370" x2="490" y2="242"/><line x1="150" y1="370" x2="490" y2="306"/><line x1="150" y1="370" x2="490" y2="370"/>
+          </g>
+          <g stroke="#2EE58B" stroke-width="3">
+            <line x1="150" y1="50" x2="490" y2="178"/><line x1="150" y1="114" x2="490" y2="178"/><line x1="150" y1="178" x2="490" y2="178"/>
+            <line x1="150" y1="242" x2="490" y2="178"/><line x1="150" y1="306" x2="490" y2="178"/><line x1="150" y1="370" x2="490" y2="178"/>
+          </g>
+          <g font-family="JetBrains Mono" font-size="20" font-weight="700" text-anchor="middle">
+            <circle cx="150" cy="50" r="24" fill="#161B22" stroke="#58C4FF" stroke-width="3"/><text x="150" y="57" fill="#F3F5F7">x1</text>
+            <circle cx="150" cy="114" r="24" fill="#161B22" stroke="#58C4FF" stroke-width="3"/><text x="150" y="121" fill="#F3F5F7">x2</text>
+            <circle cx="150" cy="178" r="24" fill="#161B22" stroke="#58C4FF" stroke-width="3"/><text x="150" y="185" fill="#F3F5F7">x3</text>
+            <circle cx="150" cy="242" r="24" fill="#161B22" stroke="#58C4FF" stroke-width="3"/><text x="150" y="249" fill="#F3F5F7">x4</text>
+            <circle cx="150" cy="306" r="24" fill="#161B22" stroke="#58C4FF" stroke-width="3"/><text x="150" y="313" fill="#F3F5F7">x5</text>
+            <circle cx="150" cy="370" r="24" fill="#161B22" stroke="#58C4FF" stroke-width="3"/><text x="150" y="377" fill="#F3F5F7">x6</text>
+
+            <circle cx="490" cy="50" r="24" fill="#161B22" stroke="#525B69" stroke-width="3"/><text x="490" y="57" fill="#9AA5B4">h1</text>
+            <circle cx="490" cy="114" r="24" fill="#161B22" stroke="#525B69" stroke-width="3"/><text x="490" y="121" fill="#9AA5B4">h2</text>
+            <circle cx="490" cy="178" r="24" fill="rgba(46,229,139,0.22)" stroke="#2EE58B" stroke-width="4"/><text x="490" y="185" fill="#2EE58B">h3</text>
+            <circle cx="490" cy="242" r="24" fill="#161B22" stroke="#525B69" stroke-width="3"/><text x="490" y="249" fill="#9AA5B4">h4</text>
+            <circle cx="490" cy="306" r="24" fill="#161B22" stroke="#525B69" stroke-width="3"/><text x="490" y="313" fill="#9AA5B4">h5</text>
+            <circle cx="490" cy="370" r="24" fill="#161B22" stroke="#525B69" stroke-width="3"/><text x="490" y="377" fill="#9AA5B4">h6</text>
+          </g>
+          <text x="320" y="408" text-anchor="middle" fill="#9AA5B4" font-family="JetBrains Mono" font-size="16">6 inputs × 6 outputs = 36 separate weights + 6 biases</text>
+        </svg>
+      </div>
+      <div class="col-stack" style="justify-content:center;">
+        <ul class="points">
+          <li>Every hidden unit connects to <strong>every single input</strong> with its own private weight.</li>
+          <li class="fragment" data-frag="1">With <code>D</code> inputs and <code>D</code> outputs, one layer needs <code>D × D = D²</code> weights.</li>
+          <li class="fragment" data-frag="2">Great for a table with 10 features. Terrible the moment we pass in a real photograph.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-foot"><span>CH. 10 INTRO · FULLY CONNECTED LIMIT</span><span>Now let's test this on a small photo</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="1" data-row="3" data-title="Problem 1: 22 Billion Weights">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">01 // IMAGE PROBLEM 1 OF 3</span><span class="coord-tag">1 · 3</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Images Are Huge: One Layer Explodes Past 22 Billion Weights</h2>
+    <div class="grid-3" style="margin-bottom:28px;">
+      <div class="stat-card">
+        <div class="stat-label">TYPICAL INPUT PHOTO</div>
+        <div class="stat-val cyan">224 × 224 × 3</div>
+        <div class="card-body">Height × Width × RGB color channels. Smaller than a phone thumbnail.</div>
+      </div>
+      <div class="stat-card fragment" data-frag="1">
+        <div class="stat-label">INPUT NUMBERS (D)</div>
+        <div class="stat-val amber">150,528</div>
+        <div class="card-body">Flattened into one giant list of pixel brightness values.</div>
+      </div>
+      <div class="stat-card fragment" data-frag="2">
+        <div class="stat-label">ONE FC LAYER (D × D)</div>
+        <div class="stat-val red">&gt; 22.6 Billion</div>
+        <div class="card-body"><code>150,528² = 22,658,678,784</code> weights for just the first hidden layer.</div>
+      </div>
+    </div>
+    <div class="callout red fragment" data-frag="3">
+      Storing those weights alone takes <strong>~90 GB of RAM</strong> in standard 32-bit floats — before you even add a second layer or try to collect enough training photos.
+    </div>
+    <div class="slide-foot"><span>CH. 10 INTRO · HIGH DIMENSIONALITY</span><span>And size isn't even the only flaw</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="1" data-row="4" data-title="Problem 2 & 3: Space & Shifts">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">01 // IMAGE PROBLEMS 2 &amp; 3</span><span class="coord-tag">1 · 4</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">FC Layers Ignore Both "Nearby" and "Shifted"</h2>
+    <div class="split-50">
+      <div class="card">
+        <div class="card-tag" style="color:var(--cyan);">PROBLEM 2 · NO IDEA WHAT IS NEARBY</div>
+        <div class="card-title">Pixel Order Means Nothing to FC</div>
+        <div class="card-body" style="color:var(--text);">Nearby pixels in a photo are strongly related. An FC layer treats the top-left pixel and bottom-right pixel just like next-door neighbors.</div>
+        <div class="callout cyan fragment" data-frag="1" style="margin-top:auto;">
+          If you randomly shuffle every image's pixels in the exact same fixed pattern, an FC network trains <strong>with zero practical difference</strong>.
+        </div>
+      </div>
+      <div class="card fragment" data-frag="2">
+        <div class="card-tag" style="color:var(--amber);">PROBLEM 3 · NO SHIFT REUSE</div>
+        <div class="card-title">Move a Tree 5 Pixels Left...</div>
+        <div class="card-body" style="color:var(--text);">It is still the exact same tree, yet <strong>every single input number changes slot</strong>.</div>
+        <div class="callout amber fragment" data-frag="3" style="margin-top:auto;">
+          An FC layer has to re-learn what a tree looks like from scratch at the top-left, center, bottom-right, and every pixel in between.
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>CH. 10 INTRO · SPATIAL STRUCTURE</span><span>How do we fix all three at once?</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="1" data-row="5" data-title="The CNN Solution Map">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">01 // THE BIG IDEA</span><span class="coord-tag">1 · 5</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Convolutional Layers Fix All 3 With 3 Simple Rules</h2>
+    <div class="grid-3" style="flex:1;align-items:stretch;">
+      <div class="card fragment" data-frag="1" style="border-top:4px solid var(--mint);">
+        <div class="card-tag">RULE 1 · LOCAL WINDOW</div>
+        <div class="card-title">Look Only at Neighbors</div>
+        <div class="card-body" style="color:var(--text);">Each neuron only reads a tiny local patch, such as 3×3 nearby pixels, instead of all 150,528 pixels at once.</div>
+        <div class="card-body" style="margin-top:auto;color:var(--mint);">Fixes Problem 2: exploits spatial locality.</div>
+      </div>
+      <div class="card fragment" data-frag="2" style="border-top:4px solid var(--cyan);">
+        <div class="card-tag" style="color:var(--cyan);">RULE 2 · WEIGHT SHARING</div>
+        <div class="card-title">Slide the Same Filter</div>
+        <div class="card-body" style="color:var(--text);">Use the exact same tiny set of weights at every position across the entire image.</div>
+        <div class="card-body" style="margin-top:auto;color:var(--cyan);">Fixes Problems 1 &amp; 3: tiny weight count + automatic position reuse.</div>
+      </div>
+      <div class="card fragment" data-frag="3" style="border-top:4px solid var(--amber);">
+        <div class="card-tag" style="color:var(--amber);">RULE 3 · STACK LAYERS</div>
+        <div class="card-title">Build Big From Small</div>
+        <div class="card-body" style="color:var(--text);">Stack convolutional layers one after another: edges combine into textures, textures into parts, parts into whole objects.</div>
+        <div class="card-body" style="margin-top:auto;color:var(--amber);">A network built mostly of these layers is a <strong>CNN</strong>.</div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>GLOBAL ARCHITECTURE MAP</span><span>Next: two key words for image shifts (Section 10.1)</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="1" data-row="6" data-title="Invariance vs Equivariance Lab">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">01 // SECTION 10.1 · INTERACTIVE LAB</span><span class="coord-tag">1 · 6</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Invariance vs. Equivariance When an Image Shifts</h2>
+    <div class="btn-row" style="margin-bottom:16px;">
+      <label for="eqSlider" style="font-family:var(--font-mono);font-size:18px;color:var(--mint);font-weight:700;">SHIFT INPUT IMAGE:</label>
+      <input id="eqSlider" type="range" min="-80" max="80" value="0" step="10" style="width:280px;" oninput="updateEqLab(this.value)">
+      <span id="eqShiftLbl" style="font-family:var(--font-mono);font-size:18px;color:var(--text);min-width:90px;">dx = 0 px</span>
+      <button type="button" class="btn" onclick="setEqShift(-70)">Shift Left</button>
+      <button type="button" class="btn" onclick="setEqShift(0)">Center</button>
+      <button type="button" class="btn" onclick="setEqShift(70)">Shift Right</button>
+    </div>
+    <div class="split-50">
+      <div class="canvas-box">
+        <div class="canvas-label" style="color:var(--mint);">INVARIANCE · IMAGE CLASSIFICATION</div>
+        <div class="formula-box" style="font-size:22px;padding:12px 18px;">f( shift(x) ) = f(x) &nbsp;<span class="m-muted">— output stays identical</span></div>
+        <svg id="eqInvSvg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-label="Invariance diagram showing a shifting mountain still classified as Mountain"></svg>
+        <div id="eqInvNote" class="callout" style="font-size:19px;" aria-live="polite">Shift the mountain left or right — the category label stays "Mountain".</div>
+      </div>
+      <div class="canvas-box">
+        <div class="canvas-label" style="color:var(--cyan);">EQUIVARIANCE · PIXEL SEGMENTATION</div>
+        <div class="formula-box cyan" style="font-size:22px;padding:12px 18px;">f( shift(x) ) = shift( f(x) ) &nbsp;<span class="m-muted">— output shifts identically</span></div>
+        <svg id="eqEquivSvg" viewBox="0 0 760 250" width="760" height="250" role="img" aria-label="Equivariance diagram showing a shifting car mask moving with the car"></svg>
+        <div id="eqEquivNote" class="callout cyan" style="font-size:19px;" aria-live="polite">Shift the input scene — the predicted mask shifts by the exact same offset.</div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SECTION 10.1 · EQ. 10.1 &amp; 10.2</span><span>Conv layers are equivariant; pooling helps add invariance</span></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     COL 2 : 1D CONVOLUTION MECHANICS (8 SLIDES)
+     ========================================================= -->
+<section class="slide" data-col="2" data-row="0" data-title="Sec 02 Cover">
+  <div class="slide-inner sec-cover">
+    <div class="sec-kicker">02 // 1D CONVOLUTION</div>
+    <h2 class="sec-title">Sliding a Filter Over 1D Data</h2>
+    <p class="sec-quote">"According to all known laws of aviation, there is no way a bee should be able to fly."</p>
+    <div class="sec-bar"></div>
+    <div class="slide-foot"><span>SECTION 02 · 1D MECHANICS</span><span>Press ↓ to build convolution from scratch</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="2" data-row="1" data-title="Why Start in 1D">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">02 // SECTION 10.2 · WARM-UP</span><span class="coord-tag">2 · 1</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Why Learn 1D Before 2D Images?</h2>
+    <div class="split-50">
+      <div class="col-stack" style="justify-content:center;">
+        <ul class="points">
+          <li>A 1D input is just an ordinary array of numbers: <code>x = [x₁, x₂, x₃, x₄, x₅, x₆]</code>.</li>
+          <li class="fragment" data-frag="1">Real 1D data is everywhere: stock prices, audio waveforms, heartbeats, and text sequences.</li>
+          <li class="fragment" data-frag="2">Every concept — kernel, padding, stride, dilation, channels, receptive field — is <strong>identical</strong> in 2D, just easier to see in 1D.</li>
+        </ul>
+      </div>
+      <div class="canvas-box" style="justify-content:center;">
+        <div class="canvas-label">1D SIGNAL EXAMPLE · ARRAY OF NUMBERS</div>
+        <svg viewBox="0 0 740 340" width="740" height="340" role="img" aria-label="1D signal plotted as six bars and stored as an array">
+          <line x1="60" y1="260" x2="680" y2="260" stroke="#374151" stroke-width="2"/>
+          <rect x="95" y="180" width="60" height="80" fill="rgba(88,196,255,0.28)" stroke="#58C4FF" stroke-width="2"/>
+          <rect x="195" y="240" width="60" height="20" fill="rgba(88,196,255,0.28)" stroke="#58C4FF" stroke-width="2"/>
+          <rect x="295" y="100" width="60" height="160" fill="rgba(46,229,139,0.28)" stroke="#2EE58B" stroke-width="2"/>
+          <rect x="395" y="210" width="60" height="50" fill="rgba(88,196,255,0.28)" stroke="#58C4FF" stroke-width="2"/>
+          <rect x="495" y="140" width="60" height="120" fill="rgba(88,196,255,0.28)" stroke="#58C4FF" stroke-width="2"/>
+          <rect x="595" y="180" width="60" height="80" fill="rgba(88,196,255,0.28)" stroke="#58C4FF" stroke-width="2"/>
+          <g font-family="JetBrains Mono" font-size="20" font-weight="700" text-anchor="middle">
+            <text x="125" y="168" fill="#F3F5F7">2</text><text x="125" y="294" fill="#9AA5B4">x1</text>
+            <text x="225" y="228" fill="#F3F5F7">0</text><text x="225" y="294" fill="#9AA5B4">x2</text>
+            <text x="325" y="88" fill="#2EE58B">4</text><text x="325" y="294" fill="#2EE58B">x3</text>
+            <text x="425" y="198" fill="#F3F5F7">1</text><text x="425" y="294" fill="#9AA5B4">x4</text>
+            <text x="525" y="128" fill="#F3F5F7">3</text><text x="525" y="294" fill="#9AA5B4">x5</text>
+            <text x="625" y="168" fill="#F3F5F7">2</text><text x="625" y="294" fill="#9AA5B4">x6</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SECTION 10.2 · 1D INPUTS</span><span>Next: the exact sliding weighted sum</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="2" data-row="2" data-title="1D Convolution Rule">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">02 // SECTION 10.2.1 · THE CORE OPERATION</span><span class="coord-tag">2 · 2</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">1D Convolution = Weighted Sum of Neighbors</h2>
+    <div class="formula-box lg" style="margin-bottom:24px;">
+      z<sub>i</sub> &nbsp;=&nbsp; <span class="m-mint">w<sub>1</sub></span> · x<sub>i−1</sub> &nbsp;+&nbsp; <span class="m-cyan">w<sub>2</sub></span> · x<sub>i</sub> &nbsp;+&nbsp; <span class="m-amber">w<sub>3</sub></span> · x<sub>i+1</sub>
+    </div>
+    <div class="split-50">
+      <div class="col-stack">
+        <ul class="points">
+          <li class="fragment" data-frag="1">The small list of weights <code>w = [w₁, w₂, w₃]</code> is called the <strong>kernel</strong> or <strong>filter</strong>.</li>
+          <li class="fragment" data-frag="2">The count of weights — here <code>3</code> — is the <strong>kernel size</strong>.</li>
+          <li class="fragment" data-frag="3">The <strong>exact same</strong> <code>[w₁, w₂, w₃]</code> slides across every position <code>i</code>.</li>
+          <li class="fragment" data-frag="4">Shift the input <code>x</code> by 1 slot → the output <code>z</code> shifts by 1 slot too. That is <strong>translational equivariance</strong>!</li>
+        </ul>
+      </div>
+      <div class="col-stack" style="justify-content:center;">
+        <div class="code-box">
+          <div class="code-head"><span>1d_conv.py · Literally One Loop</span><button type="button" class="btn-copy" onclick="copyCodeBox(this)">Copy</button></div>
+          <pre class="code-pre">def conv1d_size3(x, w):
+    # w = [w1, w2, w3], zero outside edges
+    n = len(x)
+    z = [0] * n
+    for i in range(n):
+        left  = x[i - 1] if i - 1 &gt;= 0 else 0
+        mid   = x[i]
+        right = x[i + 1] if i + 1 &lt; n else 0
+        z[i]  = w[0]*left + w[1]*mid + w[2]*right
+    return z</pre>
+        </div>
+        <div class="callout amber fragment" data-frag="5" style="font-size:19px;">
+          Terminology trivia from Footnote 1: strict math calls this <strong>cross-correlation</strong> (true math convolution flips the filter). Deep learning universally calls it convolution anyway.
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SECTION 10.2.1 · EQ. 10.3 &amp; FIG. 10.2</span><span>Next: step through it live</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="2" data-row="3" data-title="Interactive 1D Conv Stepper">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">02 // INTERACTIVE LAB · 1D CONVOLUTION</span><span class="coord-tag">2 · 3</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Watch the Kernel Slide One Position at a Time</h2>
+    <div class="btn-row" style="margin-bottom:14px;">
+      <button type="button" class="btn btn-mint" id="c1d-step" onclick="c1dStep();this.blur();">Step →</button>
+      <button type="button" class="btn" id="c1d-play" onclick="c1dTogglePlay()">Auto Play</button>
+      <button type="button" class="btn" id="c1d-reset" onclick="c1dReset();this.blur();">Reset</button>
+      <span style="color:var(--border-strong);margin:0 4px;">|</span>
+      <button type="button" class="btn active" id="c1d-k0" onclick="c1dSetKernel(0, this)">Edge [-1, 0, 1]</button>
+      <button type="button" class="btn" id="c1d-k1" onclick="c1dSetKernel(1, this)">Smooth [1, 2, 1]</button>
+      <button type="button" class="btn" id="c1d-k2" onclick="c1dSetKernel(2, this)">Sharp [-1, 3, -1]</button>
+      <span style="color:var(--border-strong);margin:0 4px;">|</span>
+      <button type="button" class="btn active" id="c1d-pad-zero" onclick="c1dSetPad('zero', this)">Zero-Padding</button>
+      <button type="button" class="btn" id="c1d-pad-valid" onclick="c1dSetPad('valid', this)">Valid Only</button>
+      <span style="color:var(--border-strong);margin:0 4px;">|</span>
+      <button type="button" class="btn active" id="c1d-s1" onclick="c1dSetStride(1, this)">Stride 1</button>
+      <button type="button" class="btn" id="c1d-s2" onclick="c1dSetStride(2, this)">Stride 2</button>
+    </div>
+    <div class="canvas-box" style="flex:1;justify-content:space-between;">
+      <svg id="c1d-svg" viewBox="0 0 1660 400" width="1660" height="400" role="img" aria-label="Interactive 1D convolution animation showing input, kernel, and computed output"></svg>
+      <div id="c1d-formula" class="formula-box" style="font-size:23px;" aria-live="polite">Click "Step →" to compute z₁ from its 3 neighboring inputs.</div>
+    </div>
+    <div class="slide-foot"><span>INTERACTIVE 1D STEPPER</span><span>Only already-visited outputs appear — zero spoilers</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="2" data-row="4" data-title="Padding: Zero vs Valid">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">02 // SECTION 10.2.2 · BOUNDARIES</span><span class="coord-tag">2 · 4</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">What Happens at the Very First and Last Input?</h2>
+    <p class="slide-lead">At <code>x₁</code>, there is no left neighbor <code>x₀</code>. At <code>x₆</code>, there is no right neighbor <code>x₇</code>. Two standard fixes:</p>
+    <div class="split-50">
+      <div class="card" style="border-top:4px solid var(--mint);">
+        <div class="card-tag">OPTION A · ZERO-PADDING (FIG. 10.2c)</div>
+        <div class="card-title">Pretend Outside Values Are 0</div>
+        <div class="strip" style="margin:12px 0;">
+          <div class="cell hi-dim"><div class="cell-k">pad</div><div class="cell-v">0</div></div>
+          <div class="cell hi-mint"><div class="cell-k">x₁</div><div class="cell-v">2</div></div>
+          <div class="cell hi-mint"><div class="cell-k">x₂</div><div class="cell-v">0</div></div>
+          <div class="cell"><div class="cell-k">x₃</div><div class="cell-v">4</div></div>
+          <div class="cell"><div class="cell-k">x₄</div><div class="cell-v">1</div></div>
+          <div class="cell"><div class="cell-k">x₅</div><div class="cell-v">3</div></div>
+          <div class="cell"><div class="cell-k">x₆</div><div class="cell-v">2</div></div>
+          <div class="cell hi-dim"><div class="cell-k">pad</div><div class="cell-v">0</div></div>
+        </div>
+        <ul class="points compact fragment" data-frag="1">
+          <li><strong>Pro:</strong> Output keeps the exact same length (<code>6 → 6</code>).</li>
+          <li><strong>Con:</strong> Injects artificial zeros along the borders.</li>
+          <li>Variants: wrap around circularly, or mirror-reflect the edge values.</li>
+        </ul>
+      </div>
+      <div class="card fragment" data-frag="2" style="border-top:4px solid var(--cyan);">
+        <div class="card-tag" style="color:var(--cyan);">OPTION B · VALID CONVOLUTION (FIG. 10.2d)</div>
+        <div class="card-title">Skip Positions That Hang Off</div>
+        <div class="strip" style="margin:12px 0;">
+          <div class="cell hi-cyan"><div class="cell-k">x₁</div><div class="cell-v">2</div></div>
+          <div class="cell hi-cyan"><div class="cell-k">x₂</div><div class="cell-v">0</div></div>
+          <div class="cell hi-cyan"><div class="cell-k">x₃</div><div class="cell-v">4</div></div>
+          <div class="cell"><div class="cell-k">x₄</div><div class="cell-v">1</div></div>
+          <div class="cell"><div class="cell-k">x₅</div><div class="cell-v">3</div></div>
+          <div class="cell"><div class="cell-k">x₆</div><div class="cell-v">2</div></div>
+        </div>
+        <ul class="points compact fragment" data-frag="3">
+          <li><strong>Pro:</strong> Uses only real data — zero fake border values.</li>
+          <li><strong>Con:</strong> Output shrinks every layer (<code>6 → 4</code> for kernel size 3).</li>
+          <li>Length formula: <code>N − K + 1</code> (stride 1).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SECTION 10.2.2 · PADDING</span><span>Next: three hyperparameters that shape any kernel</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="2" data-row="5" data-title="Stride, Kernel Size & Dilation">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">02 // SECTION 10.2.3 · THREE KNOBS</span><span class="coord-tag">2 · 5</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Stride, Kernel Size &amp; Dilation (Fig. 10.3)</h2>
+    <div class="grid-3" style="flex:1;align-items:stretch;">
+      <div class="card fragment" data-frag="1">
+        <div class="card-tag">1 · STRIDE (STEP SIZE)</div>
+        <div class="card-title">Jump S Slots Per Step</div>
+        <svg viewBox="0 0 460 150" width="460" height="150" role="img" aria-label="Stride 2 evaluating at x1, x3, x5, x7">
+          <g font-family="JetBrains Mono" font-size="16" font-weight="700" text-anchor="middle">
+            <circle cx="40" cy="48" r="20" fill="rgba(46,229,139,0.22)" stroke="#2EE58B" stroke-width="3"/><text x="40" y="54" fill="#2EE58B">x1</text>
+            <circle cx="95" cy="48" r="20" fill="#161B22" stroke="#374151" stroke-width="2"/><text x="95" y="54" fill="#647082">x2</text>
+            <circle cx="150" cy="48" r="20" fill="rgba(46,229,139,0.22)" stroke="#2EE58B" stroke-width="3"/><text x="150" y="54" fill="#2EE58B">x3</text>
+            <circle cx="205" cy="48" r="20" fill="#161B22" stroke="#374151" stroke-width="2"/><text x="205" y="54" fill="#647082">x4</text>
+            <circle cx="260" cy="48" r="20" fill="rgba(46,229,139,0.22)" stroke="#2EE58B" stroke-width="3"/><text x="260" y="54" fill="#2EE58B">x5</text>
+            <circle cx="315" cy="48" r="20" fill="#161B22" stroke="#374151" stroke-width="2"/><text x="315" y="54" fill="#647082">x6</text>
+            <circle cx="370" cy="48" r="20" fill="rgba(46,229,139,0.22)" stroke="#2EE58B" stroke-width="3"/><text x="370" y="54" fill="#2EE58B">x7</text>
+            <circle cx="425" cy="48" r="20" fill="#161B22" stroke="#374151" stroke-width="2"/><text x="425" y="54" fill="#647082">x8</text>
+            <path d="M40 80 Q95 118 150 80" fill="none" stroke="#2EE58B" stroke-width="2.5"/>
+            <path d="M150 80 Q205 118 260 80" fill="none" stroke="#2EE58B" stroke-width="2.5"/>
+            <path d="M260 80 Q315 118 370 80" fill="none" stroke="#2EE58B" stroke-width="2.5"/>
+            <text x="230" y="136" fill="#2EE58B" font-size="15">Stride = 2 → output shrinks by half (8 → 4)</text>
+          </g>
+        </svg>
+        <div class="card-body">Stride 1 checks every position. Stride 2 checks every other position, cutting size roughly in half.</div>
+      </div>
+      <div class="card fragment" data-frag="2">
+        <div class="card-tag" style="color:var(--cyan);">2 · KERNEL SIZE (K)</div>
+        <div class="card-title">Wider Odd Window</div>
+        <svg viewBox="0 0 460 150" width="460" height="150" role="img" aria-label="Kernel size 5 reading 5 adjacent inputs">
+          <rect x="64" y="20" width="276" height="56" rx="8" fill="rgba(88,196,255,0.12)" stroke="#58C4FF" stroke-width="2.5"/>
+          <g font-family="JetBrains Mono" font-size="16" font-weight="700" text-anchor="middle">
+            <circle cx="35" cy="48" r="18" fill="#161B22" stroke="#374151" stroke-width="2"/><text x="35" y="54" fill="#647082">x1</text>
+            <circle cx="92" cy="48" r="18" fill="rgba(88,196,255,0.22)" stroke="#58C4FF" stroke-width="2.5"/><text x="92" y="54" fill="#F3F5F7">x2</text>
+            <circle cx="147" cy="48" r="18" fill="rgba(88,196,255,0.22)" stroke="#58C4FF" stroke-width="2.5"/><text x="147" y="54" fill="#F3F5F7">x3</text>
+            <circle cx="202" cy="48" r="18" fill="rgba(88,196,255,0.34)" stroke="#58C4FF" stroke-width="3"/><text x="202" y="54" fill="#58C4FF">x4</text>
+            <circle cx="257" cy="48" r="18" fill="rgba(88,196,255,0.22)" stroke="#58C4FF" stroke-width="2.5"/><text x="257" y="54" fill="#F3F5F7">x5</text>
+            <circle cx="312" cy="48" r="18" fill="rgba(88,196,255,0.22)" stroke="#58C4FF" stroke-width="2.5"/><text x="312" y="54" fill="#F3F5F7">x6</text>
+            <circle cx="369" cy="48" r="18" fill="#161B22" stroke="#374151" stroke-width="2"/><text x="369" y="54" fill="#647082">x7</text>
+            <circle cx="425" cy="48" r="18" fill="#161B22" stroke="#374151" stroke-width="2"/><text x="425" y="54" fill="#647082">x8</text>
+            <text x="230" y="122" fill="#58C4FF" font-size="15">Size = 5 → sees 5 inputs, costs 5 weights</text>
+          </g>
+        </svg>
+        <div class="card-body">Usually an odd number (3, 5, 7) so it centers cleanly on the target slot. Bigger K sees wider, but costs more weights.</div>
+      </div>
+      <div class="card fragment" data-frag="3">
+        <div class="card-tag" style="color:var(--amber);">3 · DILATION ("ATROUS" = WITH HOLES)</div>
+        <div class="card-title">Insert Zeros Between Weights</div>
+        <svg viewBox="0 0 460 150" width="460" height="150" role="img" aria-label="Dilated kernel size 3 with dilation rate 2 spanning 5 inputs">
+          <rect x="118" y="20" width="276" height="56" rx="8" fill="rgba(246,193,88,0.08)" stroke="#F6C158" stroke-width="2" stroke-dasharray="6 4"/>
+          <g font-family="JetBrains Mono" font-size="16" font-weight="700" text-anchor="middle">
+            <circle cx="35" cy="48" r="18" fill="#161B22" stroke="#374151" stroke-width="2"/><text x="35" y="54" fill="#647082">x1</text>
+            <circle cx="92" cy="48" r="18" fill="#161B22" stroke="#374151" stroke-width="2"/><text x="92" y="54" fill="#647082">x2</text>
+            <circle cx="147" cy="48" r="18" fill="rgba(246,193,88,0.28)" stroke="#F6C158" stroke-width="3"/><text x="147" y="54" fill="#F6C158">x3</text>
+            <circle cx="202" cy="48" r="18" fill="#161B22" stroke="#525B69" stroke-width="2" stroke-dasharray="4 3"/><text x="202" y="54" fill="#647082">0</text>
+            <circle cx="257" cy="48" r="18" fill="rgba(246,193,88,0.28)" stroke="#F6C158" stroke-width="3"/><text x="257" y="54" fill="#F6C158">x5</text>
+            <circle cx="312" cy="48" r="18" fill="#161B22" stroke="#525B69" stroke-width="2" stroke-dasharray="4 3"/><text x="312" y="54" fill="#647082">0</text>
+            <circle cx="367" cy="48" r="18" fill="rgba(246,193,88,0.28)" stroke="#F6C158" stroke-width="3"/><text x="367" y="54" fill="#F6C158">x7</text>
+            <circle cx="425" cy="48" r="18" fill="#161B22" stroke="#374151" stroke-width="2"/><text x="425" y="54" fill="#647082">x8</text>
+            <text x="230" y="122" fill="#F6C158" font-size="15">Size = 3, Dilation = 2 → span 5, only 3 weights</text>
+          </g>
+        </svg>
+        <div class="card-body">Dilation rate = zeros inserted between weights + 1. Sees a wider area for free without adding parameters.</div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SECTION 10.2.3 · STRIDE, SIZE &amp; DILATION</span><span>Next: turning convolution into a neural layer</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="2" data-row="6" data-title="Convolutional Layer Eq 10.4">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">02 // SECTION 10.2.4 · CONVOLUTIONAL LAYER</span><span class="coord-tag">2 · 6</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Add One Bias + ReLU → You Have a Conv Layer</h2>
+    <div class="split-50">
+      <div class="col-stack">
+        <div class="canvas-label" style="color:var(--mint);">CONVOLUTIONAL LAYER (EQ. 10.4)</div>
+        <div class="formula-box">
+          h<sub>i</sub> = ReLU( <span class="m-purple">b</span> + <span class="m-mint">w<sub>1</sub></span>x<sub>i−1</sub> + <span class="m-cyan">w<sub>2</sub></span>x<sub>i</sub> + <span class="m-amber">w<sub>3</sub></span>x<sub>i+1</sub> )
+        </div>
+        <ul class="points compact fragment" data-frag="1">
+          <li>Trainable parameters: <strong>3 weights + 1 shared bias = 4 numbers</strong>.</li>
+          <li>Works whether the input has length 6 or length 6,000,000!</li>
+        </ul>
+      </div>
+      <div class="col-stack fragment" data-frag="2">
+        <div class="canvas-label" style="color:var(--red);">FULLY CONNECTED LAYER (EQ. 10.5)</div>
+        <div class="formula-box" style="border-left-color:var(--red);">
+          h<sub>i</sub> = ReLU( b<sub>i</sub> + w<sub>i,1</sub>x<sub>1</sub> + w<sub>i,2</sub>x<sub>2</sub> + ... + w<sub>i,D</sub>x<sub>D</sub> )
+        </div>
+        <ul class="points compact">
+          <li>For <code>D</code> inputs and <code>D</code> outputs: <strong><code>D²</code> weights + <code>D</code> biases</strong>.</li>
+          <li>For <code>D = 6</code>: <code>36 + 6 = 42</code> parameters vs. Conv's <code>4</code>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout fragment" data-frag="3" style="margin-top:22px;">
+      Key insight: a convolutional layer is <strong>NOT a totally alien math operation</strong>. It is a fully connected layer where most weights are locked to zero and the remaining ones are tied to the same values!
+    </div>
+    <div class="slide-foot"><span>SECTION 10.2.4 · EQ. 10.4 VS. 10.5</span><span>Next: see that weight matrix with your own eyes</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="2" data-row="7" data-title="Interactive Weight Matrix Lab">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">02 // INTERACTIVE LAB · FIG. 10.4</span><span class="coord-tag">2 · 7</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Conv Is a Sparse, Tied-Weight Special Case of FC</h2>
+    <div class="btn-row" style="margin-bottom:14px;">
+      <button type="button" class="btn active" id="wm-m0" onclick="wmSetMode('fc', this)">Fully Connected (6→6)</button>
+      <button type="button" class="btn" id="wm-m1" onclick="wmSetMode('c1', this)">Conv K=3, Stride 1 (6→6)</button>
+      <button type="button" class="btn" id="wm-m2" onclick="wmSetMode('c2', this)">Conv K=3, Stride 2 (6→3)</button>
+      <span style="font-family:var(--font-mono);font-size:16px;color:var(--muted);margin-left:10px;">Click any output row hᵢ to inspect its equation</span>
+    </div>
+    <div class="split-56">
+      <div class="canvas-box">
+        <div class="canvas-label" id="wm-title">WEIGHT MATRIX Ω (EACH COLOR = ONE DISTINCT WEIGHT; BLANK = 0)</div>
+        <div id="wm-matrix"></div>
+      </div>
+      <div class="col-stack" style="justify-content:space-between;">
+        <div class="canvas-box" style="flex:1;justify-content:center;">
+          <div class="canvas-label">CONNECTIONS FOR SELECTED OUTPUT</div>
+          <svg id="wm-svg" viewBox="0 0 600 320" width="600" height="320" role="img" aria-label="Bipartite connection diagram between inputs x1 to x6 and hidden units"></svg>
+        </div>
+        <div id="wm-eq" class="formula-box" style="font-size:21px;" aria-live="polite">h₁ = ReLU(b₁ + w₁₁x₁ + ... + w₁₆x₆)</div>
+        <div id="wm-stats" class="callout" style="font-size:19px;">36 separate weights + 6 biases = 42 parameters.</div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SECTION 10.2.4 · FIG. 10.4 MATRIX VIEW</span><span>Remember this matrix — it explains Transposed Conv later!</span></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     COL 3 : CHANNELS, RECEPTIVE FIELDS & MNIST-1D (7 SLIDES)
+     ========================================================= -->
+<section class="slide" data-col="3" data-row="0" data-title="Sec 03 Cover">
+  <div class="slide-inner sec-cover">
+    <div class="sec-kicker">03 // CHANNELS, RECEPTIVE FIELDS &amp; PROOF</div>
+    <h2 class="sec-title">Stacking Filters &amp; Beating FC Nets</h2>
+    <p class="sec-quote">"Never put off till tomorrow what you can avoid altogether."</p>
+    <div class="sec-bar"></div>
+    <div class="slide-foot"><span>SECTION 03 · DEPTH &amp; INDUCTIVE BIAS</span><span>Press ↓ to see why one filter is not enough</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="3" data-row="1" data-title="Why Channels Exist">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">03 // SECTION 10.2.5 · CHANNELS</span><span class="coord-tag">3 · 1</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">One Filter Throws Away Too Much → Use Many Channels</h2>
+    <div class="split-50">
+      <div class="col-stack" style="justify-content:center;">
+        <ul class="points">
+          <li>A single kernel averages nearby values, and <code>ReLU</code> zeros out every negative result — valuable details vanish.</li>
+          <li class="fragment" data-frag="1">Solution: apply <strong>several different kernels in parallel</strong> to the same input.</li>
+          <li class="fragment" data-frag="2">Each kernel produces its own array of hidden values, called a <strong>channel</strong> or <strong>feature map</strong>.</li>
+          <li class="fragment" data-frag="3">One channel might detect rising slopes, another falling slopes, another sharp peaks.</li>
+        </ul>
+      </div>
+      <div class="canvas-box" style="justify-content:center;">
+        <div class="canvas-label">TWO PARALLEL KERNELS → 2 CHANNELS (FIG. 10.5a–b)</div>
+        <svg viewBox="0 0 720 420" width="720" height="420" role="img" aria-label="One input array processed by two parallel kernels to form Channel 1 and Channel 2">
+          <g font-family="JetBrains Mono" font-size="18" font-weight="700" text-anchor="middle">
+            <text x="100" y="34" fill="#9AA5B4" font-size="15">INPUT x</text>
+            <rect x="65" y="54" width="70" height="44" rx="4" fill="#1C222B" stroke="#58C4FF" stroke-width="2"/><text x="100" y="83" fill="#F3F5F7">x1</text>
+            <rect x="65" y="108" width="70" height="44" rx="4" fill="#1C222B" stroke="#58C4FF" stroke-width="2"/><text x="100" y="137" fill="#F3F5F7">x2</text>
+            <rect x="65" y="162" width="70" height="44" rx="4" fill="#1C222B" stroke="#58C4FF" stroke-width="2"/><text x="100" y="191" fill="#F3F5F7">x3</text>
+            <rect x="65" y="216" width="70" height="44" rx="4" fill="#1C222B" stroke="#58C4FF" stroke-width="2"/><text x="100" y="245" fill="#F3F5F7">x4</text>
+            <rect x="65" y="270" width="70" height="44" rx="4" fill="#1C222B" stroke="#58C4FF" stroke-width="2"/><text x="100" y="299" fill="#F3F5F7">x5</text>
+            <rect x="65" y="324" width="70" height="44" rx="4" fill="#1C222B" stroke="#58C4FF" stroke-width="2"/><text x="100" y="353" fill="#F3F5F7">x6</text>
+
+            <rect x="235" y="88" width="160" height="86" rx="6" fill="rgba(46,229,139,0.14)" stroke="#2EE58B" stroke-width="2.5"/>
+            <text x="315" y="122" fill="#2EE58B" font-size="17">Kernel A</text>
+            <text x="315" y="152" fill="#F3F5F7" font-size="16">[w1, w2, w3] + bA</text>
+
+            <rect x="235" y="236" width="160" height="86" rx="6" fill="rgba(246,193,88,0.14)" stroke="#F6C158" stroke-width="2.5"/>
+            <text x="315" y="270" fill="#F6C158" font-size="17">Kernel B</text>
+            <text x="315" y="300" fill="#F3F5F7" font-size="16">[w4, w5, w6] + bB</text>
+
+            <line x1="140" y1="160" x2="232" y2="130" stroke="#2EE58B" stroke-width="3"/>
+            <line x1="140" y1="240" x2="232" y2="278" stroke="#F6C158" stroke-width="3"/>
+            <line x1="398" y1="130" x2="495" y2="130" stroke="#2EE58B" stroke-width="3"/>
+            <line x1="398" y1="278" x2="585" y2="278" stroke="#F6C158" stroke-width="3"/>
+
+            <text x="530" y="34" fill="#2EE58B" font-size="15">CH 1</text>
+            <text x="620" y="34" fill="#F6C158" font-size="15">CH 2</text>
+            <rect x="498" y="54" width="64" height="44" rx="4" fill="rgba(46,229,139,0.12)" stroke="#2EE58B" stroke-width="2"/><text x="530" y="83" fill="#2EE58B">h1</text>
+            <rect x="498" y="108" width="64" height="44" rx="4" fill="rgba(46,229,139,0.12)" stroke="#2EE58B" stroke-width="2"/><text x="530" y="137" fill="#2EE58B">h2</text>
+            <rect x="498" y="162" width="64" height="44" rx="4" fill="rgba(46,229,139,0.12)" stroke="#2EE58B" stroke-width="2"/><text x="530" y="191" fill="#2EE58B">h3</text>
+            <rect x="498" y="216" width="64" height="44" rx="4" fill="rgba(46,229,139,0.12)" stroke="#2EE58B" stroke-width="2"/><text x="530" y="245" fill="#2EE58B">h4</text>
+            <rect x="498" y="270" width="64" height="44" rx="4" fill="rgba(46,229,139,0.12)" stroke="#2EE58B" stroke-width="2"/><text x="530" y="299" fill="#2EE58B">h5</text>
+            <rect x="498" y="324" width="64" height="44" rx="4" fill="rgba(46,229,139,0.12)" stroke="#2EE58B" stroke-width="2"/><text x="530" y="353" fill="#2EE58B">h6</text>
+
+            <rect x="588" y="54" width="64" height="44" rx="4" fill="rgba(246,193,88,0.12)" stroke="#F6C158" stroke-width="2"/><text x="620" y="83" fill="#F6C158">h7</text>
+            <rect x="588" y="108" width="64" height="44" rx="4" fill="rgba(246,193,88,0.12)" stroke="#F6C158" stroke-width="2"/><text x="620" y="137" fill="#F6C158">h8</text>
+            <rect x="588" y="162" width="64" height="44" rx="4" fill="rgba(246,193,88,0.12)" stroke="#F6C158" stroke-width="2"/><text x="620" y="191" fill="#F6C158">h9</text>
+            <rect x="588" y="216" width="64" height="44" rx="4" fill="rgba(246,193,88,0.12)" stroke="#F6C158" stroke-width="2"/><text x="620" y="245" fill="#F6C158">h10</text>
+            <rect x="588" y="270" width="64" height="44" rx="4" fill="rgba(246,193,88,0.12)" stroke="#F6C158" stroke-width="2"/><text x="620" y="299" fill="#F6C158">h11</text>
+            <rect x="588" y="324" width="64" height="44" rx="4" fill="rgba(246,193,88,0.12)" stroke="#F6C158" stroke-width="2"/><text x="620" y="353" fill="#F6C158">h12</text>
+            <text x="560" y="400" fill="#9AA5B4" font-size="14">2D array H1 (6 × 2)</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SECTION 10.2.5 · FEATURE MAPS</span><span>What happens when the NEXT layer takes 2 channels?</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="3" data-row="2" data-title="Counting Multi-Channel Parameters">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">03 // SECTION 10.2.5 · PARAMETER COUNTING</span><span class="coord-tag">3 · 2</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Multi-Channel Conv: Every Output Channel Reads ALL Input Channels</h2>
+    <p class="slide-lead">Suppose the incoming layer has <code>Cᵢ</code> channels and we use kernel size <code>K</code> to create <code>Cₒ</code> output channels:</p>
+    <div class="grid-3" style="margin-bottom:24px;">
+      <div class="card fragment" data-frag="1">
+        <div class="card-tag">STEP 1 · ONE OUTPUT CHANNEL</div>
+        <div class="card-title">Read Cᵢ × K Values</div>
+        <div class="card-body" style="color:var(--text);">At each spatial slot, one kernel multiplies across <strong>all <code>Cᵢ</code> input channels</strong> and <strong><code>K</code> neighbors</strong>, then adds <code>1</code> bias.</div>
+      </div>
+      <div class="card fragment" data-frag="2">
+        <div class="card-tag" style="color:var(--cyan);">STEP 2 · ALL Cₒ OUTPUT CHANNELS</div>
+        <div class="card-title">Repeat Cₒ Times</div>
+        <div class="card-body" style="color:var(--text);">Weights needed: <strong class="m-cyan">Cᵢ × Cₒ × K</strong><br>Biases needed: <strong class="m-cyan">Cₒ</strong></div>
+      </div>
+      <div class="card fragment" data-frag="3">
+        <div class="card-tag" style="color:var(--amber);">QUICK CHECK (BOOK PROB. 10.8)</div>
+        <div class="card-title">3 ch → 4 ch → 10 ch</div>
+        <div class="card-body" style="color:var(--text);">
+          Layer 1 (<code>K=3</code>): <code>3 × 4 × 3 = 36</code> weights, <code>4</code> biases.<br>
+          Layer 2 (<code>K=5</code>): <code>4 × 10 × 5 = 200</code> weights, <code>10</code> biases.
+        </div>
+      </div>
+    </div>
+    <div class="callout fragment" data-frag="4">
+      Notice what is <strong>missing</strong> from the formula <code>Cᵢ × Cₒ × K + Cₒ</code>: the sequence length! Input length can double and parameter count stays <strong>exactly the same</strong>.
+    </div>
+    <div class="slide-foot"><span>SECTION 10.2.5 · FIG. 10.5c</span><span>Now let's see what happens when we stack layers</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="3" data-row="3" data-title="Interactive Receptive Field Lab">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">03 // SECTION 10.2.6 · INTERACTIVE LAB (FIG. 10.6)</span><span class="coord-tag">3 · 3</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Receptive Field: How Much of the Input One Neuron Can See</h2>
+    <div class="btn-row" style="margin-bottom:14px;">
+      <button type="button" class="btn active" id="rf-l1" onclick="rfSelect(1, 5, this)">Layer H1 (RF = 3)</button>
+      <button type="button" class="btn" id="rf-l2" onclick="rfSelect(2, 5, this)">Layer H2 (RF = 5)</button>
+      <button type="button" class="btn" id="rf-l3" onclick="rfSelect(3, 2, this)">Layer H3 · Stride 2 (RF = 7)</button>
+      <button type="button" class="btn" id="rf-l4" onclick="rfSelect(4, 2, this)">Layer H4 (RF = 11 · FULL INPUT!)</button>
+      <span style="font-family:var(--font-mono);font-size:15px;color:var(--muted);margin-left:10px;">Or click any neuron node directly</span>
+    </div>
+    <div class="canvas-box" style="flex:1;justify-content:space-between;">
+      <svg id="rf-svg" viewBox="0 0 1660 430" width="1660" height="430" role="img" aria-label="4-layer 1D convolutional network showing growing receptive field from 3 to 11"></svg>
+      <div id="rf-info" class="callout" style="font-size:21px;" aria-live="polite">Click a hidden neuron to trace every input position that feeds into it.</div>
+    </div>
+    <div class="slide-foot"><span>SECTION 10.2.6 · RECEPTIVE FIELDS</span><span>Small kernels stacked deep can see the whole input cheaply</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="3" data-row="4" data-title="MNIST-1D Case Study">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">03 // SECTION 10.2.7 · CASE STUDY (FIG. 10.7)</span><span class="coord-tag">3 · 4</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Putting 1D CNN to the Test: MNIST-1D</h2>
+    <p class="slide-lead">From Chapter 8 (Fig. 8.1): ten 1D digit curves (0–9) are randomly shifted, warped with noise, and sampled into a <strong>40-number vector</strong>.</p>
+    <div class="canvas-box" style="margin-bottom:20px;">
+      <div class="canvas-label">BOOK FIGURE 10.7 · 3 CONV LAYERS (K=3, STRIDE=2, VALID, 15 CH) + 1 FC LAYER</div>
+      <svg viewBox="0 0 1660 220" width="1660" height="220" role="img" aria-label="MNIST-1D CNN architecture from 40D input to 19x15 to 9x15 to 4x15 to 10 class probabilities">
+        <defs><marker id="arrM" markerWidth="10" markerHeight="10" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#2EE58B"/></marker></defs>
+        <g font-family="JetBrains Mono" text-anchor="middle">
+          <rect x="20" y="34" width="190" height="128" rx="6" fill="#1C222B" stroke="#58C4FF" stroke-width="2.5"/>
+          <text x="115" y="78" fill="#58C4FF" font-size="16" font-weight="700">INPUT x</text>
+          <text x="115" y="114" fill="#F3F5F7" font-size="24" font-weight="800">40 × 1</text>
+          <text x="115" y="144" fill="#9AA5B4" font-size="14">40 samples</text>
+
+          <line x1="216" y1="98" x2="292" y2="98" stroke="#2EE58B" stroke-width="3" marker-end="url(#arrM)"/>
+          <text x="254" y="80" fill="#2EE58B" font-size="13" font-weight="700">Conv 1</text>
+          <text x="254" y="124" fill="#9AA5B4" font-size="13">60 params</text>
+
+          <rect x="302" y="34" width="210" height="128" rx="6" fill="rgba(46,229,139,0.1)" stroke="#2EE58B" stroke-width="2.5"/>
+          <text x="407" y="78" fill="#2EE58B" font-size="16" font-weight="700">HIDDEN H1</text>
+          <text x="407" y="114" fill="#F3F5F7" font-size="24" font-weight="800">19 × 15</text>
+          <text x="407" y="144" fill="#9AA5B4" font-size="14">285 units</text>
+
+          <line x1="518" y1="98" x2="594" y2="98" stroke="#2EE58B" stroke-width="3" marker-end="url(#arrM)"/>
+          <text x="556" y="80" fill="#2EE58B" font-size="13" font-weight="700">Conv 2</text>
+          <text x="556" y="124" fill="#9AA5B4" font-size="13">690 params</text>
+
+          <rect x="604" y="34" width="210" height="128" rx="6" fill="rgba(46,229,139,0.1)" stroke="#2EE58B" stroke-width="2.5"/>
+          <text x="709" y="78" fill="#2EE58B" font-size="16" font-weight="700">HIDDEN H2</text>
+          <text x="709" y="114" fill="#F3F5F7" font-size="24" font-weight="800">9 × 15</text>
+          <text x="709" y="144" fill="#9AA5B4" font-size="14">135 units</text>
+
+          <line x1="820" y1="98" x2="896" y2="98" stroke="#2EE58B" stroke-width="3" marker-end="url(#arrM)"/>
+          <text x="858" y="80" fill="#2EE58B" font-size="13" font-weight="700">Conv 3</text>
+          <text x="858" y="124" fill="#9AA5B4" font-size="13">690 params</text>
+
+          <rect x="906" y="34" width="210" height="128" rx="6" fill="rgba(46,229,139,0.1)" stroke="#2EE58B" stroke-width="2.5"/>
+          <text x="1011" y="78" fill="#2EE58B" font-size="16" font-weight="700">HIDDEN H3</text>
+          <text x="1011" y="114" fill="#F3F5F7" font-size="24" font-weight="800">4 × 15</text>
+          <text x="1011" y="144" fill="#9AA5B4" font-size="14">flatten → 60</text>
+
+          <line x1="1122" y1="98" x2="1198" y2="98" stroke="#F6C158" stroke-width="3" marker-end="url(#arrM)"/>
+          <text x="1160" y="80" fill="#F6C158" font-size="13" font-weight="700">FC</text>
+          <text x="1160" y="124" fill="#9AA5B4" font-size="13">610 params</text>
+
+          <rect x="1208" y="34" width="200" height="128" rx="6" fill="rgba(246,193,88,0.12)" stroke="#F6C158" stroke-width="2.5"/>
+          <text x="1308" y="78" fill="#F6C158" font-size="16" font-weight="700">SCORES f</text>
+          <text x="1308" y="114" fill="#F3F5F7" font-size="24" font-weight="800">10</text>
+          <text x="1308" y="144" fill="#9AA5B4" font-size="14">digits 0–9</text>
+
+          <line x1="1414" y1="98" x2="1474" y2="98" stroke="#C084FC" stroke-width="3" marker-end="url(#arrM)"/>
+
+          <rect x="1482" y="48" width="160" height="100" rx="6" fill="rgba(192,132,252,0.14)" stroke="#C084FC" stroke-width="2.5"/>
+          <text x="1562" y="92" fill="#C084FC" font-size="18" font-weight="800">Softmax</text>
+          <text x="1562" y="122" fill="#9AA5B4" font-size="14">10 probs</text>
+        </g>
+      </svg>
+    </div>
+    <div class="callout fragment" data-frag="1">
+      Total parameters: <code>60 + 690 + 690 + 610 = 2,050</code>. Trained on 4,000 examples with SGD (batch 100, lr 0.01, 100,000 steps = 2,500 epochs).
+    </div>
+    <div class="slide-foot"><span>SECTION 10.2.7 · MNIST-1D ARCHITECTURE</span><span>Now let's put it head-to-head against a matched FC network</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="3" data-row="5" data-title="CNN vs FC Benchmark Result">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">03 // SECTION 10.2.7 · HEAD-TO-HEAD (FIG. 10.8)</span><span class="coord-tag">3 · 5</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Same Layers, Same Neurons — Huge Gap on Test Data</h2>
+    <p class="slide-lead">Both networks have 3 hidden layers of exact sizes <code>285 → 135 → 60</code>. Same data, same optimizer.</p>
+    <div class="split-50">
+      <div class="card fragment" data-frag="1" style="border-top:4px solid var(--mint);">
+        <div class="card-tag">CONVOLUTIONAL NETWORK</div>
+        <div class="stat-val">2,050 params</div>
+        <svg viewBox="0 0 640 210" width="640" height="210" role="img" aria-label="CNN learning curve reaching 0 percent train error and 17 percent test error">
+          <line x1="60" y1="180" x2="610" y2="180" stroke="#374151" stroke-width="2"/>
+          <line x1="60" y1="20" x2="60" y2="180" stroke="#374151" stroke-width="2"/>
+          <path d="M60 28 Q160 130 290 156 T600 176" fill="none" stroke="#F6C158" stroke-width="4"/>
+          <path d="M60 28 Q170 118 310 144 T600 152" fill="none" stroke="#2EE58B" stroke-width="4"/>
+          <text x="595" y="140" text-anchor="end" fill="#2EE58B" font-family="JetBrains Mono" font-size="18" font-weight="700">Test ~17%</text>
+          <text x="595" y="170" text-anchor="end" fill="#F6C158" font-family="JetBrains Mono" font-size="16">Train ~0%</text>
+          <text x="48" y="34" text-anchor="end" fill="#9AA5B4" font-family="JetBrains Mono" font-size="14">100%</text>
+          <text x="48" y="184" text-anchor="end" fill="#9AA5B4" font-family="JetBrains Mono" font-size="14">0%</text>
+        </svg>
+        <div class="callout">Fits training data completely and generalizes down to <strong>~17% test error</strong>.</div>
+      </div>
+      <div class="card fragment" data-frag="2" style="border-top:4px solid var(--red);">
+        <div class="card-tag" style="color:var(--red);">FULLY CONNECTED NETWORK</div>
+        <div class="stat-val red">59,065 params</div>
+        <svg viewBox="0 0 640 210" width="640" height="210" role="img" aria-label="FC learning curve reaching 0 percent train error and stuck at 40 percent test error">
+          <line x1="60" y1="180" x2="610" y2="180" stroke="#374151" stroke-width="2"/>
+          <line x1="60" y1="20" x2="60" y2="180" stroke="#374151" stroke-width="2"/>
+          <path d="M60 28 Q110 155 190 176 L600 178" fill="none" stroke="#F6C158" stroke-width="4"/>
+          <path d="M60 28 Q125 112 210 116 L600 116" fill="none" stroke="#F87171" stroke-width="4"/>
+          <text x="595" y="104" text-anchor="end" fill="#F87171" font-family="JetBrains Mono" font-size="18" font-weight="700">Test ~40%</text>
+          <text x="595" y="170" text-anchor="end" fill="#F6C158" font-family="JetBrains Mono" font-size="16">Train ~0%</text>
+          <text x="48" y="34" text-anchor="end" fill="#9AA5B4" font-family="JetBrains Mono" font-size="14">100%</text>
+          <text x="48" y="184" text-anchor="end" fill="#9AA5B4" font-family="JetBrains Mono" font-size="14">0%</text>
+        </svg>
+        <div class="callout red">Memorizes training data faster, yet gets stuck at <strong>~40% test error</strong>.</div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SECTION 10.2.7 · FIG. 10.8</span><span>Wait: FC COULD mathematically copy CNN — why didn't it?</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="3" data-row="6" data-title="Why CNN Won: Inductive Bias">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">03 // THE DEEP REASON · INDUCTIVE BIAS</span><span class="coord-tag">3 · 6</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Why Did the 29× Smaller Model Crush the Larger One?</h2>
+    <ul class="points" style="margin-bottom:26px;">
+      <li class="fragment" data-frag="1"><strong>Not</strong> simply because fewer parameters prevent overfitting — Chapter 8 (Double Descent) showed extra parameters often help!</li>
+      <li class="fragment" data-frag="2">Every CNN weight matrix is a special case of an FC weight matrix. So FC <em>could</em> represent the exact same winning solution — it just fails to find it.</li>
+      <li class="fragment" data-frag="3">The true winner is <strong>Inductive Bias</strong>: prior knowledge baked right into the architecture before training even starts.</li>
+      <li class="fragment" data-frag="4">We know MNIST-1D digits can shift around. Forcing the same kernel everywhere makes CNN search only a <strong>smart, shift-friendly family of functions</strong>.</li>
+    </ul>
+    <div class="callout purple fragment" data-frag="5">
+      Another view: a convolutional architecture acts like an extreme regularizer — it puts an <strong>infinite penalty</strong> on non-local, position-specific FC weights.
+    </div>
+    <div class="slide-foot"><span>SECTION 10.2.7 · INDUCTIVE BIAS</span><span>Now let's move from 1D lines to 2D images!</span></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     COL 4 : 2D IMAGES, SAMPLING & 1x1 CONV (8 SLIDES)
+     ========================================================= -->
+<section class="slide" data-col="4" data-row="0" data-title="Sec 04 Cover">
+  <div class="slide-inner sec-cover">
+    <div class="sec-kicker">04 // 2D IMAGES, SAMPLING &amp; 1×1</div>
+    <h2 class="sec-title">From 1D Lines to 2D Pictures</h2>
+    <p class="sec-quote">"404: Inspirational quote not found."</p>
+    <div class="sec-bar"></div>
+    <div class="slide-foot"><span>SECTION 04 · 2D CONVOLUTION &amp; RESIZING</span><span>Press ↓ to enter 2D space</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="4" data-row="1" data-title="2D Convolution on RGB Images">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">04 // SECTION 10.3 · 2D CONVOLUTION (FIG. 10.9–10.10)</span><span class="coord-tag">4 · 1</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">2D Conv Slides a Square Patch Across Height, Width &amp; RGB</h2>
+    <div class="split-50">
+      <div class="col-stack">
+        <div class="formula-box" style="font-size:22px;">
+          h<sub>i,j</sub> = ReLU( b + sum of 3×3 neighborhood × 3×3 kernel )
+        </div>
+        <ul class="points compact">
+          <li class="fragment" data-frag="1">A color photo is a 3D grid: <code>Height × Width × 3</code> (Red, Green, Blue channels).</li>
+          <li class="fragment" data-frag="2">One <code>3×3</code> filter on an RGB image is actually a <code>3×3×3</code> cube of <code>27</code> weights + <code>1</code> bias → outputs <strong>one</strong> 2D feature map.</li>
+          <li class="fragment" data-frag="3">Run <code>Cₒ</code> filters in parallel to build a 3D output tensor of shape <code>H × W × Cₒ</code>.</li>
+        </ul>
+        <div class="formula-box amber fragment" data-frag="4" style="font-size:22px;">
+          Weights = <span class="m-amber">Cᵢ × Cₒ × K × K</span> &nbsp;|&nbsp; Biases = <span class="m-amber">Cₒ</span>
+        </div>
+      </div>
+      <div class="canvas-box" style="justify-content:center;">
+        <div class="canvas-label">RGB 3-CHANNEL INPUT → 3D FEATURE TENSOR (FIG. 10.10)</div>
+        <svg viewBox="0 0 740 420" width="740" height="420" role="img" aria-label="3x3x3 RGB filter sliding across a 3-channel color image to produce multiple 2D output channels">
+          <g font-family="JetBrains Mono" font-weight="700">
+            <rect x="64" y="62" width="170" height="170" fill="rgba(88,196,255,0.16)" stroke="#58C4FF" stroke-width="2.5"/>
+            <rect x="44" y="82" width="170" height="170" fill="rgba(46,229,139,0.16)" stroke="#2EE58B" stroke-width="2.5"/>
+            <rect x="24" y="102" width="170" height="170" fill="rgba(248,113,113,0.16)" stroke="#F87171" stroke-width="2.5"/>
+            <rect x="60" y="142" width="56" height="56" fill="rgba(246,193,88,0.28)" stroke="#F6C158" stroke-width="3"/>
+            <text x="115" y="306" text-anchor="middle" fill="#F3F5F7" font-size="18">RGB Image</text>
+            <text x="115" y="330" text-anchor="middle" fill="#9AA5B4" font-size="15">H × W × 3 (Ci=3)</text>
+
+            <rect x="292" y="114" width="66" height="66" fill="rgba(88,196,255,0.2)" stroke="#58C4FF" stroke-width="2"/>
+            <rect x="278" y="128" width="66" height="66" fill="rgba(46,229,139,0.2)" stroke="#2EE58B" stroke-width="2"/>
+            <rect x="264" y="142" width="66" height="66" fill="rgba(248,113,113,0.24)" stroke="#F6C158" stroke-width="3"/>
+            <text x="312" y="244" text-anchor="middle" fill="#F6C158" font-size="17">1 Kernel</text>
+            <text x="312" y="268" text-anchor="middle" fill="#9AA5B4" font-size="15">3 × 3 × 3 = 27 w</text>
+
+            <line x1="205" y1="170" x2="256" y2="170" stroke="#F6C158" stroke-width="3"/>
+            <line x1="366" y1="170" x2="460" y2="170" stroke="#2EE58B" stroke-width="3"/>
+
+            <rect x="526" y="54" width="164" height="164" fill="rgba(192,132,252,0.14)" stroke="#C084FC" stroke-width="2"/>
+            <rect x="506" y="74" width="164" height="164" fill="rgba(88,196,255,0.14)" stroke="#58C4FF" stroke-width="2"/>
+            <rect x="486" y="94" width="164" height="164" fill="rgba(246,193,88,0.14)" stroke="#F6C158" stroke-width="2"/>
+            <rect x="466" y="114" width="164" height="164" fill="rgba(46,229,139,0.16)" stroke="#2EE58B" stroke-width="2.5"/>
+            <rect x="510" y="160" width="22" height="22" fill="#2EE58B"/>
+            <text x="580" y="314" text-anchor="middle" fill="#2EE58B" font-size="18">Output Tensor</text>
+            <text x="580" y="338" text-anchor="middle" fill="#9AA5B4" font-size="15">H × W × Co</text>
+
+            <text x="370" y="395" text-anchor="middle" fill="#9AA5B4" font-size="15">Example (Prob. 10.14): 5×5 kernel, 3 → 10 ch = 750 weights + 10 biases</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SECTION 10.3 · EQ. 10.6</span><span>Next: slide a 3×3 filter on a real 2D pixel grid</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="4" data-row="2" data-title="Interactive 2D Filter Explorer">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">04 // INTERACTIVE LAB · 2D IMAGE CONVOLUTION</span><span class="coord-tag">4 · 2</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">2D Image Filter Explorer (3×3 Valid + ReLU)</h2>
+    <div class="btn-row" style="margin-bottom:14px;">
+      <button type="button" class="btn active" id="c2d-p0" onclick="c2dSetImg(0, this)">Img: Vertical Bar</button>
+      <button type="button" class="btn" id="c2d-p1" onclick="c2dSetImg(1, this)">Img: Horizontal Bar</button>
+      <button type="button" class="btn" id="c2d-p2" onclick="c2dSetImg(2, this)">Img: Cross</button>
+      <span style="color:var(--border-strong);margin:0 4px;">|</span>
+      <button type="button" class="btn active" id="c2d-k0" onclick="c2dSetKer(0, this)">Vertical Edge</button>
+      <button type="button" class="btn" id="c2d-k1" onclick="c2dSetKer(1, this)">Horizontal Edge</button>
+      <button type="button" class="btn" id="c2d-k2" onclick="c2dSetKer(2, this)">Box Blur</button>
+      <span style="font-family:var(--font-mono);font-size:15px;color:var(--muted);margin-left:8px;">Click input pixels to toggle 0/1 · Click output cell to inspect</span>
+    </div>
+    <div class="grid-3" style="flex:1;align-items:stretch;">
+      <div class="canvas-box" style="align-items:center;">
+        <div class="canvas-label">6×6 INPUT IMAGE (CLICK PIXELS TO EDIT)</div>
+        <div id="c2d-in" class="px-grid" style="grid-template-columns:repeat(6,54px);grid-auto-rows:54px;"></div>
+      </div>
+      <div class="canvas-box" style="align-items:center;justify-content:space-between;">
+        <div class="canvas-label">3×3 KERNEL WEIGHTS</div>
+        <div id="c2d-ker" class="px-grid" style="grid-template-columns:repeat(3,68px);grid-auto-rows:68px;"></div>
+        <div id="c2d-calc" class="callout" style="width:100%;font-size:18px;font-family:var(--font-mono);" aria-live="polite">Click any output cell to inspect the 9 products.</div>
+      </div>
+      <div class="canvas-box" style="align-items:center;">
+        <div class="canvas-label">4×4 OUTPUT FEATURE MAP (AFTER ReLU)</div>
+        <div id="c2d-out" class="px-grid" style="grid-template-columns:repeat(4,72px);grid-auto-rows:72px;"></div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>INTERACTIVE 2D FILTER LAB</span><span>Vertical Edge lights up vertical lines; Horizontal Edge lights up flat lines</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="4" data-row="3" data-title="Downsampling Lab (Fig 10.11)">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">04 // SECTION 10.4.1 · INTERACTIVE LAB (FIG. 10.11)</span><span class="coord-tag">4 · 3</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Downsampling: 3 Ways to Shrink Width &amp; Height by Half</h2>
+    <div class="btn-row" style="margin-bottom:16px;">
+      <button type="button" class="btn active" id="ds-0" onclick="dsSetMode(0, this)">1. Sub-sampling / Stride 2</button>
+      <button type="button" class="btn" id="ds-1" onclick="dsSetMode(1, this)">2. Max Pooling (2×2)</button>
+      <button type="button" class="btn" id="ds-2" onclick="dsSetMode(2, this)">3. Mean / Average Pooling (2×2)</button>
+    </div>
+    <div class="split-56">
+      <div class="canvas-box" style="align-items:center;justify-content:center;">
+        <div class="canvas-label">EXACT NUMBERS FROM BOOK FIGURE 10.11 (4×4 → 2×2)</div>
+        <svg id="ds-svg" viewBox="0 0 860 360" width="860" height="360" role="img" aria-label="4x4 to 2x2 downsampling comparison using subsampling, max pooling, and mean pooling"></svg>
+      </div>
+      <div class="col-stack" style="justify-content:center;">
+        <div id="ds-title" class="card-title" style="color:var(--mint);">Sub-sampling / Stride 2</div>
+        <div id="ds-desc" class="callout" style="font-size:22px;" aria-live="polite"></div>
+        <ul class="points compact" style="margin-top:8px;">
+          <li>Applied <strong>independently per channel</strong>: width and height halve, channel count stays unchanged.</li>
+          <li><strong>Max pooling</strong> creates local shift invariance — nudging a feature by 1 pixel often leaves the 2×2 max unchanged.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SECTION 10.4.1 · DOWNSAMPLING</span><span>Why do CNNs keep shrinking H &amp; W while growing channels?</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="4" data-row="4" data-title="The CNN Pyramid Pattern">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">04 // DESIGN PATTERN · THE PYRAMID</span><span class="coord-tag">4 · 4</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">The Classic CNN Trade-Off: Shrink Space, Grow Channels</h2>
+    <div class="canvas-box" style="margin-bottom:22px;">
+      <svg viewBox="0 0 1660 270" width="1660" height="270" role="img" aria-label="CNN feature pyramid decreasing spatial size from 224 to 14 while increasing channels from 64 to 512">
+        <g font-family="JetBrains Mono" text-anchor="middle" font-weight="700">
+          <rect x="40" y="25" width="170" height="190" fill="rgba(88,196,255,0.16)" stroke="#58C4FF" stroke-width="2.5"/>
+          <text x="125" y="114" fill="#F3F5F7" font-size="20">224×224</text>
+          <text x="125" y="144" fill="#58C4FF" font-size="18">64 ch</text>
+          <text x="125" y="246" fill="#9AA5B4" font-size="15">Edges &amp; Colors</text>
+
+          <text x="255" y="128" fill="#2EE58B" font-size="24">→</text>
+
+          <rect x="300" y="45" width="210" height="150" fill="rgba(46,229,139,0.14)" stroke="#2EE58B" stroke-width="2.5"/>
+          <text x="405" y="114" fill="#F3F5F7" font-size="20">112×112</text>
+          <text x="405" y="144" fill="#2EE58B" font-size="18">128 ch</text>
+          <text x="405" y="246" fill="#9AA5B4" font-size="15">Corners &amp; Curves</text>
+
+          <text x="555" y="128" fill="#2EE58B" font-size="24">→</text>
+
+          <rect x="600" y="65" width="260" height="110" fill="rgba(46,229,139,0.16)" stroke="#2EE58B" stroke-width="2.5"/>
+          <text x="730" y="114" fill="#F3F5F7" font-size="20">56×56</text>
+          <text x="730" y="144" fill="#2EE58B" font-size="18">256 ch</text>
+          <text x="730" y="246" fill="#9AA5B4" font-size="15">Textures &amp; Patterns</text>
+
+          <text x="905" y="128" fill="#2EE58B" font-size="24">→</text>
+
+          <rect x="950" y="80" width="320" height="80" fill="rgba(246,193,88,0.16)" stroke="#F6C158" stroke-width="2.5"/>
+          <text x="1110" y="115" fill="#F3F5F7" font-size="20">28×28</text>
+          <text x="1110" y="144" fill="#F6C158" font-size="18">512 ch</text>
+          <text x="1110" y="246" fill="#9AA5B4" font-size="15">Object Parts</text>
+
+          <text x="1315" y="128" fill="#2EE58B" font-size="24">→</text>
+
+          <rect x="1360" y="92" width="260" height="56" fill="rgba(192,132,252,0.18)" stroke="#C084FC" stroke-width="2.5"/>
+          <text x="1490" y="127" fill="#F3F5F7" font-size="19">14×14 · 512 ch</text>
+          <text x="1490" y="246" fill="#9AA5B4" font-size="15">Whole Objects</text>
+        </g>
+      </svg>
+    </div>
+    <ul class="points compact">
+      <li class="fragment" data-frag="1">Early layers need high pixel resolution, but only a handful of simple detectors (horizontal edge, blue blotch).</li>
+      <li class="fragment" data-frag="2">Deep layers care less about exact pixel location, and need <strong>hundreds of rich detectors</strong> (wheel, dog ear, window).</li>
+      <li class="fragment" data-frag="3">Shrinking spatial size by 2× makes the receptive field expand rapidly and keeps memory &amp; compute manageable.</li>
+    </ul>
+    <div class="slide-foot"><span>SECTION 10.6 · DESIGN INTUITION</span><span>What if the output ALSO needs to be a full-size image?</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="4" data-row="5" data-title="Upsampling Lab (Fig 10.12)">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">04 // SECTION 10.4.2 · INTERACTIVE LAB (FIG. 10.12)</span><span class="coord-tag">4 · 5</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Upsampling: 3 Simple Ways to Double Resolution (2×2 → 4×4)</h2>
+    <div class="btn-row" style="margin-bottom:16px;">
+      <button type="button" class="btn active" id="us-0" onclick="usSetMode(0, this)">1. Duplication (Nearest)</button>
+      <button type="button" class="btn" id="us-1" onclick="usSetMode(1, this)">2. Max Unpooling</button>
+      <button type="button" class="btn" id="us-2" onclick="usSetMode(2, this)">3. Bilinear Interpolation</button>
+    </div>
+    <div class="split-56">
+      <div class="canvas-box" style="align-items:center;justify-content:center;">
+        <div class="canvas-label">EXACT NUMBERS FROM BOOK FIGURE 10.12 (2×2 → 4×4)</div>
+        <svg id="us-svg" viewBox="0 0 860 360" width="860" height="360" role="img" aria-label="2x2 to 4x4 upsampling comparison using duplication, max unpooling, and bilinear interpolation"></svg>
+      </div>
+      <div class="col-stack" style="justify-content:center;">
+        <div id="us-title" class="card-title" style="color:var(--mint);">Duplication</div>
+        <div id="us-desc" class="callout" style="font-size:22px;" aria-live="polite"></div>
+        <div class="callout amber" style="font-size:20px;">
+          All three methods above use <strong>fixed rules</strong> (zero learnable weights). What if we want the network to <em>learn</em> how to upsample?
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SECTION 10.4.2 · UPSAMPLING</span><span>Next: Transposed Convolution (learned upsampling)</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="4" data-row="6" data-title="Transposed Convolution (Fig 10.13)">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">04 // SECTION 10.4.2 · LEARNED UPSAMPLING (FIG. 10.13)</span><span class="coord-tag">4 · 6</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Transposed Convolution: Flip the Weight Matrix!</h2>
+    <div class="split-50">
+      <div class="card">
+        <div class="card-tag" style="color:var(--cyan);">NORMAL STRIDE-2 CONV (8 → 4)</div>
+        <div class="card-title">3 Inputs Combine Into 1 Output</div>
+        <svg viewBox="0 0 640 240" width="640" height="240" role="img" aria-label="Downsampling maps 8 inputs to 4 outputs using a 4 by 8 banded matrix">
+          <g font-family="JetBrains Mono" font-size="15" font-weight="700" text-anchor="middle">
+            <text x="150" y="24" fill="#58C4FF">4 × 8 Weight Matrix Ω</text>
+            <rect x="40" y="42" width="28" height="28" fill="#58C4FF"/><rect x="72" y="42" width="28" height="28" fill="#F6C158"/><rect x="104" y="42" width="28" height="28" fill="#11151C" stroke="#262D38"/><rect x="136" y="42" width="28" height="28" fill="#11151C" stroke="#262D38"/><rect x="168" y="42" width="28" height="28" fill="#11151C" stroke="#262D38"/><rect x="200" y="42" width="28" height="28" fill="#11151C" stroke="#262D38"/><rect x="232" y="42" width="28" height="28" fill="#11151C" stroke="#262D38"/><rect x="264" y="42" width="28" height="28" fill="#11151C" stroke="#262D38"/>
+            <rect x="40" y="74" width="28" height="28" fill="#11151C" stroke="#262D38"/><rect x="72" y="74" width="28" height="28" fill="#2EE58B"/><rect x="104" y="74" width="28" height="28" fill="#58C4FF"/><rect x="136" y="74" width="28" height="28" fill="#F6C158"/><rect x="168" y="74" width="28" height="28" fill="#11151C" stroke="#262D38"/><rect x="200" y="74" width="28" height="28" fill="#11151C" stroke="#262D38"/><rect x="232" y="74" width="28" height="28" fill="#11151C" stroke="#262D38"/><rect x="264" y="74" width="28" height="28" fill="#11151C" stroke="#262D38"/>
+            <rect x="40" y="106" width="28" height="28" fill="#11151C" stroke="#262D38"/><rect x="72" y="106" width="28" height="28" fill="#11151C" stroke="#262D38"/><rect x="104" y="106" width="28" height="28" fill="#11151C" stroke="#262D38"/><rect x="136" y="106" width="28" height="28" fill="#2EE58B"/><rect x="168" y="106" width="28" height="28" fill="#58C4FF"/><rect x="200" y="106" width="28" height="28" fill="#F6C158"/><rect x="232" y="106" width="28" height="28" fill="#11151C" stroke="#262D38"/><rect x="264" y="106" width="28" height="28" fill="#11151C" stroke="#262D38"/>
+            <rect x="40" y="138" width="28" height="28" fill="#11151C" stroke="#262D38"/><rect x="72" y="138" width="28" height="28" fill="#11151C" stroke="#262D38"/><rect x="104" y="138" width="28" height="28" fill="#11151C" stroke="#262D38"/><rect x="136" y="138" width="28" height="28" fill="#11151C" stroke="#262D38"/><rect x="168" y="138" width="28" height="28" fill="#11151C" stroke="#262D38"/><rect x="200" y="138" width="28" height="28" fill="#2EE58B"/><rect x="232" y="138" width="28" height="28" fill="#58C4FF"/><rect x="264" y="138" width="28" height="28" fill="#F6C158"/>
+            <text x="480" y="88" fill="#F3F5F7" font-size="18">8 inputs → 4 outputs</text>
+            <text x="480" y="122" fill="#9AA5B4" font-size="16">Each row sums 3 inputs</text>
+            <text x="480" y="156" fill="#2EE58B" font-size="16">w1 (green), w2 (blue), w3 (gold)</text>
+          </g>
+        </svg>
+      </div>
+      <div class="card fragment" data-frag="1" style="border-top:4px solid var(--mint);">
+        <div class="card-tag">TRANSPOSED CONV (4 → 8)</div>
+        <div class="card-title">1 Input Broadcasts to 3 Outputs</div>
+        <svg viewBox="0 0 640 240" width="640" height="240" role="img" aria-label="Transposed convolution flips the 4 by 8 matrix into an 8 by 4 matrix mapping 4 inputs to 8 outputs">
+          <g font-family="JetBrains Mono" font-size="15" font-weight="700" text-anchor="middle">
+            <text x="120" y="20" fill="#2EE58B">8 × 4 Matrix Ωᵀ (Rows ↔ Cols)</text>
+            <rect x="64" y="30" width="24" height="22" fill="#58C4FF"/><rect x="92" y="30" width="24" height="22" fill="#11151C" stroke="#262D38"/><rect x="120" y="30" width="24" height="22" fill="#11151C" stroke="#262D38"/><rect x="148" y="30" width="24" height="22" fill="#11151C" stroke="#262D38"/>
+            <rect x="64" y="55" width="24" height="22" fill="#F6C158"/><rect x="92" y="55" width="24" height="22" fill="#2EE58B"/><rect x="120" y="55" width="24" height="22" fill="#11151C" stroke="#262D38"/><rect x="148" y="55" width="24" height="22" fill="#11151C" stroke="#262D38"/>
+            <rect x="64" y="80" width="24" height="22" fill="#11151C" stroke="#262D38"/><rect x="92" y="80" width="24" height="22" fill="#58C4FF"/><rect x="120" y="80" width="24" height="22" fill="#11151C" stroke="#262D38"/><rect x="148" y="80" width="24" height="22" fill="#11151C" stroke="#262D38"/>
+            <rect x="64" y="105" width="24" height="22" fill="#11151C" stroke="#262D38"/><rect x="92" y="105" width="24" height="22" fill="#F6C158"/><rect x="120" y="105" width="24" height="22" fill="#2EE58B"/><rect x="148" y="105" width="24" height="22" fill="#11151C" stroke="#262D38"/>
+            <rect x="64" y="130" width="24" height="22" fill="#11151C" stroke="#262D38"/><rect x="92" y="130" width="24" height="22" fill="#11151C" stroke="#262D38"/><rect x="120" y="130" width="24" height="22" fill="#58C4FF"/><rect x="148" y="130" width="24" height="22" fill="#11151C" stroke="#262D38"/>
+            <rect x="64" y="155" width="24" height="22" fill="#11151C" stroke="#262D38"/><rect x="92" y="155" width="24" height="22" fill="#11151C" stroke="#262D38"/><rect x="120" y="155" width="24" height="22" fill="#F6C158"/><rect x="148" y="155" width="24" height="22" fill="#2EE58B"/>
+            <rect x="64" y="180" width="24" height="22" fill="#11151C" stroke="#262D38"/><rect x="92" y="180" width="24" height="22" fill="#11151C" stroke="#262D38"/><rect x="120" y="180" width="24" height="22" fill="#11151C" stroke="#262D38"/><rect x="148" y="180" width="24" height="22" fill="#58C4FF"/>
+            <rect x="64" y="205" width="24" height="22" fill="#11151C" stroke="#262D38"/><rect x="92" y="205" width="24" height="22" fill="#11151C" stroke="#262D38"/><rect x="120" y="205" width="24" height="22" fill="#11151C" stroke="#262D38"/><rect x="148" y="205" width="24" height="22" fill="#F6C158"/>
+            <text x="420" y="88" fill="#F3F5F7" font-size="18">4 inputs → 8 outputs</text>
+            <text x="420" y="122" fill="#9AA5B4" font-size="16">Each input paints 3 outputs</text>
+            <text x="420" y="156" fill="#2EE58B" font-size="16">Overlapping outputs add up!</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="callout amber fragment" data-frag="2" style="margin-top:20px;">
+      Watch the uneven rows in Ωᵀ: odd outputs receive 1 weight while even outputs receive 2 overlapping weights! That uneven overlap is why transposed convolutions can create faint <strong>checkerboard artifacts</strong> (Notes, Odena et al., 2016).
+    </div>
+    <div class="slide-foot"><span>SECTION 10.4.2 · TRANSPOSED CONVOLUTION</span><span>Next: changing channel count without touching H or W</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="4" data-row="7" data-title="1x1 Convolution (Fig 10.14)">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">04 // SECTION 10.4.3 · 1×1 CONVOLUTION (FIG. 10.14)</span><span class="coord-tag">4 · 7</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">1×1 Convolution: Change Channels Without Touching Space</h2>
+    <div class="split-50">
+      <div class="canvas-box" style="justify-content:center;">
+        <div class="canvas-label">AT EVERY SINGLE PIXEL (i, j), MIX ALL INPUT CHANNELS</div>
+        <svg viewBox="0 0 740 380" width="740" height="380" role="img" aria-label="1x1 convolution combining 4 channels at pixel i,j into 2 new channels">
+          <g font-family="JetBrains Mono" font-weight="700" text-anchor="middle">
+            <rect x="60" y="60" width="150" height="150" fill="rgba(192,132,252,0.12)" stroke="#C084FC" stroke-width="2"/>
+            <rect x="80" y="80" width="150" height="150" fill="rgba(88,196,255,0.12)" stroke="#58C4FF" stroke-width="2"/>
+            <rect x="100" y="100" width="150" height="150" fill="rgba(246,193,88,0.12)" stroke="#F6C158" stroke-width="2"/>
+            <rect x="120" y="120" width="150" height="150" fill="rgba(46,229,139,0.14)" stroke="#2EE58B" stroke-width="2.5"/>
+            <rect x="172" y="172" width="24" height="24" fill="#F87171"/>
+            <rect x="152" y="152" width="24" height="24" fill="rgba(248,113,113,0.75)"/>
+            <rect x="132" y="132" width="24" height="24" fill="rgba(248,113,113,0.55)"/>
+            <rect x="112" y="112" width="24" height="24" fill="rgba(248,113,113,0.4)"/>
+            <text x="170" y="315" fill="#F3F5F7" font-size="18">H × W × Cᵢ</text>
+            <text x="170" y="340" fill="#9AA5B4" font-size="15">One pixel stack = Cᵢ numbers</text>
+
+            <rect x="330" y="140" width="130" height="84" rx="6" fill="rgba(46,229,139,0.14)" stroke="#2EE58B" stroke-width="2.5"/>
+            <text x="395" y="176" fill="#2EE58B" font-size="18">1×1 Conv</text>
+            <text x="395" y="204" fill="#F3F5F7" font-size="15">Cᵢ × Cₒ weights</text>
+            <line x1="276" y1="182" x2="324" y2="182" stroke="#2EE58B" stroke-width="3"/>
+            <line x1="466" y1="182" x2="520" y2="182" stroke="#2EE58B" stroke-width="3"/>
+
+            <rect x="550" y="96" width="150" height="150" fill="rgba(88,196,255,0.14)" stroke="#58C4FF" stroke-width="2"/>
+            <rect x="530" y="116" width="150" height="150" fill="rgba(46,229,139,0.16)" stroke="#2EE58B" stroke-width="2.5"/>
+            <rect x="582" y="168" width="24" height="24" fill="#2EE58B"/>
+            <text x="615" y="315" fill="#2EE58B" font-size="18">H × W × Cₒ</text>
+            <text x="615" y="340" fill="#9AA5B4" font-size="15">Same H &amp; W, new depth!</text>
+          </g>
+        </svg>
+      </div>
+      <div class="col-stack" style="justify-content:center;">
+        <ul class="points">
+          <li class="fragment" data-frag="1">Why multiply a <code>1×1</code> patch? Because it mixes information <strong>across channels</strong> at the exact same pixel!</li>
+          <li class="fragment" data-frag="2">With a bias and ReLU, it is identical to running the <strong>exact same tiny FC layer</strong> on every pixel's channel vector.</li>
+          <li class="fragment" data-frag="3">Parameters: <code>1 × 1 × Cᵢ × Cₒ</code> weights + <code>Cₒ</code> biases. Super cheap way to shrink or expand channels (vital for segmentation and Ch. 11 ResNets!).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SECTION 10.4.3 · 1×1 CONVOLUTION</span><span>We now have every LEGO brick — let's build famous real CNNs!</span></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     COL 5 : CLASSIC COMPUTER VISION APPLICATIONS (8 SLIDES)
+     ========================================================= -->
+<section class="slide" data-col="5" data-row="0" data-title="Sec 05 Cover">
+  <div class="slide-inner sec-cover">
+    <div class="sec-kicker">05 // SECTION 10.5 · APPLICATIONS</div>
+    <h2 class="sec-title">Real CNNs in Computer Vision</h2>
+    <p class="sec-quote">"Time flies like an arrow. Fruit flies like a banana." — Groucho Marx</p>
+    <div class="sec-bar"></div>
+    <div class="slide-foot"><span>SECTION 05 · VISION ARCHITECTURES</span><span>Press ↓ to map the 3 classic vision tasks</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="5" data-row="1" data-title="Three Vision Tasks Map">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">05 // GLOBAL MAP · THREE VISION TASKS</span><span class="coord-tag">5 · 1</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Three Classic Problems Built From the Same Conv Blocks</h2>
+    <div class="grid-3" style="flex:1;align-items:stretch;">
+      <div class="card fragment" data-frag="1" style="border-top:4px solid var(--mint);">
+        <div class="card-tag">10.5.1 · IMAGE CLASSIFICATION</div>
+        <div class="card-title">What Is In This Photo?</div>
+        <div class="card-body" style="color:var(--text);">Assign <strong>1 category</strong> out of 1,000 to the entire photo.</div>
+        <div class="callout" style="margin-top:auto;font-size:19px;"><strong>AlexNet (2012) &amp; VGG (2014)</strong><br>Needs translation <strong>invariance</strong>.</div>
+      </div>
+      <div class="card fragment" data-frag="2" style="border-top:4px solid var(--cyan);">
+        <div class="card-tag" style="color:var(--cyan);">10.5.2 · OBJECT DETECTION</div>
+        <div class="card-title">What Is Where? (Boxes)</div>
+        <div class="card-body" style="color:var(--text);">Find <strong>multiple objects</strong> and draw a bounding box around each one.</div>
+        <div class="callout cyan" style="margin-top:auto;font-size:19px;"><strong>YOLO (2016)</strong><br>Predicts classes + boxes on a 7×7 grid in one pass.</div>
+      </div>
+      <div class="card fragment" data-frag="3" style="border-top:4px solid var(--amber);">
+        <div class="card-tag" style="color:var(--amber);">10.5.3 · SEMANTIC SEGMENTATION</div>
+        <div class="card-title">Label Every Single Pixel</div>
+        <div class="card-body" style="color:var(--text);">Output a full-resolution class map of exact shape <code>H × W × Classes</code>.</div>
+        <div class="callout amber" style="margin-top:auto;font-size:19px;"><strong>Noh et al. Hourglass (2015)</strong><br>Needs translation <strong>equivariance</strong> + upsampling!</div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SECTION 10.5 · OVERVIEW</span><span>First up: ImageNet &amp; the 2012 breakthrough</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="5" data-row="2" data-title="ImageNet & 2012 Breakthrough">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">05 // SECTION 10.5.1 · IMAGENET CHALLENGE (FIG. 10.15 &amp; 10.21)</span><span class="coord-tag">5 · 2</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">ImageNet: 1.28 Million Photos, 1,000 Classes</h2>
+    <div class="grid-3" style="margin-bottom:22px;">
+      <div class="stat-card"><div class="stat-label">TRAINING / VAL / TEST</div><div class="stat-val cyan">1.28M / 50k / 100k</div><div class="card-body">Resized to <code>224 × 224</code> RGB. Huge variation in clutter, pose, size, color, and count.</div></div>
+      <div class="stat-card fragment" data-frag="1"><div class="stat-label">PRE-DEEP LEARNING (2011)</div><div class="stat-val red">~25% Top-5 Error</div><div class="card-body">Best non-neural systems still missed the right label in their top 5 guesses 1 in 4 times.</div></div>
+      <div class="stat-card fragment" data-frag="2"><div class="stat-label">FIVE YEARS LATER</div><div class="stat-val">Superhuman</div><div class="card-body">Deep CNNs (AlexNet → VGG → ResNet) drove Top-5 error below human level.</div></div>
+    </div>
+    <div class="canvas-box fragment" data-frag="3" style="flex:1;justify-content:center;">
+      <div class="canvas-label">IMAGENET TOP-5 / TOP-1 ERROR TIMELINE (FIG. 10.21)</div>
+      <svg viewBox="0 0 1620 210" width="1620" height="210" role="img" aria-label="Timeline of ImageNet classification error dropping from 2011 to AlexNet 2012 to VGG 2014 to ResNet and ViT">
+        <line x1="80" y1="150" x2="1540" y2="150" stroke="#374151" stroke-width="3"/>
+        <polyline points="160,46 460,82 820,116 1160,132 1460,140" fill="none" stroke="#2EE58B" stroke-width="4"/>
+        <g font-family="JetBrains Mono" text-anchor="middle" font-weight="700">
+          <circle cx="160" cy="46" r="10" fill="#F87171"/><text x="160" y="30" fill="#F87171" font-size="16">~25% Top-5</text><text x="160" y="182" fill="#9AA5B4" font-size="16">2011 Pre-DL</text>
+          <circle cx="460" cy="82" r="11" fill="#2EE58B"/><text x="460" y="64" fill="#2EE58B" font-size="16">16.4% Top-5 (38.1% Top-1)</text><text x="460" y="182" fill="#F3F5F7" font-size="16">2012 AlexNet</text>
+          <circle cx="820" cy="116" r="11" fill="#58C4FF"/><text x="820" y="98" fill="#58C4FF" font-size="16">6.8% Top-5 (23.7% Top-1)</text><text x="820" y="182" fill="#F3F5F7" font-size="16">2014 VGG</text>
+          <circle cx="1160" cy="132" r="10" fill="#F6C158"/><text x="1160" y="114" fill="#F6C158" font-size="16">Ch. 11 ResNet / DenseNet</text><text x="1160" y="182" fill="#9AA5B4" font-size="16">2015–2017</text>
+          <circle cx="1460" cy="140" r="10" fill="#C084FC"/><text x="1460" y="122" fill="#C084FC" font-size="16">Ch. 12 ViT / SWIN</text><text x="1460" y="182" fill="#9AA5B4" font-size="16">2020–2023</text>
+        </g>
+      </svg>
+    </div>
+    <div class="slide-foot"><span>SECTION 10.5.1 · IMAGENET</span><span>Let's open up AlexNet first</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="5" data-row="3" data-title="AlexNet Architecture (Fig 10.16)">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">05 // SECTION 10.5.1 · ALEXNET (2012, FIG. 10.16)</span><span class="coord-tag">5 · 3</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">AlexNet: 5 Conv Layers + 3 FC Layers = The Spark of Modern AI</h2>
+    <div class="canvas-box" style="margin-bottom:20px;">
+      <svg viewBox="0 0 1660 250" width="1660" height="250" role="img" aria-label="AlexNet architecture from 224x224x3 through 5 conv layers and 3 FC layers to 1000 softmax probabilities">
+        <g font-family="JetBrains Mono" text-anchor="middle" font-weight="700">
+          <rect x="14" y="42" width="142" height="148" rx="4" fill="#1C222B" stroke="#58C4FF" stroke-width="2.5"/>
+          <text x="85" y="106" fill="#58C4FF" font-size="16">Input</text><text x="85" y="134" fill="#F3F5F7" font-size="16">224×224×3</text>
+
+          <rect x="176" y="48" width="164" height="136" rx="4" fill="rgba(46,229,139,0.12)" stroke="#2EE58B" stroke-width="2.5"/>
+          <text x="258" y="88" fill="#2EE58B" font-size="15">Conv1: 11×11 s4</text><text x="258" y="118" fill="#F3F5F7" font-size="17">55×55×96</text><text x="258" y="150" fill="#9AA5B4" font-size="14">+ MaxPool</text>
+
+          <rect x="360" y="58" width="164" height="116" rx="4" fill="rgba(46,229,139,0.12)" stroke="#2EE58B" stroke-width="2.5"/>
+          <text x="442" y="94" fill="#2EE58B" font-size="15">Conv2: 5×5</text><text x="442" y="122" fill="#F3F5F7" font-size="17">27×27×256</text><text x="442" y="150" fill="#9AA5B4" font-size="14">+ MaxPool</text>
+
+          <rect x="544" y="68" width="234" height="96" rx="4" fill="rgba(46,229,139,0.15)" stroke="#2EE58B" stroke-width="2.5"/>
+          <text x="661" y="102" fill="#2EE58B" font-size="15">Conv3–5: 3×3 ×3</text><text x="661" y="130" fill="#F3F5F7" font-size="16">13×13×(384→384→256)</text><text x="661" y="154" fill="#9AA5B4" font-size="14">+ MaxPool → 6×6×256</text>
+
+          <rect x="798" y="76" width="150" height="80" rx="4" fill="rgba(246,193,88,0.14)" stroke="#F6C158" stroke-width="2.5"/>
+          <text x="873" y="110" fill="#F6C158" font-size="15">Flatten</text><text x="873" y="138" fill="#F3F5F7" font-size="18">9,216</text>
+
+          <rect x="968" y="34" width="144" height="164" rx="4" fill="rgba(248,113,113,0.15)" stroke="#F87171" stroke-width="2.5"/>
+          <text x="1040" y="96" fill="#F87171" font-size="16">FC 1</text><text x="1040" y="128" fill="#F3F5F7" font-size="19">4,096</text><text x="1040" y="160" fill="#9AA5B4" font-size="13">37.7M w!</text>
+
+          <rect x="1132" y="34" width="144" height="164" rx="4" fill="rgba(248,113,113,0.15)" stroke="#F87171" stroke-width="2.5"/>
+          <text x="1204" y="96" fill="#F87171" font-size="16">FC 2</text><text x="1204" y="128" fill="#F3F5F7" font-size="19">4,096</text><text x="1204" y="160" fill="#9AA5B4" font-size="13">16.8M w!</text>
+
+          <rect x="1296" y="64" width="144" height="104" rx="4" fill="rgba(248,113,113,0.15)" stroke="#F87171" stroke-width="2.5"/>
+          <text x="1368" y="106" fill="#F87171" font-size="16">FC 3</text><text x="1368" y="136" fill="#F3F5F7" font-size="19">1,000</text>
+
+          <rect x="1460" y="64" width="184" height="104" rx="4" fill="rgba(192,132,252,0.16)" stroke="#C084FC" stroke-width="2.5"/>
+          <text x="1552" y="106" fill="#C084FC" font-size="17">Softmax</text><text x="1552" y="136" fill="#F3F5F7" font-size="15">1,000 probs</text>
+          <text x="830" y="232" fill="#9AA5B4" font-size="16">ReLU activation after every hidden layer · ~60 million total parameters</text>
+        </g>
+      </svg>
+    </div>
+    <div class="split-50">
+      <div class="callout red fragment" data-frag="1">
+        <strong>Where are the ~60M parameters?</strong> Over <strong>93%</strong> live inside the 3 Fully Connected layers at the end (just FC1 alone is <code>9,216 × 4,096 ≈ 37.7M</code>)! The 5 Conv layers are super light.
+      </div>
+      <div class="callout fragment" data-frag="2">
+        <strong>Result:</strong> <strong>16.4% Top-5 error</strong> (38.1% Top-1) — crushed the old ~25% record and kicked off the modern deep learning era.
+      </div>
+    </div>
+    <div class="slide-foot"><span>SECTION 10.5.1 · ALEXNET</span><span>Architecture alone wasn't enough — training tricks mattered too</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="5" data-row="4" data-title="How AlexNet Was Trained">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">05 // CONNECTING CHAPTERS 6–9 · TRAINING RECIPE</span><span class="coord-tag">5 · 4</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Every Trick From Chapters 6–9 Worked Together in AlexNet</h2>
+    <div class="grid-3" style="flex:1;align-items:stretch;">
+      <div class="card fragment" data-frag="1">
+        <div class="card-tag">DATA AUGMENTATION (CH. 9)</div>
+        <div class="card-title">2,048× More Data</div>
+        <div class="card-body" style="color:var(--text);">Randomly cropped, horizontally mirrored, and color-shifted every training photo so the model saw 2,048× more variations.</div>
+      </div>
+      <div class="card fragment" data-frag="2">
+        <div class="card-tag" style="color:var(--cyan);">TEST-TIME AVERAGING</div>
+        <div class="card-title">5 Crops + Mirrors</div>
+        <div class="card-body" style="color:var(--text);">At test time, feed 5 cropped views + their flipped copies through the network and average the predicted probabilities (mini ensemble!).</div>
+      </div>
+      <div class="card fragment" data-frag="3">
+        <div class="card-tag" style="color:var(--amber);">OPTIMIZATION &amp; REGULARIZATION</div>
+        <div class="card-title">SGD + Dropout + L2</div>
+        <div class="card-body" style="color:var(--text);">Trained with SGD (momentum <code>0.9</code>, batch size <code>128</code>), L2 weight decay, and <strong>Dropout</strong> specifically inside the giant FC layers.</div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SECTION 10.5.1 · ALEXNET TRAINING</span><span>Two years later, VGG proved one simple thing...</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="5" data-row="5" data-title="VGG: Depth Wins (Fig 10.17)">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">05 // SECTION 10.5.1 · VGG (2014, FIG. 10.17)</span><span class="coord-tag">5 · 5</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">VGG: Replace Big Filters With Deep Stacks of 3×3</h2>
+    <table class="clean-table" style="margin-bottom:24px;">
+      <thead>
+        <tr>
+          <th scope="col">Feature</th>
+          <th scope="col">AlexNet (2012)</th>
+          <th scope="col">VGG-19 (2014)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="fragment" data-frag="1">
+          <td><strong>Depth</strong></td>
+          <td>8 layers (5 Conv + 3 FC)</td>
+          <td class="m-mint">19 layers (16 Conv + 3 FC)</td>
+        </tr>
+        <tr class="fragment" data-frag="2">
+          <td><strong>Conv Filters</strong></td>
+          <td>Mixed: 11×11 s4, 5×5, 3×3</td>
+          <td class="m-cyan">Clean &amp; uniform: ONLY 3×3 Conv + 2×2 MaxPool</td>
+        </tr>
+        <tr class="fragment" data-frag="3">
+          <td><strong>Shape Schedule</strong></td>
+          <td>Jumps sharply (224 → 55 → 27 → 13 → 6)</td>
+          <td>Halves cleanly (224→112→56→28→14→7), channels 64→512</td>
+        </tr>
+        <tr class="fragment" data-frag="4">
+          <td><strong>Parameters</strong></td>
+          <td>~60 million</td>
+          <td>144 million (FC1 alone is 7×7×512×4096 ≈ 103M)</td>
+        </tr>
+        <tr class="fragment" data-frag="5">
+          <td><strong>ImageNet Error</strong></td>
+          <td>16.4% Top-5 · 38.1% Top-1</td>
+          <td class="m-mint">6.8% Top-5 · 23.7% Top-1</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout fragment" data-frag="6">
+      Big takeaway: two stacked 3×3 layers already match a 5×5 receptive field with fewer weights and an extra ReLU. Going <strong>deeper</strong> cut Top-5 error by more than half!
+    </div>
+    <div class="slide-foot"><span>SECTION 10.5.1 · ALEXNET VS. VGG</span><span>Next: finding MULTIPLE objects with bounding boxes</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="5" data-row="6" data-title="Interactive YOLO Object Detection Lab">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">05 // SECTION 10.5.2 · INTERACTIVE LAB (FIG. 10.18)</span><span class="coord-tag">5 · 6</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">YOLO ("You Only Look Once"): 7×7 Grid Object Detection</h2>
+    <div class="btn-row" style="margin-bottom:14px;">
+      <button type="button" class="btn active" id="yo-raw" onclick="yoSetMode('raw', this)">1. Raw 7×7 Grid Predictions</button>
+      <button type="button" class="btn" id="yo-nms" onclick="yoSetMode('nms', this)">2. Filter Low Conf + Suppress Duplicates</button>
+      <span style="font-family:var(--font-mono);font-size:15px;color:var(--muted);margin-left:10px;">Click any cell in the 7×7 grid to inspect its 5 box numbers</span>
+    </div>
+    <div class="split-56">
+      <div class="canvas-box" style="align-items:center;justify-content:center;">
+        <svg id="yo-svg" viewBox="0 0 820 430" width="820" height="430" role="img" aria-label="Interactive 7 by 7 YOLO grid over a street scene with dog, bicycle, and car bounding boxes"></svg>
+      </div>
+      <div class="col-stack" style="justify-content:space-between;">
+        <div class="card">
+          <div class="card-tag">HOW YOLO WORKS</div>
+          <ul class="points compact">
+            <li>Input <code>448×448×3</code> → 24 Conv + MaxPool layers → <code>7×7×1024</code> → FC <code>4096</code> → 7×7 output tensor.</li>
+            <li>Each cell predicts: <strong>object class</strong> + <strong>2 boxes</strong>, where each box has <code>(x, y, width, height, confidence)</code>.</li>
+            <li>Uses <strong>Transfer Learning</strong>: pretrained on ImageNet, then fine-tuned for detection.</li>
+          </ul>
+        </div>
+        <div id="yo-inspect" class="callout cyan" style="font-size:19px;" aria-live="polite">Click a grid cell to inspect its predicted class and bounding boxes.</div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>SECTION 10.5.2 · YOLO</span><span>Next: classifying EVERY single pixel (Semantic Segmentation)</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="5" data-row="7" data-title="Semantic Segmentation Hourglass (Fig 10.19)">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">05 // SECTION 10.5.3 · SEMANTIC SEGMENTATION (FIG. 10.19–10.20)</span><span class="coord-tag">5 · 7</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Encoder–Decoder ("Hourglass") Network for Pixel Labeling</h2>
+    <div class="canvas-box" style="margin-bottom:18px;">
+      <svg viewBox="0 0 1660 270" width="1660" height="270" role="img" aria-label="Hourglass encoder-decoder architecture shrinking 224x224x3 to 4096 and mirroring back to 224x224x21">
+        <g font-family="JetBrains Mono" text-anchor="middle" font-weight="700">
+          <rect x="20" y="24" width="110" height="200" fill="rgba(88,196,255,0.16)" stroke="#58C4FF" stroke-width="2.5"/>
+          <text x="75" y="116" fill="#F3F5F7" font-size="16">224×224</text><text x="75" y="140" fill="#58C4FF" font-size="15">3 ch</text>
+
+          <rect x="150" y="42" width="106" height="164" fill="rgba(46,229,139,0.12)" stroke="#2EE58B" stroke-width="2"/>
+          <text x="203" y="122" fill="#F3F5F7" font-size="15">112→56</text><text x="203" y="146" fill="#2EE58B" font-size="14">Conv+Pool</text>
+
+          <rect x="276" y="68" width="110" height="112" fill="rgba(46,229,139,0.16)" stroke="#2EE58B" stroke-width="2"/>
+          <text x="331" y="120" fill="#F3F5F7" font-size="15">28→14→7</text><text x="331" y="144" fill="#2EE58B" font-size="14">512 ch</text>
+
+          <rect x="414" y="84" width="210" height="80" rx="6" fill="rgba(246,193,88,0.18)" stroke="#F6C158" stroke-width="3"/>
+          <text x="519" y="118" fill="#F6C158" font-size="16">BOTTLENECK FC</text><text x="519" y="144" fill="#F3F5F7" font-size="16">4096 → 4096 → 7×7</text>
+
+          <rect x="652" y="68" width="140" height="112" fill="rgba(192,132,252,0.16)" stroke="#C084FC" stroke-width="2"/>
+          <text x="722" y="118" fill="#F3F5F7" font-size="15">7→14→28</text><text x="722" y="144" fill="#C084FC" font-size="14">UnPool+Deconv</text>
+
+          <rect x="812" y="42" width="146" height="164" fill="rgba(192,132,252,0.14)" stroke="#C084FC" stroke-width="2"/>
+          <text x="885" y="118" fill="#F3F5F7" font-size="15">56→112→224</text><text x="885" y="144" fill="#C084FC" font-size="14">UnPool+Deconv</text>
+
+          <rect x="980" y="24" width="160" height="200" fill="rgba(46,229,139,0.16)" stroke="#2EE58B" stroke-width="2.5"/>
+          <text x="1060" y="102" fill="#2EE58B" font-size="16">1×1 Conv</text><text x="1060" y="130" fill="#F3F5F7" font-size="16">+ Softmax</text><text x="1060" y="158" fill="#9AA5B4" font-size="14">224×224×21</text>
+
+          <rect x="1174" y="46" width="466" height="156" rx="6" fill="#161B22" stroke="#374151" stroke-width="2"/>
+          <text x="1407" y="88" fill="#2EE58B" font-size="18">Greedy Post-Processing</text>
+          <text x="1407" y="122" fill="#F3F5F7" font-size="16">1. Pick strongest class → smooth region</text>
+          <text x="1407" y="150" fill="#F3F5F7" font-size="16">2. Add next dominant class on remaining</text>
+          <text x="1407" y="178" fill="#9AA5B4" font-size="15">Encourages connected object shapes</text>
+
+          <text x="200" y="256" fill="#2EE58B" font-size="16">◀──── ENCODER (13-Conv VGG) ────▶</text>
+          <text x="805" y="256" fill="#C084FC" font-size="16">◀──── MIRROR DECODER ────▶</text>
+        </g>
+      </svg>
+    </div>
+    <ul class="points compact">
+      <li class="fragment" data-frag="1"><strong>Encoder</strong> shrinks the image down to a 4,096-number global summary so the network understands the whole scene.</li>
+      <li class="fragment" data-frag="2"><strong>Decoder</strong> mirrors VGG using <strong>Max Unpooling</strong> + <strong>3×3 Deconvolution</strong> (2D transposed conv without stride upsampling).</li>
+      <li class="fragment" data-frag="3">A final <code>1×1</code> conv maps channels to <code>21</code> classes, followed by per-pixel Softmax (modern versions use U-Net skip connections in Ch. 11!).</li>
+    </ul>
+    <div class="slide-foot"><span>SECTION 10.5.3 · NOH ET AL. (2015)</span><span>Last section: practical tricks, what CNNs see &amp; Chapter 11 cliffhanger</span></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     COL 6 : NOTES, CHEAT SHEET & CHAPTER 11 BRIDGE (6 SLIDES)
+     ========================================================= -->
+<section class="slide" data-col="6" data-row="0" data-title="Sec 06 Cover">
+  <div class="slide-inner sec-cover">
+    <div class="sec-kicker">06 // NOTES &amp; BIGGER PICTURE</div>
+    <h2 class="sec-title">Speed Tricks, Visualization &amp; What Breaks Next</h2>
+    <p class="sec-quote">"Always remember that you are absolutely unique. Just like everyone else."</p>
+    <div class="sec-bar"></div>
+    <div class="slide-foot"><span>SECTION 06 · WRAP-UP</span><span>Press ↓ for key insights from Chapter 10 Notes</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="6" data-row="1" data-title="Smarter Parameter-Saving Kernels">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">06 // CHAPTER NOTES · EFFICIENT CONVOLUTIONS</span><span class="coord-tag">6 · 1</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Cutting Conv Cost Without Losing Spatial Power</h2>
+    <p class="slide-lead">Example cost for <code>K = 3</code> with <code>C = 64</code> input and <code>64</code> output channels:</p>
+    <div class="col-stack" style="flex:1;justify-content:center;">
+      <div class="card fragment" data-frag="1">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <span class="card-title">Standard Conv — <code>K × K × C × C</code></span>
+          <span class="m-red" style="font-family:var(--font-mono);font-size:24px;">36,864 weights (100%)</span>
+        </div>
+        <div style="height:16px;background:#11151C;border:1px solid var(--border);"><div style="width:100%;height:100%;background:var(--red);"></div></div>
+      </div>
+      <div class="card fragment" data-frag="2">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <span class="card-title">Grouped Conv (G = 2, used in AlexNet for 2 GPUs!) — <code>K² × C² / G</code></span>
+          <span class="m-amber" style="font-family:var(--font-mono);font-size:24px;">18,432 weights (50%)</span>
+        </div>
+        <div style="height:16px;background:#11151C;border:1px solid var(--border);"><div style="width:50%;height:100%;background:var(--amber);"></div></div>
+      </div>
+      <div class="card fragment" data-frag="3">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <span class="card-title">Depthwise Conv (1 filter per channel) — <code>K × K × C</code></span>
+          <span class="m-cyan" style="font-family:var(--font-mono);font-size:24px;">576 weights (1.6%)</span>
+        </div>
+        <div style="height:16px;background:#11151C;border:1px solid var(--border);"><div style="width:6%;height:100%;background:var(--cyan);"></div></div>
+      </div>
+      <div class="card fragment" data-frag="4">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <span class="card-title">Separable Conv (1D vertical + 1D horizontal) — <code>(K + K) × C</code></span>
+          <span class="m-mint" style="font-family:var(--font-mono);font-size:24px;">384 weights (1.0%)</span>
+        </div>
+        <div style="height:16px;background:#11151C;border:1px solid var(--border);"><div style="width:4%;height:100%;background:var(--mint);"></div></div>
+      </div>
+    </div>
+    <div class="callout fragment" data-frag="5">
+      <strong>Inception blocks (GoogLeNet)</strong> take another route: run 1×1, 3×3, and 5×5 filters in parallel so the network learns which filter size works best!
+    </div>
+    <div class="slide-foot"><span>CHAPTER 10 NOTES · CONV VARIANTS</span><span>Also works in 3D for video and medical scans!</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="6" data-row="2" data-title="Why Normal Dropout Struggles in CNNs">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">06 // CHAPTER NOTES · REGULARIZATION IN CNNS</span><span class="coord-tag">6 · 2</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Why Standard Dropout Works Worse on Conv Layers</h2>
+    <div class="split-50">
+      <div class="card">
+        <div class="card-tag" style="color:var(--red);">THE PROBLEM WITH PIXEL DROPOUT</div>
+        <div class="card-title">Neighbors Leak the Same Info</div>
+        <div class="card-body" style="color:var(--text);">In an image feature map, neighboring pixels are strongly correlated. Turn off one pixel and its 8 neighbors carry almost the exact same signal to the next layer.</div>
+        <div class="callout red fragment" data-frag="1" style="margin-top:auto;">
+          That is why AlexNet and VGG only put standard Dropout inside their <strong>FC layers</strong>, not their Conv layers.
+        </div>
+      </div>
+      <div class="col-stack">
+        <div class="card fragment" data-frag="2" style="border-left:4px solid var(--mint);">
+          <div class="card-tag">FIX 1 · SPATIAL DROPOUT</div>
+          <div class="card-title">Drop Entire Feature Maps</div>
+          <div class="card-body" style="color:var(--text);">Zero out whole channels at random instead of single isolated pixels — neighbors cannot leak what isn't there.</div>
+        </div>
+        <div class="card fragment" data-frag="3" style="border-left:4px solid var(--cyan);">
+          <div class="card-tag" style="color:var(--cyan);">FIX 2 · CUTOUT</div>
+          <div class="card-title">Mask a Whole Square Patch</div>
+          <div class="card-body" style="color:var(--text);">Black out a random square patch of the input image during training so the network learns to use multiple visual cues.</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>CHAPTER 10 NOTES · REGULARIZATION</span><span>What are those hidden channels actually detecting?</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="6" data-row="3" data-title="What Do CNN Layers Actually See">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">06 // CHAPTER NOTES · VISUALIZING CNNS</span><span class="coord-tag">6 · 3</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Peeking Inside: What Do Hidden Units Respond To?</h2>
+    <div class="grid-3" style="margin-bottom:24px;">
+      <div class="card fragment" data-frag="1">
+        <div class="card-tag">EARLY LAYERS</div>
+        <div class="card-title">Colors &amp; Simple Edges</div>
+        <div class="card-body" style="color:var(--text);">Slanted bars, color blobs, and crisp light-to-dark transitions.</div>
+      </div>
+      <div class="card fragment" data-frag="2">
+        <div class="card-tag" style="color:var(--cyan);">MIDDLE LAYERS</div>
+        <div class="card-title">Textures &amp; Object Parts</div>
+        <div class="card-body" style="color:var(--text);">Honeycomb grids, fur textures, wheels, eyes, and corners.</div>
+      </div>
+      <div class="card fragment" data-frag="3">
+        <div class="card-tag" style="color:var(--amber);">DEEP LAYERS</div>
+        <div class="card-title">Whole Semantic Objects</div>
+        <div class="card-body" style="color:var(--text);">Dogs, faces, buildings, and scenes — verified by <strong>Network Dissection</strong> (Bau et al., 2017) using only forward passes!</div>
+      </div>
+    </div>
+    <div class="callout amber fragment" data-frag="4">
+      Honest reality check from the book: visualization gives helpful clues, yet fully explaining networks with tens of millions of weights is still an open research problem.
+    </div>
+    <div class="slide-foot"><span>CHAPTER 10 NOTES · INTERPRETABILITY</span><span>Next: your one-page Chapter 10 cheat sheet</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="6" data-row="4" data-title="Chapter 10 Cheat Sheet">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">06 // SECTION 10.6 · ONE-GLANCE SUMMARY</span><span class="coord-tag">6 · 4</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">Chapter 10 Cheat Sheet</h2>
+    <table class="clean-table">
+      <thead>
+        <tr>
+          <th scope="col">Building Block</th>
+          <th scope="col">Plain-English Job</th>
+          <th scope="col">Key Rule / Cost</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Conv Layer</strong></td><td>Slide shared local weights across space</td><td><code>Cᵢ × Cₒ × K × K + Cₒ</code> params</td></tr>
+        <tr><td><strong>Padding &amp; Stride</strong></td><td>Control borders and output size</td><td>Zero-pad keeps size; Stride 2 halves size</td></tr>
+        <tr><td><strong>Dilation (Atrous)</strong></td><td>Widen view without extra weights</td><td>Insert zeros between filter weights</td></tr>
+        <tr><td><strong>Receptive Field</strong></td><td>Input area feeding one hidden neuron</td><td>Grows automatically as you stack layers</td></tr>
+        <tr><td><strong>Pool / Unpool / T-Conv</strong></td><td>Shrink space or restore full image size</td><td>MaxPool adds local shift invariance; Ωᵀ upsamples</td></tr>
+        <tr><td><strong>1×1 Convolution</strong></td><td>Mix &amp; resize channel depth at every pixel</td><td><code>Cᵢ × Cₒ</code> weights, H and W unchanged</td></tr>
+      </tbody>
+    </table>
+    <div class="slide-foot"><span>CHAPTER 10 SUMMARY</span><span>One final slide: the cliffhanger leading into Chapter 11</span></div>
+  </div>
+</section>
+
+<section class="slide" data-col="6" data-row="5" data-title="Cliffhanger: Why Depth Hits a Wall">
+  <div class="slide-inner">
+    <div class="slide-top"><span class="kicker">06 // BRIDGE TO CHAPTER 11</span><span class="coord-tag">6 · 5</span></div>
+    <div class="mint-rule"></div>
+    <h2 class="slide-title">If 19 Layers Beat 8 Layers... Why Not Stack 100?</h2>
+    <div class="split-50" style="align-items:center;">
+      <ul class="points">
+        <li class="fragment" data-frag="1">AlexNet (8 layers) → <strong>16.4%</strong> Top-5 error.</li>
+        <li class="fragment" data-frag="2">VGG (19 layers) → <strong>6.8%</strong> Top-5 error.</li>
+        <li class="fragment" data-frag="3">So researchers stacked even more plain Conv layers... and hit a shock: past ~20 layers, networks become <strong>hard to train</strong> and error actually gets <strong>worse</strong>!</li>
+      </ul>
+      <div class="card fragment" data-frag="4" style="border-top:4px solid var(--mint);padding:34px;">
+        <div class="card-tag">UP NEXT · CHAPTER 11</div>
+        <div class="card-title" style="font-size:36px;">Residual Networks (ResNets)</div>
+        <div class="card-body" style="color:var(--text);font-size:24px;margin-top:8px;">
+          Adding simple shortcut paths (<code>y = x + F(x)</code>) plus normalization layers unlocks 100+ and even 1,000+ layer networks.
+        </div>
+        <div style="margin-top:20px;font-family:var(--font-mono);color:var(--mint);font-size:18px;">Thanks for listening! Press O for full deck map.</div>
+      </div>
+    </div>
+    <div class="slide-foot"><span>END OF CHAPTER 10 · 46 SLIDES</span><span>Next up: Chapter 11 Residual Networks</span></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     OVERVIEW OVERLAY (INSIDE 1920x1080 STAGE)
+     ========================================================= -->
+<div class="overview-overlay" id="overviewOverlay" role="dialog" aria-modal="true" aria-label="Slide deck overview">
+  <div class="overview-header">
+    <div>
+      <span style="font-family:var(--font-mono);font-size:15px;font-weight:700;color:var(--mint);letter-spacing:0.12em;">SLIDE OVERVIEW</span>
+      <span style="font-family:var(--font-mono);font-size:14px;color:var(--muted);margin-left:16px;">CHAPTER 10: CONVOLUTIONAL NETWORKS · 46 SLIDES</span>
+    </div>
+    <button type="button" class="btn" onclick="deck.toggleOverview(false)">Close (Esc / O)</button>
+  </div>
+  <div class="overview-grid" id="overviewGrid"></div>
+</div>
+
+</main>
+</div>
+
+<!-- =========================================================
+     SLIDES.COM 2D HUD CHROME
+     ========================================================= -->
+<nav class="deck-top-dots" id="deckTopDots" aria-label="Presentation sections"></nav>
+
+<div class="deck-coord-pill" aria-live="polite">
+  <span id="coordReadout" style="color:var(--mint);font-weight:700;">0 · 0</span>
+  <span id="fragReadout" style="color:var(--muted);"></span>
+  <button type="button" class="btn" style="min-height:24px;padding:2px 8px;font-size:11px;" onclick="deck.toggleOverview()">Map (O)</button>
+</div>
+
+<nav class="nav-compass" aria-label="2D slide navigation">
+  <div></div>
+  <button type="button" class="compass-btn" id="btn-up" aria-label="Previous step or slide up" onclick="deck.move('up');this.blur();">▲</button>
+  <div></div>
+  <button type="button" class="compass-btn" id="btn-left" aria-label="Previous section left" onclick="deck.move('left');this.blur();">◀</button>
+  <button type="button" class="compass-btn" id="btn-ov" aria-label="Toggle overview" onclick="deck.toggleOverview();this.blur();">◎</button>
+  <button type="button" class="compass-btn" id="btn-right" aria-label="Next section right" onclick="deck.move('right');this.blur();">▶</button>
+  <div></div>
+  <button type="button" class="compass-btn" id="btn-down" aria-label="Next step or slide down" onclick="deck.move('down');this.blur();">▼</button>
+  <div></div>
+</nav>
+
+<script>
+/* =========================================================
+   COPY BUTTON FOR CODE / FORMULA BOXES
+   ========================================================= */
+function copyCodeBox(btn) {
+  const box = btn.closest(".code-box");
+  const pre = box ? box.querySelector(".code-pre") : null;
+  const text = pre ? pre.textContent : "";
+  const finish = () => {
+    const orig = btn.textContent;
+    btn.textContent = "Copied!";
+    btn.classList.add("copied");
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove("copied"); }, 1400);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(finish).catch(() => fallbackCopy(text, finish));
+  } else {
+    fallbackCopy(text, finish);
+  }
+  btn.blur();
+}
+
+function fallbackCopy(text, cb) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+  cb();
+}
+
+/* =========================================================
+   SLIDES.COM 2D CONTROLLER WITH FRAGMENT STEPPING
+   ========================================================= */
+class Deck2D {
+  constructor() {
+    this.stage = document.getElementById("deckStage");
+    this.allSlides = Array.from(document.querySelectorAll(".slide"));
+    this.grid = [];
+    this.colNames = [
+      "00 Map",
+      "01 Why CNN",
+      "02 1D Conv",
+      "03 Depth & Proof",
+      "04 2D & Pool",
+      "05 Vision Apps",
+      "06 Notes & Ch.11"
+    ];
+    this.colShort = ["00", "01", "02", "03", "04", "05", "06"];
+    this.colPill = ["00", "01 Why", "02 1D", "03 Depth", "04 2D", "05 Apps", "06 Notes"];
+
+    this.allSlides.forEach(s => {
+      const c = parseInt(s.dataset.col, 10);
+      const r = parseInt(s.dataset.row, 10);
+      if (!this.grid[c]) this.grid[c] = [];
+      this.grid[c][r] = s;
+    });
+
+    this.col = 0;
+    this.row = 0;
+    this.fragStep = 0;
+    this.fragGroups = [];
+    this.overviewOpen = false;
+
+    this.setupStageScale();
+    this.buildChrome();
+    this.setupKeyboard();
+    this.applySlide(0, 0, "none", false);
+  }
+
+  setupStageScale() {
+    const rescale = () => {
+      const f = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      const x = (window.innerWidth - 1920 * f) / 2;
+      const y = (window.innerHeight - 1080 * f) / 2;
+      this.stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+    };
+    rescale();
+    window.addEventListener("resize", rescale);
+  }
+
+  buildChrome() {
+    document.getElementById("deckTopDots").innerHTML = this.colPill.map((label, idx) =>
+      `<button type="button" class="col-dot" data-dot="${idx}" onclick="deck.goTo(${idx},0);this.blur();">${label}</button>`
+    ).join("");
+
+    document.getElementById("overviewGrid").innerHTML = this.grid.map((colSlides, c) => `
+      <div class="ov-col">
+        <div class="ov-col-head">${this.colNames[c]}</div>
+        ${colSlides.map((s, r) => `
+          <button type="button" class="ov-tile" data-ov="${c}-${r}" onclick="deck.goTo(${c},${r});deck.toggleOverview(false);">
+            <span class="ov-coord">${c}·${r}</span>
+            <span class="ov-name">${s.dataset.title || ""}</span>
+          </button>
+        `).join("")}
+      </div>
+    `).join("");
+  }
+
+  setupKeyboard() {
+    window.addEventListener("keydown", (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName : "";
+      if (tag === "INPUT" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) return;
+
+      if (e.key === "o" || e.key === "O") { e.preventDefault(); this.toggleOverview(); return; }
+      if (e.key === "Escape") { if (this.overviewOpen) this.toggleOverview(false); return; }
+      if (this.overviewOpen) return;
+
+      if (e.key === "ArrowRight") { e.preventDefault(); this.move("right"); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); this.move("left"); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); this.move("down"); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); this.move("up"); }
+      else if (e.key === " " || e.key === "PageDown") { e.preventDefault(); if (e.shiftKey) this.prevLinear(); else this.nextLinear(); }
+      else if (e.key === "PageUp") { e.preventDefault(); this.prevLinear(); }
+      else if (e.key === "Home") { e.preventDefault(); this.goTo(0, 0); }
+    });
+  }
+
+  getFragGroups(slide) {
+    const frags = Array.from(slide.querySelectorAll(".fragment"));
+    if (frags.length === 0) return [];
+    const map = new Map();
+    frags.forEach((el, idx) => {
+      const k = parseInt(el.dataset.frag || String(idx + 1), 10);
+      if (!map.has(k)) map.set(k, []);
+      map.get(k).push(el);
+    });
+    return Array.from(map.keys()).sort((a, b) => a - b).map(k => map.get(k));
+  }
+
+  applyFragState() {
+    this.fragGroups.forEach((grp, idx) => {
+      const shown = idx < this.fragStep;
+      grp.forEach(el => el.classList.toggle("shown", shown));
+    });
+    this.updateChrome();
+  }
+
+  move(dir) {
+    if (dir === "right") {
+      if (this.col + 1 < this.grid.length) this.goTo(this.col + 1, 0, "right", false);
+    } else if (dir === "left") {
+      if (this.col - 1 >= 0) this.goTo(this.col - 1, 0, "left", false);
+    } else if (dir === "down") {
+      if (this.fragStep < this.fragGroups.length) {
+        this.fragStep++;
+        this.applyFragState();
+      } else if (this.row + 1 < this.grid[this.col].length) {
+        this.goTo(this.col, this.row + 1, "down", false);
+      }
+    } else if (dir === "up") {
+      if (this.fragStep > 0) {
+        this.fragStep--;
+        this.applyFragState();
+      } else if (this.row - 1 >= 0) {
+        this.goTo(this.col, this.row - 1, "up", true);
+      }
+    }
+  }
+
+  nextLinear() {
+    if (this.fragStep < this.fragGroups.length) {
+      this.fragStep++;
+      this.applyFragState();
+    } else if (this.row + 1 < this.grid[this.col].length) {
+      this.goTo(this.col, this.row + 1, "down", false);
+    } else if (this.col + 1 < this.grid.length) {
+      this.goTo(this.col + 1, 0, "right", false);
+    }
+  }
+
+  prevLinear() {
+    if (this.fragStep > 0) {
+      this.fragStep--;
+      this.applyFragState();
+    } else if (this.row - 1 >= 0) {
+      this.goTo(this.col, this.row - 1, "up", true);
+    } else if (this.col - 1 >= 0) {
+      const pc = this.col - 1;
+      this.goTo(pc, this.grid[pc].length - 1, "left", true);
+    }
+  }
+
+  goTo(c, r, dirHint, showAllFrags = false) {
+    if (!this.grid[c] || !this.grid[c][r]) return;
+    let dir = dirHint || "right";
+    if (!dirHint) {
+      if (c > this.col) dir = "right";
+      else if (c < this.col) dir = "left";
+      else if (r > this.row) dir = "down";
+      else dir = "up";
+    }
+    this.applySlide(c, r, dir, showAllFrags);
+  }
+
+  applySlide(c, r, dir, showAllFrags) {
+    this.col = c;
+    this.row = r;
+    const target = this.grid[c][r];
+    this.allSlides.forEach(s => {
+      s.classList.remove("active", "visible", "enter-left", "enter-right", "enter-up", "enter-down");
+      s.setAttribute("aria-hidden", "true");
+    });
+    if (dir !== "none") { target.classList.add("enter-" + dir); void target.offsetWidth; }
+    target.classList.add("active", "visible");
+    target.setAttribute("aria-hidden", "false");
+
+    this.fragGroups = this.getFragGroups(target);
+    this.fragStep = showAllFrags ? this.fragGroups.length : 0;
+    this.applyFragState();
+  }
+
+  updateChrome() {
+    document.querySelectorAll(".col-dot").forEach((d, idx) => d.classList.toggle("active", idx === this.col));
+    document.getElementById("coordReadout").textContent = `${this.col} · ${this.row}`;
+    document.getElementById("fragReadout").textContent = this.fragGroups.length ? `[${this.fragStep}/${this.fragGroups.length}]` : "";
+    document.getElementById("btn-left").disabled = (this.col === 0);
+    document.getElementById("btn-right").disabled = (this.col >= this.grid.length - 1);
+    document.getElementById("btn-up").disabled = (this.row === 0 && this.fragStep === 0);
+    document.getElementById("btn-down").disabled = (this.row >= this.grid[this.col].length - 1 && this.fragStep >= this.fragGroups.length);
+    document.querySelectorAll(".ov-tile").forEach(t => t.classList.toggle("current", t.dataset.ov === `${this.col}-${this.row}`));
+  }
+
+  toggleOverview(force) {
+    this.overviewOpen = typeof force === "boolean" ? force : !this.overviewOpen;
+    document.getElementById("overviewOverlay").classList.toggle("open", this.overviewOpen);
+    document.body.classList.toggle("ov-open", this.overviewOpen);
+  }
+}
+
+/* =========================================================
+   LAB 1 (1.6) : INVARIANCE VS. EQUIVARIANCE
+   ========================================================= */
+function setEqShift(val) {
+  const sl = document.getElementById("eqSlider");
+  sl.value = val;
+  updateEqLab(val);
+}
+
+function updateEqLab(raw) {
+  const dx = Number(raw);
+  const s = dx * 0.45;
+  document.getElementById("eqShiftLbl").textContent = `dx = ${dx >= 0 ? "+" : ""}${dx} px`;
+
+  document.getElementById("eqInvSvg").innerHTML = `
+    <defs><clipPath id="clipInv"><rect x="20" y="24" width="330" height="202" rx="6"/></clipPath></defs>
+    <rect x="20" y="24" width="330" height="202" rx="6" fill="#0F1218" stroke="#374151" stroke-width="2"/>
+    <g clip-path="url(#clipInv)">
+      <rect x="20" y="24" width="330" height="140" fill="#131B26"/>
+      <rect x="20" y="164" width="330" height="62" fill="#18221D"/>
+      <g transform="translate(${s},0)">
+        <polygon points="85,176 180,68 275,176" fill="#2A3444" stroke="#58C4FF" stroke-width="2.5"/>
+        <polygon points="150,102 180,68 210,102 190,96 180,108 168,96" fill="#E6EDF3"/>
+        <circle cx="272" cy="64" r="16" fill="#F6C158"/>
+      </g>
+    </g>
+    <text x="185" y="18" text-anchor="middle" fill="#9AA5B4" font-family="JetBrains Mono" font-size="14">INPUT x (shifted ${dx} px)</text>
+    <line x1="364" y1="125" x2="446" y2="125" stroke="#2EE58B" stroke-width="4"/>
+    <polygon points="444,117 458,125 444,133" fill="#2EE58B"/>
+    <text x="408" y="112" text-anchor="middle" fill="#2EE58B" font-family="JetBrains Mono" font-size="15" font-weight="700">CNN</text>
+    <rect x="462" y="64" width="286" height="122" rx="6" fill="rgba(46,229,139,0.14)" stroke="#2EE58B" stroke-width="3"/>
+    <text x="605" y="114" text-anchor="middle" fill="#2EE58B" font-family="JetBrains Mono" font-size="22" font-weight="800">CLASS: MOUNTAIN</text>
+    <text x="605" y="148" text-anchor="middle" fill="#F3F5F7" font-family="JetBrains Mono" font-size="15">Confidence: 98.4% (UNCHANGED)</text>
+  `;
+
+  document.getElementById("eqEquivSvg").innerHTML = `
+    <defs>
+      <clipPath id="clipEqIn"><rect x="16" y="24" width="318" height="202" rx="6"/></clipPath>
+      <clipPath id="clipEqOut"><rect x="426" y="24" width="318" height="202" rx="6"/></clipPath>
+    </defs>
+    <rect x="16" y="24" width="318" height="202" rx="6" fill="#0F1218" stroke="#374151" stroke-width="2"/>
+    <g clip-path="url(#clipEqIn)">
+      <rect x="16" y="160" width="318" height="66" fill="#1C222B"/>
+      <g transform="translate(${s},0)">
+        <rect x="112" y="122" width="126" height="44" rx="8" fill="#58C4FF"/>
+        <polygon points="132,122 148,92 204,92 222,122" fill="#93C5FD"/>
+        <circle cx="144" cy="170" r="16" fill="#0F1218" stroke="#F3F5F7" stroke-width="4"/>
+        <circle cx="208" cy="170" r="16" fill="#0F1218" stroke="#F3F5F7" stroke-width="4"/>
+      </g>
+    </g>
+    <text x="175" y="18" text-anchor="middle" fill="#9AA5B4" font-family="JetBrains Mono" font-size="14">INPUT x (shifted ${dx} px)</text>
+    <line x1="344" y1="125" x2="412" y2="125" stroke="#58C4FF" stroke-width="4"/>
+    <polygon points="410,117 422,125 410,133" fill="#58C4FF"/>
+    <text x="380" y="112" text-anchor="middle" fill="#58C4FF" font-family="JetBrains Mono" font-size="15" font-weight="700">CNN</text>
+    <rect x="426" y="24" width="318" height="202" rx="6" fill="#0F1218" stroke="#58C4FF" stroke-width="2.5"/>
+    <g clip-path="url(#clipEqOut)">
+      <rect x="426" y="160" width="318" height="66" fill="rgba(192,132,252,0.18)"/>
+      <g transform="translate(${s},0)">
+        <path d="M522,122 L542,122 L558,92 L614,92 L632,122 L648,122 L648,166 L522,166 Z" fill="rgba(46,229,139,0.42)" stroke="#2EE58B" stroke-width="3"/>
+        <text x="585" y="144" text-anchor="middle" fill="#2EE58B" font-family="JetBrains Mono" font-size="16" font-weight="800">CAR MASK</text>
+      </g>
+    </g>
+    <text x="585" y="18" text-anchor="middle" fill="#58C4FF" font-family="JetBrains Mono" font-size="14">OUTPUT MASK (shifted ${dx} px!)</text>
+  `;
+
+  document.getElementById("eqInvNote").textContent = dx === 0
+    ? 'Mountain centered → output label is "Mountain". Drag the slider to shift!'
+    : `Mountain shifted by ${dx > 0 ? "+" : ""}${dx} px → output label is STILL "Mountain" (Invariant).`;
+  document.getElementById("eqEquivNote").textContent = dx === 0
+    ? "Car centered → predicted pixel mask sits right on top of the car."
+    : `Car shifted by ${dx > 0 ? "+" : ""}${dx} px → predicted pixel mask shifted by the EXACT same ${dx > 0 ? "+" : ""}${dx} px (Equivariant).`;
+}
+
+/* =========================================================
+   LAB 2 (2.3) : FAITHFUL 1D CONVOLUTION STEPPER
+   ========================================================= */
+const C1D_X = [2, 0, 4, 1, 3, 2];
+const C1D_KERNELS = [
+  { name: "Edge Detector", w: [-1, 0, 1] },
+  { name: "Smoother", w: [1, 2, 1] },
+  { name: "Sharpener", w: [-1, 3, -1] }
+];
+let c1dK = 0, c1dPad = "zero", c1dStride = 1, c1dIdx = -1, c1dTimer = null;
+
+function c1dGetCenters() {
+  const start = c1dPad === "zero" ? 0 : 1;
+  const end = c1dPad === "zero" ? C1D_X.length - 1 : C1D_X.length - 2;
+  const out = [];
+  for (let c = start; c <= end; c += c1dStride) out.push(c);
+  return out;
+}
+
+function c1dRead(i) {
+  return (i < 0 || i >= C1D_X.length) ? 0 : C1D_X[i];
+}
+
+function c1dSetKernel(k, btn) {
+  c1dK = k;
+  ["c1d-k0","c1d-k1","c1d-k2"].forEach(id => document.getElementById(id).classList.remove("active"));
+  btn.classList.add("active"); btn.blur();
+  c1dReset();
+}
+
+function c1dSetPad(p, btn) {
+  c1dPad = p;
+  document.getElementById("c1d-pad-zero").classList.toggle("active", p === "zero");
+  document.getElementById("c1d-pad-valid").classList.toggle("active", p === "valid");
+  btn.blur();
+  c1dReset();
+}
+
+function c1dSetStride(s, btn) {
+  c1dStride = s;
+  document.getElementById("c1d-s1").classList.toggle("active", s === 1);
+  document.getElementById("c1d-s2").classList.toggle("active", s === 2);
+  btn.blur();
+  c1dReset();
+}
+
+function c1dReset() {
+  if (c1dTimer) { clearInterval(c1dTimer); c1dTimer = null; document.getElementById("c1d-play").textContent = "Auto Play"; }
+  c1dIdx = -1;
+  c1dRender();
+}
+
+function c1dStep() {
+  const centers = c1dGetCenters();
+  if (c1dIdx + 1 < centers.length) {
+    c1dIdx++;
+    c1dRender();
+  } else if (c1dTimer) {
+    clearInterval(c1dTimer); c1dTimer = null; document.getElementById("c1d-play").textContent = "Auto Play";
+  }
+}
+
+function c1dTogglePlay() {
+  const btn = document.getElementById("c1d-play"); btn.blur();
+  if (c1dTimer) { clearInterval(c1dTimer); c1dTimer = null; btn.textContent = "Auto Play"; }
+  else {
+    if (c1dIdx >= c1dGetCenters().length - 1) c1dReset();
+    btn.textContent = "Pause";
+    c1dStep();
+    c1dTimer = setInterval(c1dStep, 1100);
+  }
+}
+
+function c1dRender() {
+  const w = C1D_KERNELS[c1dK].w;
+  const centers = c1dGetCenters();
+  const activeCenter = c1dIdx >= 0 ? centers[c1dIdx] : null;
+  const showPad = c1dPad === "zero";
+
+  const slotX = idx => 250 + (idx + 1) * 165;
+  let svg = `<g font-family="JetBrains Mono" text-anchor="middle" font-weight="700">`;
+  svg += `<text x="115" y="78" fill="#58C4FF" font-size="18">INPUT x</text>`;
+  svg += `<text x="115" y="196" fill="#F6C158" font-size="18">KERNEL w</text>`;
+  svg += `<text x="115" y="330" fill="#2EE58B" font-size="18">OUTPUT z</text>`;
+
+  // Input slots (-1 to 6)
+  for (let i = -1; i <= 6; i++) {
+    const isPad = (i < 0 || i >= 6);
+    if (isPad && !showPad) continue;
+    const cx = slotX(i);
+    const inWin = activeCenter !== null && Math.abs(i - activeCenter) <= 1;
+    const fill = inWin ? "rgba(88,196,255,0.22)" : isPad ? "#11151C" : "#1C222B";
+    const stroke = inWin ? "#58C4FF" : isPad ? "#525B69" : "#374151";
+    const dash = isPad ? "6 4" : "";
+    const val = isPad ? 0 : C1D_X[i];
+    const lbl = isPad ? "pad" : `x${i + 1}`;
+    svg += `<rect x="${cx - 46}" y="38" width="92" height="72" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="${inWin ? 3 : 2}" stroke-dasharray="${dash}"/>`;
+    svg += `<text x="${cx}" y="63" fill="${isPad ? "#647082" : "#9AA5B4"}" font-size="14">${lbl}</text>`;
+    svg += `<text x="${cx}" y="95" fill="${isPad ? "#647082" : "#F3F5F7"}" font-size="26">${val}</text>`;
+  }
+
+  // Sliding kernel window (only when activeCenter !== null)
+  if (activeCenter !== null) {
+    const kx = slotX(activeCenter);
+    const labels = ["w1", "w2", "w3"];
+    svg += `<rect x="${kx - 224}" y="148" width="448" height="86" rx="8" fill="rgba(246,193,88,0.1)" stroke="#F6C158" stroke-width="3"/>`;
+    for (let j = -1; j <= 1; j++) {
+      const ix = slotX(activeCenter + j);
+      svg += `<line x1="${ix}" y1="112" x2="${ix}" y2="148" stroke="#F6C158" stroke-width="3"/>`;
+      svg += `<rect x="${ix - 42}" y="160" width="84" height="62" rx="4" fill="#161B22" stroke="#F6C158" stroke-width="2"/>`;
+      svg += `<text x="${ix}" y="182" fill="#F6C158" font-size="14">${labels[j + 1]}</text>`;
+      svg += `<text x="${ix}" y="210" fill="#F3F5F7" font-size="24">${w[j + 1]}</text>`;
+    }
+    svg += `<line x1="${kx}" y1="234" x2="${kx}" y2="288" stroke="#2EE58B" stroke-width="4"/>`;
+    svg += `<polygon points="${kx - 8},280 ${kx + 8},280 ${kx},294" fill="#2EE58B"/>`;
+  } else {
+    svg += `<text x="900" y="198" fill="#647082" font-size="20">Press "Step →" to place kernel w = [${w.join(", ")}] on the first output position</text>`;
+  }
+
+  // Output slots — ONLY fill computed values <= c1dIdx (100% faithful!)
+  centers.forEach((ctr, outIdx) => {
+    const ox = slotX(ctr);
+    const computed = outIdx <= c1dIdx;
+    const isCurrent = outIdx === c1dIdx;
+    const val = w[0] * c1dRead(ctr - 1) + w[1] * c1dRead(ctr) + w[2] * c1dRead(ctr + 1);
+    const fill = isCurrent ? "rgba(46,229,139,0.24)" : computed ? "rgba(46,229,139,0.1)" : "#11151C";
+    const stroke = isCurrent ? "#2EE58B" : computed ? "#2A7A55" : "#374151";
+    svg += `<rect x="${ox - 46}" y="294" width="92" height="72" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="${isCurrent ? 3.5 : 2}"/>`;
+    svg += `<text x="${ox}" y="319" fill="${computed ? "#2EE58B" : "#647082"}" font-size="14">z${outIdx + 1}</text>`;
+    svg += `<text x="${ox}" y="351" fill="${computed ? "#F3F5F7" : "#525B69"}" font-size="26">${computed ? val : "?"}</text>`;
+  });
+
+  svg += `</g>`;
+  document.getElementById("c1d-svg").innerHTML = svg;
+
+  const fEl = document.getElementById("c1d-formula");
+  if (activeCenter === null) {
+    fEl.innerHTML = `Settings: <strong>${C1D_KERNELS[c1dK].name}</strong> [${w.join(", ")}] · Padding: <strong>${c1dPad}</strong> · Stride: <strong>${c1dStride}</strong> → output length = <strong>${centers.length}</strong>. Click "Step →".`;
+  } else {
+    const a = c1dRead(activeCenter - 1), b = c1dRead(activeCenter), c = c1dRead(activeCenter + 1);
+    const res = w[0] * a + w[1] * b + w[2] * c;
+    fEl.innerHTML = `Step ${c1dIdx + 1}/${centers.length}: &nbsp; <span class="m-mint">z<sub>${c1dIdx + 1}</sub></span> = (<span class="m-amber">${w[0]}</span> × ${a}) + (<span class="m-amber">${w[1]}</span> × ${b}) + (<span class="m-amber">${w[2]}</span> × ${c}) = <span class="m-mint">${res}</span>`;
+  }
+}
+
+/* =========================================================
+   LAB 3 (2.7) : WEIGHT MATRIX INSPECTOR (FIG. 10.4)
+   ========================================================= */
+let wmMode = "fc", wmRow = 1;
+
+function wmSetMode(m, btn) {
+  wmMode = m;
+  wmRow = 0;
+  ["wm-m0","wm-m1","wm-m2"].forEach(id => document.getElementById(id).classList.remove("active"));
+  btn.classList.add("active"); btn.blur();
+  wmRender();
+}
+
+function wmSelectRow(r) {
+  wmRow = r;
+  wmRender();
+}
+
+function wmRender() {
+  const rows = wmMode === "c2" ? 3 : 6;
+  const cols = 6;
+  const pal = ["#2EE58B", "#58C4FF", "#F6C158"];
+  const bgPal = ["rgba(46,229,139,0.22)", "rgba(88,196,255,0.22)", "rgba(246,193,88,0.22)"];
+
+  function entry(r, c) {
+    if (wmMode === "fc") {
+      const hue = (r * 47 + c * 61) % 360;
+      return { lbl: `w${r+1}${c+1}`, col: `hsl(${hue}, 70%, 66%)`, bg: `hsla(${hue}, 65%, 45%, 0.22)` };
+    }
+    const center = wmMode === "c1" ? r : r * 2;
+    const d = c - center;
+    if (d === -1) return { lbl: "w1", col: pal[0], bg: bgPal[0] };
+    if (d === 0)  return { lbl: "w2", col: pal[1], bg: bgPal[1] };
+    if (d === 1)  return { lbl: "w3", col: pal[2], bg: bgPal[2] };
+    return null;
+  }
+
+  let html = `<div class="wm-grid" style="grid-template-columns:58px repeat(6,1fr);">`;
+  html += `<div class="wm-cell hd"></div>`;
+  for (let c = 0; c < cols; c++) html += `<div class="wm-cell hd">x${c + 1}</div>`;
+  for (let r = 0; r < rows; r++) {
+    html += `<button type="button" class="wm-cell hd ${r === wmRow ? "sel" : ""}" onclick="wmSelectRow(${r})">h${r + 1}</button>`;
+    for (let c = 0; c < cols; c++) {
+      const e = entry(r, c);
+      const hi = r === wmRow ? "row-hi" : "";
+      if (e) {
+        html += `<div class="wm-cell ${hi}" onclick="wmSelectRow(${r})" style="cursor:pointer;background:${e.bg};border-color:${e.col};color:${e.col};">${e.lbl}</div>`;
+      } else {
+        html += `<div class="wm-cell ${hi}" onclick="wmSelectRow(${r})" style="cursor:pointer;">0</div>`;
+      }
+    }
+  }
+  html += `</div>`;
+  document.getElementById("wm-matrix").innerHTML = html;
+
+  // Bipartite SVG for selected row
+  const inY = i => 36 + i * 48;
+  const outY = r => rows === 3 ? (84 + r * 76) : (36 + r * 48);
+  let svg = "";
+  const terms = [];
+  for (let c = 0; c < cols; c++) {
+    const e = entry(wmRow, c);
+    if (e) {
+      svg += `<line x1="140" y1="${inY(c)}" x2="460" y2="${outY(wmRow)}" stroke="${e.col}" stroke-width="4"/>`;
+      terms.push(`<span style="color:${e.col};font-weight:700;">${e.lbl}</span>x<sub>${c + 1}</sub>`);
+    }
+  }
+  for (let c = 0; c < cols; c++) {
+    const active = entry(wmRow, c) !== null;
+    svg += `<circle cx="140" cy="${inY(c)}" r="20" fill="${active ? "#1C222B" : "#11151C"}" stroke="${active ? "#58C4FF" : "#374151"}" stroke-width="${active ? 3 : 1.5}"/>`;
+    svg += `<text x="140" y="${inY(c) + 6}" text-anchor="middle" fill="${active ? "#F3F5F7" : "#647082"}" font-family="JetBrains Mono" font-size="16" font-weight="700">x${c + 1}</text>`;
+  }
+  for (let r = 0; r < rows; r++) {
+    const sel = r === wmRow;
+    svg += `<circle cx="460" cy="${outY(r)}" r="20" fill="${sel ? "rgba(46,229,139,0.22)" : "#161B22"}" stroke="${sel ? "#2EE58B" : "#374151"}" stroke-width="${sel ? 3.5 : 1.5}" style="cursor:pointer;" onclick="wmSelectRow(${r})"/>`;
+    svg += `<text x="460" y="${outY(r) + 6}" text-anchor="middle" fill="${sel ? "#2EE58B" : "#647082"}" font-family="JetBrains Mono" font-size="16" font-weight="700" style="cursor:pointer;" onclick="wmSelectRow(${r})">h${r + 1}</text>`;
+  }
+  document.getElementById("wm-svg").innerHTML = svg;
+
+  const bias = wmMode === "fc" ? `b<sub>${wmRow + 1}</sub>` : "b";
+  document.getElementById("wm-eq").innerHTML = `h<sub>${wmRow + 1}</sub> = ReLU( ${bias} + ${terms.join(" + ")} )`;
+  const stats = document.getElementById("wm-stats");
+  if (wmMode === "fc") {
+    stats.className = "callout red";
+    stats.textContent = "Fully Connected: 36 distinct weights + 6 biases = 42 parameters. Zero weight sharing.";
+  } else if (wmMode === "c1") {
+    stats.className = "callout";
+    stats.textContent = "Conv (K=3, Stride=1): Same 3 weights [w1, w2, w3] repeat down the diagonal + 1 shared bias = 4 parameters!";
+  } else {
+    stats.className = "callout cyan";
+    stats.textContent = "Conv (K=3, Stride=2): Same 3 weights shifted 2 columns per row + 1 shared bias = 4 parameters, half the outputs!";
+  }
+}
+
+/* =========================================================
+   LAB 4 (3.3) : RECEPTIVE FIELD TRACER (FIG. 10.6)
+   ========================================================= */
+let rfLayer = 1, rfPos = 5;
+
+function rfSelect(layer, pos, btn) {
+  rfLayer = layer;
+  rfPos = pos;
+  if (btn) {
+    ["rf-l1","rf-l2","rf-l3","rf-l4"].forEach(id => document.getElementById(id).classList.remove("active"));
+    btn.classList.add("active");
+    btn.blur();
+  }
+  rfRender();
+}
+
+function rfTrace(layer, pos) {
+  // Exact mapping matching Book Fig. 10.6:
+  // L0: 11 nodes (0..10)
+  // L1: 11 nodes, K=3 S=1 -> parents in L0 are [p-1, p, p+1]
+  // L2: 11 nodes, K=3 S=1 -> parents in L1 are [p-1, p, p+1]
+  // L3:  6 nodes, K=3 S=2 -> center in L2 is 2*p -> parents [2p-1, 2p, 2p+1]
+  // L4:  6 nodes, K=3 S=1 -> parents in L3 are [p-1, p, p+1]
+  const sizes = [11, 11, 11, 6, 6];
+  const sets = [new Set(), new Set(), new Set(), new Set(), new Set()];
+  sets[layer].add(pos);
+  let lo = pos, hi = pos;
+  for (let l = layer; l >= 1; l--) {
+    const next = new Set();
+    sets[l].forEach(p => {
+      const c = (l === 3) ? 2 * p : p;
+      for (let d = -1; d <= 1; d++) {
+        const q = c + d;
+        if (q >= 0 && q < sizes[l - 1]) next.add(q);
+      }
+    });
+    sets[l - 1] = next;
+    // Track theoretical unclipped receptive field span too
+    if (l === 3) { lo = 2 * lo - 1; hi = 2 * hi + 1; }
+    else { lo = lo - 1; hi = hi + 1; }
+  }
+  return { sets, theoryRF: hi - lo + 1 };
+}
+
+function rfRender() {
+  const sizes = [11, 11, 11, 6, 6];
+  const xs = [170, 500, 830, 1160, 1490];
+  const names = ["Input x (11D)", "Hidden H1 (3 ch)", "Hidden H2 (4 ch)", "Hidden H3 (S=2, 5 ch)", "Hidden H4 (6 ch)"];
+  const { sets, theoryRF } = rfTrace(rfLayer, rfPos);
+
+  const nodeY = (l, i) => {
+    const n = sizes[l];
+    const span = 330;
+    const top = 66;
+    return n === 11 ? top + i * (span / 10) : top + (i * 2) * (span / 10);
+  };
+
+  let svg = "";
+  // Draw ancestor edges
+  for (let l = rfLayer; l >= 1; l--) {
+    sets[l].forEach(p => {
+      const c = (l === 3) ? 2 * p : p;
+      for (let d = -1; d <= 1; d++) {
+        const q = c + d;
+        if (q >= 0 && q < sizes[l - 1]) {
+          svg += `<line x1="${xs[l - 1]}" y1="${nodeY(l - 1, q)}" x2="${xs[l]}" y2="${nodeY(l, p)}" stroke="${l === rfLayer ? "#2EE58B" : "rgba(88,196,255,0.48)"}" stroke-width="${l === rfLayer ? 2.6 : 1.8}"/>`;
+        }
+      }
+    });
+  }
+
+  // Draw layer labels & nodes
+  for (let l = 0; l <= 4; l++) {
+    svg += `<text x="${xs[l]}" y="34" text-anchor="middle" fill="${l === rfLayer ? "#2EE58B" : "#9AA5B4"}" font-family="JetBrains Mono" font-size="16" font-weight="700">${names[l]}</text>`;
+    for (let i = 0; i < sizes[l]; i++) {
+      const y = nodeY(l, i);
+      const isTarget = (l === rfLayer && i === rfPos);
+      const inCone = sets[l].has(i);
+      const fill = isTarget ? "rgba(46,229,139,0.34)" : (inCone && l === 0) ? "rgba(246,193,88,0.28)" : inCone ? "rgba(88,196,255,0.22)" : "#161B22";
+      const stroke = isTarget ? "#2EE58B" : (inCone && l === 0) ? "#F6C158" : inCone ? "#58C4FF" : "#374151";
+      const clickAttr = l >= 1 ? `style="cursor:pointer;" onclick="rfSelect(${l},${i})"` : "";
+      svg += `<circle cx="${xs[l]}" cy="${y}" r="13" fill="${fill}" stroke="${stroke}" stroke-width="${isTarget ? 3.5 : inCone ? 2.5 : 1.5}" ${clickAttr}/>`;
+      svg += `<text x="${xs[l]}" y="${y + 4}" text-anchor="middle" fill="${inCone ? "#F3F5F7" : "#525B69"}" font-family="JetBrains Mono" font-size="11" font-weight="700" ${clickAttr}>${i + 1}</text>`;
+    }
+  }
+  document.getElementById("rf-svg").innerHTML = svg;
+
+  const reached = Array.from(sets[0]).sort((a, b) => a - b);
+  const loLbl = `x${reached[0] + 1}`, hiLbl = `x${reached[reached.length - 1] + 1}`;
+  document.getElementById("rf-info").innerHTML =
+    `Selected <strong>H${rfLayer}[pos ${rfPos + 1}]</strong> → theoretical Receptive Field = <strong class="m-mint">${theoryRF} inputs</strong> (touches <code>${loLbl}</code> through <code>${hiLbl}</code> — ${reached.length} real inputs${theoryRF > reached.length ? " + edge zero-padding" : ""}).`;
+}
+
+/* =========================================================
+   LAB 5 (4.2) : 2D IMAGE CONVOLUTION EXPLORER
+   ========================================================= */
+const C2D_PRESETS = [
+  [[0,0,1,1,0,0],[0,0,1,1,0,0],[0,0,1,1,0,0],[0,0,1,1,0,0],[0,0,1,1,0,0],[0,0,1,1,0,0]],
+  [[0,0,0,0,0,0],[0,0,0,0,0,0],[1,1,1,1,1,1],[1,1,1,1,1,1],[0,0,0,0,0,0],[0,0,0,0,0,0]],
+  [[0,0,1,1,0,0],[0,0,1,1,0,0],[1,1,1,1,1,1],[1,1,1,1,1,1],[0,0,1,1,0,0],[0,0,1,1,0,0]]
+];
+const C2D_KERNELS = [
+  { name: "Vertical Edge", k: [[-1,0,1],[-1,0,1],[-1,0,1]] },
+  { name: "Horizontal Edge", k: [[-1,-1,-1],[0,0,0],[1,1,1]] },
+  { name: "Box Blur (Sum)", k: [[1,1,1],[1,1,1],[1,1,1]] }
+];
+let c2dImg = C2D_PRESETS[0].map(r => r.slice());
+let c2dKerIdx = 0, c2dSelR = 1, c2dSelC = 1;
+
+function c2dSetImg(idx, btn) {
+  c2dImg = C2D_PRESETS[idx].map(r => r.slice());
+  ["c2d-p0","c2d-p1","c2d-p2"].forEach(id => document.getElementById(id).classList.remove("active"));
+  btn.classList.add("active"); btn.blur();
+  c2dRender();
+}
+
+function c2dSetKer(idx, btn) {
+  c2dKerIdx = idx;
+  ["c2d-k0","c2d-k1","c2d-k2"].forEach(id => document.getElementById(id).classList.remove("active"));
+  btn.classList.add("active"); btn.blur();
+  c2dRender();
+}
+
+function c2dTogglePx(r, c) {
+  c2dImg[r][c] = c2dImg[r][c] ? 0 : 1;
+  c2dRender();
+}
+
+function c2dSelectOut(r, c) {
+  c2dSelR = r; c2dSelC = c;
+  c2dRender();
+}
+
+function c2dRender() {
+  const ker = C2D_KERNELS[c2dKerIdx].k;
+
+  // Input 6x6
+  let inHtml = "";
+  for (let r = 0; r < 6; r++) {
+    for (let c = 0; c < 6; c++) {
+      const v = c2dImg[r][c];
+      const inWin = r >= c2dSelR && r < c2dSelR + 3 && c >= c2dSelC && c < c2dSelC + 3;
+      const bg = v ? "rgba(88,196,255,0.34)" : "#11151C";
+      const cls = inWin ? "px-cell win" : "px-cell";
+      inHtml += `<button type="button" class="${cls}" style="background:${bg};font-size:20px;" onclick="c2dTogglePx(${r},${c});this.blur();" aria-label="Input pixel row ${r+1} col ${c+1} value ${v}">${v}</button>`;
+    }
+  }
+  document.getElementById("c2d-in").innerHTML = inHtml;
+
+  // Kernel 3x3
+  let kerHtml = "";
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      const w = ker[r][c];
+      const col = w > 0 ? "#2EE58B" : w < 0 ? "#F87171" : "#647082";
+      kerHtml += `<div class="px-cell" style="cursor:default;color:${col};border-color:${col};font-size:22px;">${w > 0 ? "+" + w : w}</div>`;
+    }
+  }
+  document.getElementById("c2d-ker").innerHTML = kerHtml;
+
+  // Output 4x4 (Valid + ReLU)
+  let outHtml = "";
+  let selRaw = 0;
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      let sum = 0;
+      for (let m = 0; m < 3; m++) for (let n = 0; n < 3; n++) sum += c2dImg[r + m][c + n] * ker[m][n];
+      const act = Math.max(0, sum);
+      if (r === c2dSelR && c === c2dSelC) selRaw = sum;
+      const sel = (r === c2dSelR && c === c2dSelC);
+      const alpha = Math.min(0.45, act * 0.08);
+      const bg = sel ? "rgba(46,229,139,0.28)" : act > 0 ? `rgba(46,229,139,${alpha})` : "#11151C";
+      outHtml += `<button type="button" class="px-cell ${sel ? "out-hi" : ""}" style="background:${bg};font-size:22px;" onclick="c2dSelectOut(${r},${c});this.blur();" aria-label="Output cell row ${r+1} col ${c+1} value ${act}">${act}</button>`;
+    }
+  }
+  document.getElementById("c2d-out").innerHTML = outHtml;
+
+  const actSel = Math.max(0, selRaw);
+  document.getElementById("c2d-calc").innerHTML =
+    `Out[${c2dSelR + 1},${c2dSelC + 1}] · raw sum = <strong>${selRaw}</strong><br>ReLU(${selRaw}) = <span class="m-mint">${actSel}</span>${selRaw < 0 ? " (clipped to 0!)" : ""}`;
+}
+
+/* =========================================================
+   LAB 6 (4.3) : DOWNSAMPLING (EXACT FIG. 10.11)
+   ========================================================= */
+const DS_IN = [[1,3,5,3],[6,2,0,8],[4,6,1,4],[2,8,0,3]];
+const DS_MODES = [
+  {
+    title: "1. Sub-sampling (Stride = 2)",
+    desc: "Keep every other position (top-left of each 2×2 block). A stride-2 convolution does this automatically without ever computing the skipped positions.",
+    out: [[1,5],[4,1]],
+    picks: [[0,0],[0,2],[2,0],[2,2]],
+    allBlock: false
+  },
+  {
+    title: "2. Max Pooling (2×2)",
+    desc: "Keep the largest number in each 2×2 block: max(1,3,6,2)=6, max(5,3,0,8)=8, max(4,6,2,8)=8, max(1,4,0,3)=4. Gives local translation invariance!",
+    out: [[6,8],[8,4]],
+    picks: [[1,0],[1,3],[3,1],[2,3]],
+    allBlock: false
+  },
+  {
+    title: "3. Mean / Average Pooling (2×2)",
+    desc: "Average all 4 numbers in each 2×2 block: (1+3+6+2)/4=3, (5+3+0+8)/4=4, (4+6+2+8)/4=5, (1+4+0+3)/4=2. Smooths features evenly.",
+    out: [[3,4],[5,2]],
+    picks: [],
+    allBlock: true
+  }
+];
+const QUAD_COLS = ["#2EE58B", "#58C4FF", "#F6C158", "#C084FC"];
+
+function dsSetMode(idx, btn) {
+  if (btn) {
+    ["ds-0","ds-1","ds-2"].forEach(id => document.getElementById(id).classList.remove("active"));
+    btn.classList.add("active"); btn.blur();
+  }
+  const m = DS_MODES[idx];
+  const isPick = (r, c) => m.picks.some(([pr, pc]) => pr === r && pc === c);
+
+  let svg = `<g font-family="JetBrains Mono" text-anchor="middle" font-weight="700">`;
+  svg += `<text x="190" y="34" fill="#9AA5B4" font-size="16">INPUT (4×4)</text>`;
+  svg += `<text x="680" y="34" fill="#2EE58B" font-size="16">OUTPUT (2×2)</text>`;
+
+  // 4x4 input
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      const q = (r >= 2 ? 2 : 0) + (c >= 2 ? 1 : 0);
+      const col = QUAD_COLS[q];
+      const lit = m.allBlock || isPick(r, c);
+      const x = 60 + c * 68, y = 56 + r * 68;
+      svg += `<rect x="${x}" y="${y}" width="60" height="60" rx="6" fill="${lit ? col + "33" : "#11151C"}" stroke="${lit ? col : "#262D38"}" stroke-width="${lit ? 3 : 1.5}"/>`;
+      svg += `<text x="${x + 30}" y="${y + 38}" fill="${lit ? "#F3F5F7" : "#647082"}" font-size="24">${DS_IN[r][c]}</text>`;
+    }
+  }
+  // Quadrant dividers
+  svg += `<line x1="192" y1="50" x2="192" y2="328" stroke="#525B69" stroke-width="2" stroke-dasharray="5 4"/>`;
+  svg += `<line x1="54" y1="188" x2="332" y2="188" stroke="#525B69" stroke-width="2" stroke-dasharray="5 4"/>`;
+
+  // Arrow
+  svg += `<line x1="380" y1="190" x2="520" y2="190" stroke="#2EE58B" stroke-width="4"/>`;
+  svg += `<polygon points="518,180 536,190 518,200" fill="#2EE58B"/>`;
+
+  // 2x2 output
+  for (let r = 0; r < 2; r++) {
+    for (let c = 0; c < 2; c++) {
+      const q = r * 2 + c;
+      const col = QUAD_COLS[q];
+      const x = 590 + c * 92, y = 104 + r * 92;
+      svg += `<rect x="${x}" y="${y}" width="80" height="80" rx="8" fill="${col}33" stroke="${col}" stroke-width="3.5"/>`;
+      svg += `<text x="${x + 40}" y="${y + 50}" fill="#F3F5F7" font-size="30">${m.out[r][c]}</text>`;
+    }
+  }
+  svg += `</g>`;
+  document.getElementById("ds-svg").innerHTML = svg;
+  document.getElementById("ds-title").textContent = m.title;
+  document.getElementById("ds-desc").textContent = m.desc;
+}
+
+/* =========================================================
+   LAB 7 (4.5) : UPSAMPLING (EXACT FIG. 10.12)
+   ========================================================= */
+const US_IN = [[2,4],[4,8]];
+const US_MODES = [
+  {
+    title: "1. Duplication (Nearest Neighbor)",
+    desc: "Copy each input value 4 times into its 2×2 output block. Fast and simple, though blocky.",
+    out: [[2,2,4,4],[2,2,4,4],[4,4,8,8],[4,4,8,8]],
+    quadColor: true
+  },
+  {
+    title: "2. Max Unpooling",
+    desc: "Put each value back into the exact winning coordinate remembered from earlier Max Pooling (Fig. 10.11b: rows/cols of 6, 8, 8, 4), and fill every other slot with 0!",
+    out: [[0,0,0,0],[2,0,0,4],[0,0,0,8],[0,4,0,0]],
+    quadColor: true
+  },
+  {
+    title: "3. Bilinear Interpolation",
+    desc: "Smoothly blend neighboring input values across the gaps (with zeros outside the right/bottom edge). Produces smooth grids without block edges.",
+    out: [[2,3,4,2],[3,5,6,3],[4,6,8,4],[2,3,4,2]],
+    quadColor: false
+  }
+];
+
+function usSetMode(idx, btn) {
+  if (btn) {
+    ["us-0","us-1","us-2"].forEach(id => document.getElementById(id).classList.remove("active"));
+    btn.classList.add("active"); btn.blur();
+  }
+  const m = US_MODES[idx];
+  let svg = `<g font-family="JetBrains Mono" text-anchor="middle" font-weight="700">`;
+  svg += `<text x="150" y="34" fill="#9AA5B4" font-size="16">INPUT (2×2)</text>`;
+  svg += `<text x="650" y="34" fill="#2EE58B" font-size="16">OUTPUT (4×4)</text>`;
+
+  for (let r = 0; r < 2; r++) {
+    for (let c = 0; c < 2; c++) {
+      const q = r * 2 + c;
+      const col = QUAD_COLS[q];
+      const x = 66 + c * 92, y = 104 + r * 92;
+      svg += `<rect x="${x}" y="${y}" width="80" height="80" rx="8" fill="${col}33" stroke="${col}" stroke-width="3.5"/>`;
+      svg += `<text x="${x + 40}" y="${y + 50}" fill="#F3F5F7" font-size="30">${US_IN[r][c]}</text>`;
+    }
+  }
+
+  svg += `<line x1="295" y1="190" x2="435" y2="190" stroke="#2EE58B" stroke-width="4"/>`;
+  svg += `<polygon points="433,180 451,190 433,200" fill="#2EE58B"/>`;
+
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      const v = m.out[r][c];
+      const q = (r >= 2 ? 2 : 0) + (c >= 2 ? 1 : 0);
+      const col = m.quadColor ? QUAD_COLS[q] : "#58C4FF";
+      const isAnchor = !m.quadColor && (r % 2 === 0 && c % 2 === 0);
+      const lit = v !== 0;
+      const x = 516 + c * 68, y = 56 + r * 68;
+      svg += `<rect x="${x}" y="${y}" width="60" height="60" rx="6" fill="${isAnchor ? "rgba(46,229,139,0.28)" : lit ? col + "2E" : "#11151C"}" stroke="${isAnchor ? "#2EE58B" : lit ? col : "#262D38"}" stroke-width="${lit ? 3 : 1.5}"/>`;
+      svg += `<text x="${x + 30}" y="${y + 38}" fill="${lit ? "#F3F5F7" : "#525B69"}" font-size="24">${v}</text>`;
+    }
+  }
+  svg += `</g>`;
+  document.getElementById("us-svg").innerHTML = svg;
+  document.getElementById("us-title").textContent = m.title;
+  document.getElementById("us-desc").textContent = m.desc;
+}
+
+/* =========================================================
+   LAB 8 (5.6) : YOLO 7x7 GRID & NMS EXPLORER (FIG. 10.18)
+   ========================================================= */
+let yoMode = "raw", yoR = 4, yoC = 1;
+const YO_BOXES = [
+  { r:4, c:1, cls:"Dog",     x:65,  y:170, w:195, h:210, conf:0.94, col:"#58C4FF", keep:true },
+  { r:4, c:1, cls:"Dog",     x:85,  y:190, w:170, h:180, conf:0.42, col:"#58C4FF", keep:false },
+  { r:3, c:1, cls:"Dog",     x:58,  y:158, w:210, h:220, conf:0.58, col:"#58C4FF", keep:false },
+  { r:3, c:3, cls:"Bicycle", x:240, y:120, w:340, h:230, conf:0.91, col:"#F6C158", keep:true },
+  { r:3, c:4, cls:"Bicycle", x:265, y:135, w:310, h:210, conf:0.61, col:"#F6C158", keep:false },
+  { r:1, c:5, cls:"Car",     x:515, y:52,  w:235, h:120, conf:0.89, col:"#2EE58B", keep:true },
+  { r:1, c:5, cls:"Car",     x:500, y:62,  w:245, h:105, conf:0.35, col:"#2EE58B", keep:false },
+  { r:5, c:5, cls:"Road",    x:540, y:280, w:140, h:90,  conf:0.12, col:"#F87171", keep:false }
+];
+
+function yoSetMode(m, btn) {
+  yoMode = m;
+  document.getElementById("yo-raw").classList.toggle("active", m === "raw");
+  document.getElementById("yo-nms").classList.toggle("active", m === "nms");
+  btn.blur();
+  yoRender();
+}
+
+function yoPick(r, c) {
+  yoR = r; yoC = c;
+  yoRender();
+}
+
+function yoRender() {
+  const ox = 50, oy = 18, gw = 720, gh = 392;
+  const cw = gw / 7, ch = gh / 7;
+  let svg = `<rect x="${ox}" y="${oy}" width="${gw}" height="${gh}" fill="#11161F" stroke="#374151" stroke-width="2"/>`;
+
+  // Stylized scene silhouettes (Dog, Bicycle, Car)
+  svg += `
+    <g opacity="0.55">
+      <rect x="528" y="88" width="208" height="62" rx="10" fill="#2EE58B"/>
+      <polygon points="560,88 585,60 680,60 706,88" fill="#2EE58B"/>
+      <circle cx="570" cy="154" r="18" fill="#0F1218" stroke="#F3F5F7" stroke-width="4"/>
+      <circle cx="696" cy="154" r="18" fill="#0F1218" stroke="#F3F5F7" stroke-width="4"/>
+      <circle cx="315" cy="292" r="46" fill="none" stroke="#F6C158" stroke-width="7"/>
+      <circle cx="515" cy="292" r="46" fill="none" stroke="#F6C158" stroke-width="7"/>
+      <polyline points="315,292 405,212 515,292 435,292 385,172 340,172" fill="none" stroke="#F6C158" stroke-width="6"/>
+      <ellipse cx="162" cy="292" rx="56" ry="72" fill="#58C4FF"/>
+      <circle cx="162" cy="212" r="34" fill="#58C4FF"/>
+      <ellipse cx="132" cy="200" rx="12" ry="24" fill="#3B82F6"/>
+      <ellipse cx="192" cy="200" rx="12" ry="24" fill="#3B82F6"/>
+    </g>
+  `;
+
+  // 7x7 clickable grid
+  for (let r = 0; r < 7; r++) {
+    for (let c = 0; c < 7; c++) {
+      const sel = (r === yoR && c === yoC);
+      const x = ox + c * cw, y = oy + r * ch;
+      svg += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${sel ? "rgba(46,229,139,0.22)" : "transparent"}" stroke="${sel ? "#2EE58B" : "rgba(148,163,184,0.26)"}" stroke-width="${sel ? 3 : 1}" style="cursor:pointer;" onclick="yoPick(${r},${c})"/>`;
+    }
+  }
+
+  // Candidate / Kept bounding boxes
+  YO_BOXES.forEach(b => {
+    if (yoMode === "nms" && !b.keep) return;
+    const sw = b.conf >= 0.8 ? 5 : b.conf >= 0.4 ? 3 : 1.5;
+    const dash = b.keep ? "" : "6 4";
+    svg += `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="none" stroke="${b.col}" stroke-width="${sw}" stroke-dasharray="${dash}" pointer-events="none"/>`;
+    if (b.keep || yoMode === "raw") {
+      svg += `<rect x="${b.x}" y="${b.y - 24}" width="128" height="24" fill="${b.col}" pointer-events="none"/>`;
+      svg += `<text x="${b.x + 8}" y="${b.y - 7}" fill="#080A0E" font-family="JetBrains Mono" font-size="14" font-weight="800" pointer-events="none">${b.cls} ${(b.conf * 100).toFixed(0)}%</text>`;
+    }
+  });
+  document.getElementById("yo-svg").innerHTML = svg;
+
+  const cellBoxes = YO_BOXES.filter(b => b.r === yoR && b.c === yoC);
+  const info = document.getElementById("yo-inspect");
+  if (cellBoxes.length === 0) {
+    info.innerHTML = `Cell <strong>(${yoR + 1}, ${yoC + 1})</strong>: Background cell (confidence &lt; 5%). Click cells over the Dog, Bicycle, or Car!`;
+  } else {
+    const lines = cellBoxes.map((b, i) => {
+      const tag = (yoMode === "nms" && !b.keep) ? " [SUPPRESSED]" : (b.keep ? " [KEPT]" : " [candidate]");
+      return `Box ${i + 1}: <strong>${b.cls}</strong> · (x=${b.x}, y=${b.y}, w=${b.w}, h=${b.h}, conf=<strong>${b.conf}</strong>)${tag}`;
+    });
+    info.innerHTML = `Cell <strong>(${yoR + 1}, ${yoC + 1})</strong> predicts:<br>` + lines.join("<br>");
+  }
+}
+
+/* =========================================================
+   BOOT
+   ========================================================= */
+let deck;
+document.addEventListener("DOMContentLoaded", () => {
+  deck = new Deck2D();
+  updateEqLab(0);
+  c1dReset();
+  wmRender();
+  rfRender();
+  c2dRender();
+  dsSetMode(0);
+  usSetMode(0);
+  yoRender();
+});
+</script>
+</body>
+</html>
